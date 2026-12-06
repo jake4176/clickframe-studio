@@ -10,6 +10,17 @@ import { TIERS, PLANS, currencyFor, resolvePlanId, priceOf } from "./lib/plans.m
 import { provider, missingEnv, amountMatches, minor, major, refundOrder } from "./lib/payments/index.mjs";
 import { loginProvider, enabledLogins, redirectUris, startLogin, finishLogin, sameState } from "./lib/oauth.mjs";
 import { signMock } from "./lib/webhooks.mjs";
+import {
+  buildFallbackStyleFormula,
+  callGeminiStyleFormula,
+  buildFallbackSeo,
+  callGeminiSeo,
+  buildFallbackRepurpose,
+  callGeminiRepurpose,
+  buildFallbackClipRadar,
+  callGeminiClipRadar,
+  extractBrandFromUrl,
+} from "./lib/studio3-ai.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SITE_DIR = path.join(__dirname, "my-version");
@@ -109,6 +120,9 @@ function buildThumbnailPrompt({
   expression,
   aspectRatio,
   hasFaceRef,
+  hasProductRef = false,
+  brandKit = null,
+  styleDna = null,
   identityLock = false,
   editInstruction = "",
   hasMask = false,
@@ -120,6 +134,18 @@ function buildThumbnailPrompt({
       ? "vertical 9:16 full-bleed editorial portrait poster (leave generous open clean dark breathing room near the top and bottom edges)"
       : "widescreen 16:9 full-bleed editorial cover photograph (leave the lower-right area visually quiet and completely empty with pure background lighting only)";
 
+  const brandLine =
+    brandKit && (brandKit.primaryColor || brandKit.accentColor)
+      ? `Brand Color Harmony (${brandKit.name || "Channel Brand"}): Subtly harmonize studio lighting rim accents and headline highlight tone with ${brandKit.primaryColor || "#3B82F6"} and ${brandKit.accentColor || "#F59E0B"} (${brandKit.tone || "modern editorial"}) without drawing any corner logo.`
+      : "";
+  const styleDnaLine =
+    styleDna && styleDna.promptSnippet
+      ? `Applied Visual Formula (${styleDna.formulaName || "Saved Style"}): ${styleDna.promptSnippet}.`
+      : "";
+  const productLine = hasProductRef
+    ? "Featured Product / Prop Integration: Incorporate the exact attached product/object photo cleanly and photorealistically in the foreground (held naturally or placed on a crisp lit desk surface) with matching studio reflections."
+    : "";
+
   if (editInstruction) {
     return [
       `CRITICAL EDIT EXECUTION: Apply EVERY SINGLE change requested by the user below. Do NOT only change text color while ignoring position, scale, framing, or layout changes!`,
@@ -127,6 +153,8 @@ function buildThumbnailPrompt({
       hasMask
         ? "An edit-mask image with translucent cyan brush strokes is attached: focus the edit strictly inside the painted cyan region, keep unhighlighted regions unchanged, and remove all cyan paint completely in the final output."
         : "",
+      productLine,
+      brandLine,
       "Mandatory Layout & Z-Order Rules:",
       "1. If the user asks to move/lower/shift the person or enlarge/move text, actively re-compose and shift the subject's position and scale as instructed.",
       "2. ALL headline typography MUST sit cleanly IN FRONT OF and NEVER be hidden, covered, or occluded behind the person's head, hair, or body.",
@@ -150,15 +178,20 @@ function buildThumbnailPrompt({
   return [
     `Create an ultra-sharp photorealistic ${ratioDesc}.`,
     `Art Direction: ${styleDesc}.`,
+    styleDnaLine,
+    brandLine,
     scenePrompt
       ? `Scene & Story: ${scenePrompt}.`
       : "Scene & Story: Dramatic high-impact modern creator studio environment with strong visual storytelling.",
     subjectLine,
+    productLine,
     headline
       ? `Typography & Z-Order: Render ONLY the exact headline text "${headline}" directly into the composition in bold, ultra-legible, high-contrast editorial typography (large balanced scale that stays crisp even at tiny mobile preview sizes, accurate native script spelling for Korean/English/Japanese/Chinese/Spanish/Portuguese/French/German/Hindi/Indonesian/Vietnamese). Place the headline cleanly in negative space or IN FRONT OF the subject — NEVER let the person's head, hair, or shoulders cover or clip any letter. Do NOT add any other random words, labels, or numbers anywhere else in the frame.`
       : "No text needed — pure visual storytelling with zero text or numbers anywhere.",
     STRICT_PROHIBITIONS,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 async function callGeminiImage({ apiKey, promptText, imageParts, aspectRatio, fetchFn = globalThis.fetch }) {
@@ -835,6 +868,7 @@ export async function startServer({
           ratio: rec.ratio || "16:9",
           badge: rec.badge || "ClickFrame Vision HD",
           videoTitle: rec.videoTitle || "",
+          collectionId: rec.collectionId || null,
           ctrScore: typeof rec.ctrScore === "number" ? rec.ctrScore : null,
           ctrData: rec.ctrData || null,
           created: rec.created || new Date().toISOString(),
@@ -851,6 +885,7 @@ export async function startServer({
         ratio = "16:9",
         badge = "ClickFrame Vision HD",
         videoTitle = "",
+        collectionId = null,
       }) {
         const parsed = parseDataUrl(imageDataUrl);
         if (!parsed) return null;
@@ -871,6 +906,7 @@ export async function startServer({
           ratio: ratio === "9:16" ? "9:16" : "16:9",
           badge: String(badge || "ClickFrame Vision HD").slice(0, 48),
           videoTitle: String(videoTitle || "").slice(0, 120),
+          collectionId: collectionId ? String(collectionId).slice(0, 48) : null,
           ctrScore: null,
           ctrData: null,
           created: new Date().toISOString(),
@@ -912,10 +948,49 @@ export async function startServer({
       async function migrateGuestLibrary(req, userId) {
         const gid = cookies(req).cf_gid || "";
         if (!/^[A-Za-z0-9_-]{12,48}$/.test(gid)) return;
-        const items = await store.find("library", "owner", `guest:${gid}`);
-        for (const it of items) {
-          await store.put("library", it.id, { ...it, owner: `user:${userId}` });
+        for (const table of ["library", "collections", "brand_kits", "style_dna"]) {
+          const items = await store.find(table, "owner", `guest:${gid}`);
+          for (const it of items) {
+            await store.put(table, it.id, { ...it, owner: `user:${userId}` });
+          }
         }
+      }
+
+      async function fetchYouTubeContext(rawUrl) {
+        const id = parseYouTubeId(rawUrl);
+        if (!id) return null;
+        let title = "";
+        let author = "";
+        try {
+          const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`;
+          const r = await fetchFn(oembedUrl, { signal: AbortSignal.timeout(6000) });
+          if (r.ok) {
+            const meta = await r.json();
+            title = meta.title || "";
+            author = meta.author_name || "";
+          }
+        } catch {}
+        return { id, title, author, frameUrl: `/api/yt-frame?id=${encodeURIComponent(id)}` };
+      }
+
+      async function fetchYouTubeThumbPart(id) {
+        const candidates = [
+          `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+          `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
+          `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+        ];
+        for (const imgUrl of candidates) {
+          try {
+            const r = await fetchFn(imgUrl, { signal: AbortSignal.timeout(6000) });
+            if (r.ok) {
+              const buf = Buffer.from(await r.arrayBuffer());
+              if (buf.length > 4000 || imgUrl.endsWith("hqdefault.jpg")) {
+                return { mimeType: "image/jpeg", data: buf.toString("base64") };
+              }
+            }
+          } catch {}
+        }
+        return null;
       }
 
       if (pathname === "/api/me" && method === "GET") {
@@ -1444,8 +1519,12 @@ export async function startServer({
         const expression = String(body.expression || "keep");
         const aspectRatio = body.aspectRatio === "9:16" ? "9:16" : "16:9";
         const editInstruction = String(body.editInstruction || "").trim();
-        const count = body.count === 3 ? 3 : 1;
-        const neededCredits = count === 3 && !editInstruction ? 3 : 1;
+        const rawCount = Number(body.count);
+        const count = [1, 2, 3, 4].includes(rawCount) ? rawCount : 1;
+        const neededCredits = editInstruction ? 1 : count;
+        const brandKit = body.brandKit && typeof body.brandKit === "object" ? body.brandKit : null;
+        const styleDna = body.styleDna && typeof body.styleDna === "object" ? body.styleDna : null;
+        const collectionId = typeof body.collectionId === "string" && /^col_[A-Za-z0-9_-]{6,48}$/.test(body.collectionId) ? body.collectionId : null;
 
         // Enforce server-side credits for BOTH logged-in users and guests
         let guestState = null;
@@ -1478,24 +1557,33 @@ export async function startServer({
         const rawRefs = Array.isArray(body.referenceImages) ? body.referenceImages.slice(0, 3) : [];
         const ownerKey = cur ? `user:${cur.user.id}` : `guest:${guestState.gid}`;
         const imageParts = (await Promise.all(rawRefs.map((ref) => resolveImageRef(ref, ownerKey)))).filter(Boolean);
+        const productPart = body.productImage ? await resolveImageRef(body.productImage, ownerKey) : null;
+        if (productPart) imageParts.push(productPart);
         const maskPart = body.maskImage ? parseDataUrl(body.maskImage) : null;
         if (maskPart && editInstruction) imageParts.push(maskPart);
 
         let payload;
-        if (count === 3 && !editInstruction) {
-          // 2-stage Identity-Locked A/B/C:
-          // Stage 1 generates Variant A, then Stage 2 locks B & C onto the EXACT same person from A (or user's face ref)
-          const styleA = { key: "A", style, label: "A · Selected Style" };
-          const styleB = { key: "B", style: style === "viral" ? "cinema" : "viral", label: "B · Viral Contrast" };
-          const styleC = { key: "C", style: style === "tech" ? "breaking" : "tech", label: "C · Editorial Pop" };
+        if (count >= 2 && !editInstruction) {
+          // 2-stage Identity-Locked multi-variant (2 / 3 / 4 variants):
+          // Stage 1 generates Variant A, then Stage 2 locks B..D onto the EXACT same person from A (plus user face/product refs)
+          const variantDefs = [
+            { key: "A", style, label: "A · Selected Style" },
+            { key: "B", style: style === "viral" ? "cinema" : "viral", label: "B · Viral Contrast" },
+            { key: "C", style: style === "tech" ? "breaking" : "tech", label: "C · Editorial Pop" },
+            { key: "D", style: style === "wealth" ? "vlog" : "wealth", label: "D · Gold Spotlight" },
+          ].slice(0, count);
 
+          const styleA = variantDefs[0];
           const promptA = buildThumbnailPrompt({
             headline,
             scenePrompt,
             style: styleA.style,
             expression,
             aspectRatio,
-            hasFaceRef: imageParts.length > 0,
+            hasFaceRef: rawRefs.length > 0,
+            hasProductRef: Boolean(productPart),
+            brandKit,
+            styleDna,
             identityLock: false,
             editInstruction: "",
             hasMask: false,
@@ -1504,14 +1592,14 @@ export async function startServer({
           const resA = { variant: styleA.key, style: styleA.style, label: styleA.label, ...rawA };
 
           const anchorPart = rawA.ok && rawA.imageDataUrl ? parseDataUrl(rawA.imageDataUrl) : null;
-          const lockedRefs = anchorPart
-            ? imageParts.length > 0
-              ? [imageParts[0], anchorPart]
-              : [anchorPart]
-            : imageParts;
+          const lockedRefs = [];
+          if (rawRefs.length > 0 && imageParts[0]) lockedRefs.push(imageParts[0]);
+          if (anchorPart) lockedRefs.push(anchorPart);
+          if (productPart) lockedRefs.push(productPart);
+          if (!lockedRefs.length) lockedRefs.push(...imageParts);
 
           const rest = await Promise.all(
-            [styleB, styleC].map(async (v) => {
+            variantDefs.slice(1).map(async (v) => {
               const promptText = buildThumbnailPrompt({
                 headline,
                 scenePrompt,
@@ -1519,7 +1607,10 @@ export async function startServer({
                 expression,
                 aspectRatio,
                 hasFaceRef: lockedRefs.length > 0,
-                identityLock: Boolean(anchorPart || imageParts.length > 0),
+                hasProductRef: Boolean(productPart),
+                brandKit,
+                styleDna,
+                identityLock: Boolean(anchorPart || rawRefs.length > 0),
                 editInstruction: "",
                 hasMask: false,
               });
@@ -1538,7 +1629,10 @@ export async function startServer({
             style,
             expression,
             aspectRatio,
-            hasFaceRef: imageParts.length > 0,
+            hasFaceRef: rawRefs.length > 0,
+            hasProductRef: Boolean(productPart),
+            brandKit,
+            styleDna,
             identityLock: false,
             editInstruction,
             hasMask: Boolean(maskPart && editInstruction),
@@ -1568,6 +1662,7 @@ export async function startServer({
                   expression,
                   ratio: aspectRatio,
                   badge: item.label || item.engine || "ClickFrame Vision HD",
+                  collectionId,
                 });
                 if (saved) {
                   item.id = saved.id;
@@ -1685,6 +1780,28 @@ export async function startServer({
       }
 
       const libDelMatch = /^\/api\/library\/(lib_[A-Za-z0-9_-]{6,48})$/.exec(pathname);
+      if (libDelMatch && method === "PATCH") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const rec = await store.get("library", libDelMatch[1]);
+        if (!rec || rec.owner !== owner) {
+          return sendJson(res, 404, { ok: false, error: "Item not found" }, extraHeaders);
+        }
+        const body = parseBody(await readBody(req, 32_000), req.headers["content-type"]);
+        const nextCol =
+          body.collectionId === null || body.collectionId === ""
+            ? null
+            : typeof body.collectionId === "string" && /^col_[A-Za-z0-9_-]{6,48}$/.test(body.collectionId)
+              ? body.collectionId
+              : rec.collectionId || null;
+        const updated = {
+          ...rec,
+          collectionId: nextCol,
+          ...(typeof body.headline === "string" ? { headline: body.headline.trim().slice(0, 80) } : {}),
+        };
+        await store.put("library", rec.id, updated);
+        return sendJson(res, 200, { ok: true, item: toPublicLibraryItem(updated) }, extraHeaders);
+      }
+
       if (libDelMatch && method === "DELETE") {
         const { owner, extraHeaders } = await resolveOwner(req);
         const rec = await store.get("library", libDelMatch[1]);
@@ -1699,6 +1816,245 @@ export async function startServer({
           }
         }
         return sendJson(res, 200, { ok: true, id: rec.id }, extraHeaders);
+      }
+
+      // ---------- STUDIO 3.0: COLLECTIONS, BRAND KITS, STYLE DNA & GROWTH SUITE ----------
+      if (pathname === "/api/collections" && method === "GET") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const items = (await store.find("collections", "owner", owner)).sort((a, b) =>
+          String(b.created || "").localeCompare(String(a.created || ""))
+        );
+        return sendJson(res, 200, { ok: true, items }, extraHeaders);
+      }
+      if (pathname === "/api/collections" && method === "POST") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const body = parseBody(await readBody(req, 32_000), req.headers["content-type"]);
+        const name = String(body.name || "").trim().slice(0, 48);
+        if (!name) return sendJson(res, 400, { ok: false, error: "컬렉션 이름을 입력해 주세요." }, extraHeaders);
+        const col = {
+          id: newId("col_"),
+          owner,
+          name,
+          color: /^#[0-9a-fA-F]{6}$/.test(String(body.color || "")) ? String(body.color) : "#3B82F6",
+          note: String(body.note || "").trim().slice(0, 120),
+          created: new Date().toISOString(),
+        };
+        await store.put("collections", col.id, col);
+        return sendJson(res, 201, { ok: true, item: col }, extraHeaders);
+      }
+      const colMatch = /^\/api\/collections\/(col_[A-Za-z0-9_-]{6,48})$/.exec(pathname);
+      if (colMatch && method === "DELETE") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const col = await store.get("collections", colMatch[1]);
+        if (!col || col.owner !== owner) return sendJson(res, 404, { ok: false, error: "Collection not found" }, extraHeaders);
+        await store.del("collections", col.id);
+        // Deleting a collection NEVER deletes thumbnails — just detaches collectionId
+        const libRows = await store.find("library", "owner", owner);
+        for (const rec of libRows) {
+          if (rec.collectionId === col.id) {
+            await store.put("library", rec.id, { ...rec, collectionId: null });
+          }
+        }
+        return sendJson(res, 200, { ok: true, id: col.id }, extraHeaders);
+      }
+
+      if (pathname === "/api/brand-kits" && method === "GET") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const items = (await store.find("brand_kits", "owner", owner)).sort((a, b) =>
+          String(b.created || "").localeCompare(String(a.created || ""))
+        );
+        return sendJson(res, 200, { ok: true, items }, extraHeaders);
+      }
+      if (pathname === "/api/brand-kits" && method === "POST") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
+        const name = String(body.name || "").trim().slice(0, 48);
+        if (!name) return sendJson(res, 400, { ok: false, error: "브랜드 이름을 입력해 주세요." }, extraHeaders);
+        const kit = {
+          id: newId("brk_"),
+          owner,
+          name,
+          domain: String(body.domain || "").trim().slice(0, 80),
+          url: String(body.url || "").trim().slice(0, 200),
+          primaryColor: /^#[0-9a-fA-F]{6}$/.test(String(body.primaryColor || "")) ? String(body.primaryColor).toUpperCase() : "#3B82F6",
+          accentColor: /^#[0-9a-fA-F]{6}$/.test(String(body.accentColor || "")) ? String(body.accentColor).toUpperCase() : "#F59E0B",
+          tagline: String(body.tagline || "").trim().slice(0, 140),
+          tone: String(body.tone || "모던 프로페셔널").trim().slice(0, 80),
+          created: new Date().toISOString(),
+        };
+        await store.put("brand_kits", kit.id, kit);
+        return sendJson(res, 201, { ok: true, item: kit }, extraHeaders);
+      }
+      const brkMatch = /^\/api\/brand-kits\/(brk_[A-Za-z0-9_-]{6,48})$/.exec(pathname);
+      if (brkMatch && method === "DELETE") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const kit = await store.get("brand_kits", brkMatch[1]);
+        if (!kit || kit.owner !== owner) return sendJson(res, 404, { ok: false, error: "Brand kit not found" }, extraHeaders);
+        await store.del("brand_kits", kit.id);
+        return sendJson(res, 200, { ok: true, id: kit.id }, extraHeaders);
+      }
+
+      if (pathname === "/api/brand-extract" && method === "POST") {
+        const body = parseBody(await readBody(req, 32_000), req.headers["content-type"]);
+        try {
+          const brand = await extractBrandFromUrl(body.url, fetchFn);
+          return sendJson(res, 200, { ok: true, brand });
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err.message });
+        }
+      }
+
+      if (pathname === "/api/styles" && method === "GET") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const items = (await store.find("style_dna", "owner", owner)).sort((a, b) =>
+          String(b.created || "").localeCompare(String(a.created || ""))
+        );
+        return sendJson(res, 200, { ok: true, items }, extraHeaders);
+      }
+      if (pathname === "/api/styles" && method === "POST") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
+        const formulaName = String(body.formulaName || body.name || "").trim().slice(0, 64);
+        if (!formulaName) return sendJson(res, 400, { ok: false, error: "스타일 이름을 입력해 주세요." }, extraHeaders);
+        const styleRec = {
+          id: newId("sty_"),
+          owner,
+          formulaName,
+          palette: Array.isArray(body.palette) ? body.palette.slice(0, 4) : ["#0B1020", "#3B82F6", "#F59E0B", "#FFFFFF"],
+          lighting: String(body.lighting || "").slice(0, 180),
+          composition: String(body.composition || "").slice(0, 180),
+          typography: String(body.typography || "").slice(0, 180),
+          emotion: String(body.emotion || "").slice(0, 140),
+          ctrSecret: String(body.ctrSecret || "").slice(0, 240),
+          promptSnippet: String(body.promptSnippet || "").slice(0, 320),
+          sourceLabel: String(body.sourceLabel || "").slice(0, 80),
+          created: new Date().toISOString(),
+        };
+        await store.put("style_dna", styleRec.id, styleRec);
+        return sendJson(res, 201, { ok: true, item: styleRec }, extraHeaders);
+      }
+      const styMatch = /^\/api\/styles\/(sty_[A-Za-z0-9_-]{6,48})$/.exec(pathname);
+      if (styMatch && method === "DELETE") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const rec = await store.get("style_dna", styMatch[1]);
+        if (!rec || rec.owner !== owner) return sendJson(res, 404, { ok: false, error: "Style not found" }, extraHeaders);
+        await store.del("style_dna", rec.id);
+        return sendJson(res, 200, { ok: true, id: rec.id }, extraHeaders);
+      }
+
+      if (pathname === "/api/style-formula" && method === "POST") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const body = parseBody(await readBody(req, 12_000_000), req.headers["content-type"]);
+        const lang = String(body.lang || "ko").trim();
+        let imagePart = parseDataUrl(body.imageDataUrl || "") || (await resolveImageRef(body.imageDataUrl || "", owner));
+        let contextTitle = String(body.label || "").trim();
+        let previewUrl = "";
+
+        if (!imagePart && body.youtubeUrl) {
+          const yt = await fetchYouTubeContext(body.youtubeUrl);
+          if (!yt) return sendJson(res, 400, { ok: false, error: "유효한 유튜브 영상 링크 또는 이미지를 입력해 주세요." }, extraHeaders);
+          contextTitle = yt.title || yt.author || contextTitle;
+          previewUrl = yt.frameUrl;
+          imagePart = await fetchYouTubeThumbPart(yt.id);
+        }
+        if (!imagePart && !contextTitle) {
+          return sendJson(res, 400, { ok: false, error: "유튜브 영상 링크나 참고 썸네일 이미지를 입력해 주세요." }, extraHeaders);
+        }
+
+        const apiKey = String(env.GEMINI_API_KEY || "").trim();
+        let formula = null;
+        let source = "instant";
+        if (apiKey && imagePart) {
+          try {
+            formula = await callGeminiStyleFormula({ apiKey, imagePart, contextTitle, lang, fetchFn });
+            source = "vision-ai";
+          } catch {}
+        }
+        if (!formula) formula = buildFallbackStyleFormula(lang, contextTitle);
+        return sendJson(res, 200, { ok: true, source, previewUrl, contextTitle, formula }, extraHeaders);
+      }
+
+      if (pathname === "/api/seo-generate" && method === "POST") {
+        const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
+        const lang = String(body.lang || "ko").trim();
+        const mode = String(body.mode || "both").trim();
+        let topic = String(body.topic || "").trim();
+        let videoTitle = "";
+        let author = "";
+        if (body.youtubeUrl) {
+          const yt = await fetchYouTubeContext(body.youtubeUrl);
+          if (yt) {
+            videoTitle = yt.title || "";
+            author = yt.author || "";
+          }
+        }
+        if (!topic && !videoTitle) {
+          return sendJson(res, 400, { ok: false, error: "유튜브 URL 또는 영상 주제를 입력해 주세요." });
+        }
+        const apiKey = String(env.GEMINI_API_KEY || "").trim();
+        let seo = null;
+        let source = "instant";
+        if (apiKey) {
+          try {
+            seo = await callGeminiSeo({ apiKey, topic, videoTitle, author, mode, lang, fetchFn });
+            source = "ai";
+          } catch {}
+        }
+        if (!seo) seo = buildFallbackSeo({ topic, videoTitle, lang });
+        return sendJson(res, 200, { ok: true, source, videoTitle: videoTitle || topic, seo });
+      }
+
+      if (pathname === "/api/repurpose" && method === "POST") {
+        const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
+        const lang = String(body.lang || "ko").trim();
+        const format = String(body.format || "blog").trim();
+        let topic = String(body.topic || "").trim();
+        const notes = String(body.notes || "").trim();
+        let videoTitle = "";
+        if (body.youtubeUrl) {
+          const yt = await fetchYouTubeContext(body.youtubeUrl);
+          if (yt) videoTitle = yt.title || "";
+        }
+        if (!topic && !videoTitle) {
+          return sendJson(res, 400, { ok: false, error: "유튜브 URL 또는 영상 주제를 입력해 주세요." });
+        }
+        const apiKey = String(env.GEMINI_API_KEY || "").trim();
+        let result = null;
+        let source = "instant";
+        if (apiKey) {
+          try {
+            result = await callGeminiRepurpose({ apiKey, topic, videoTitle, notes, format, lang, fetchFn });
+            source = "ai";
+          } catch {}
+        }
+        if (!result) result = buildFallbackRepurpose({ topic: videoTitle || topic, format, lang });
+        return sendJson(res, 200, { ok: true, source, videoTitle: videoTitle || topic, result });
+      }
+
+      if (pathname === "/api/clip-radar" && method === "POST") {
+        const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
+        const lang = String(body.lang || "ko").trim();
+        let topic = String(body.topic || "").trim();
+        const notes = String(body.notes || "").trim();
+        let videoTitle = "";
+        if (body.youtubeUrl) {
+          const yt = await fetchYouTubeContext(body.youtubeUrl);
+          if (yt) videoTitle = yt.title || "";
+        }
+        if (!topic && !videoTitle) {
+          return sendJson(res, 400, { ok: false, error: "유튜브 URL 또는 영상 주제를 입력해 주세요." });
+        }
+        const apiKey = String(env.GEMINI_API_KEY || "").trim();
+        let clips = null;
+        let source = "instant";
+        if (apiKey) {
+          try {
+            clips = await callGeminiClipRadar({ apiKey, topic, videoTitle, notes, lang, fetchFn });
+            source = "ai";
+          } catch {}
+        }
+        if (!clips) clips = buildFallbackClipRadar({ topic: videoTitle || topic, lang });
+        return sendJson(res, 200, { ok: true, source, videoTitle: videoTitle || topic, clips });
       }
 
       // Real Multimodal Vision AI CTR Diagnosis

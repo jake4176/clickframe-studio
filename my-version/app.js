@@ -1295,6 +1295,10 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
         expression: state.expression,
         aspectRatio: state.aspectRatio,
         referenceImages: refs,
+        productImage: state.productImage || undefined,
+        brandKit: state.selectedBrandKit || undefined,
+        styleDna: state.selectedStyleDna || undefined,
+        collectionId: state.activeCollectionId && state.activeCollectionId !== "all" ? state.activeCollectionId : undefined,
         maskImage,
         editInstruction,
         count
@@ -1327,7 +1331,7 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
       return;
     }
 
-    state.abcResults = count === 3 ? items : [];
+    state.abcResults = count >= 2 ? items : [];
     for (const it of [...items].reverse()) state.history.unshift(it);
     state.history = state.history.slice(0, 40);
 
@@ -2047,7 +2051,7 @@ function init() {
     });
   });
 
-  $("cf-gen-1").addEventListener("click", () => runAiGeneration({ count: 1 }));
+  $("cf-gen-1").addEventListener("click", () => runAiGeneration({ count: state.variantCount || 1 }));
   $("cf-gen-3").addEventListener("click", () => runAiGeneration({ count: 3 }));
   $("cf-refine-bar").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -2378,22 +2382,43 @@ function syncSidebarStats() {
 function setWorkspaceMode(mode) {
   state.mode = mode;
   document.querySelectorAll(".cf-rail-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
-  const createPanel = $("cf-panel-create");
-  const hooksPanel = $("cf-panel-hooks");
-  const vaultPanel = $("cf-panel-vault");
-  const libPanel = $("cf-panel-library");
-  if (createPanel) createPanel.hidden = !(mode === "create" || mode === "feed");
-  if (hooksPanel) hooksPanel.hidden = mode !== "hooks";
-  if (vaultPanel) vaultPanel.hidden = mode !== "vault";
-  if (libPanel) libPanel.hidden = mode !== "library";
+  const panels = {
+    home: $("cf-panel-home"),
+    create: $("cf-panel-create"),
+    editor: $("cf-panel-editor"),
+    blueprints: $("cf-panel-blueprints"),
+    makeover: $("cf-panel-makeover"),
+    formula: $("cf-panel-formula"),
+    seo: $("cf-panel-seo"),
+    repurpose: $("cf-panel-repurpose"),
+    clips: $("cf-panel-clips"),
+    hooks: $("cf-panel-hooks"),
+    vault: $("cf-panel-vault"),
+    library: $("cf-panel-library"),
+    settings: $("cf-panel-settings")
+  };
+  for (const [key, el] of Object.entries(panels)) {
+    if (!el) continue;
+    if (key === "create") el.hidden = !(mode === "create" || mode === "feed");
+    else el.hidden = mode !== key;
+  }
 
   const dict = I18N[state.lang] || I18N.en;
   const crumbMap = {
+    home: state.lang === "ko" ? "홈 · 런치패드" : "Home Launchpad",
     create: dict.modeCreate || "AI Studio",
+    editor: state.lang === "ko" ? "AI 이미지 편집실" : "AI Image Editor",
+    blueprints: state.lang === "ko" ? "고클릭 블루프린트 18종" : "18 Visual Blueprints",
     feed: dict.modeFeed || "Feed Battle",
+    makeover: state.lang === "ko" ? "비포·애프터 채널 개선" : "Channel Makeover",
+    formula: state.lang === "ko" ? "채널 성공 공식 · 스타일 DNA" : "Channel Style DNA",
+    seo: state.lang === "ko" ? "유튜브 SEO 생성기 (0 cr)" : "YouTube SEO Generator",
+    repurpose: state.lang === "ko" ? "동영상 원소스 멀티유즈 (5종)" : "Content Repurposing",
+    clips: state.lang === "ko" ? "AI 바이럴 쇼츠 클립 레이더" : "AI Shorts Clip Radar",
     hooks: dict.modeHooks || "Title & Hooks",
-    vault: dict.modeVault || "Face & Brand Vault",
-    library: dict.modeLibrary || "My Library"
+    vault: dict.modeVault || "Face, Brand & Style Vault",
+    library: dict.modeLibrary || "My Library & Collections",
+    settings: state.lang === "ko" ? "워크스페이스 설정" : "Workspace Settings"
   };
   const crumb = $("cf-mode-crumb");
   if (crumb) crumb.textContent = crumbMap[mode] || "AI Studio";
@@ -2405,8 +2430,14 @@ function setWorkspaceMode(mode) {
   } else if (mode === "vault") {
     renderFaceVault();
     renderStyleVault();
+    window.CF3?.refreshAssets?.();
   } else if (mode === "library") {
     renderLibrary();
+    window.CF3?.renderCollections?.();
+  } else if (mode === "home") {
+    window.CF3?.syncHomeStats?.();
+  } else if (mode === "settings") {
+    window.CF3?.syncSettingsUI?.();
   }
 }
 
@@ -2849,15 +2880,26 @@ function renderStyleVault() {
 /* ---------- MY THUMBNAIL LIBRARY ---------- */
 function renderLibrary() {
   syncSidebarStats();
+  window.CF3?.syncHomeStats?.();
   const clearBtn = $("cf-lib-clear");
   if (clearBtn) clearBtn.hidden = !state.history.length;
   const grid = $("cf-library-grid");
   if (!grid) return;
-  if (!state.history.length) {
-    grid.innerHTML = `<div class="cf-empty-box">${state.lang === "ko" ? "아직 생성된 썸네일이 없습니다. AI 스튜디오에서 첫 썸네일을 만들거나 기존 썸네일을 업로드해 보세요!" : "No thumbnails in your library yet. Generate your first AI cover or upload a draft in AI Studio!"}</div>`;
+  const activeCol = state.activeCollectionId || "all";
+  const visibleEntries = state.history
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => activeCol === "all" || item.collectionId === activeCol);
+
+  if (!visibleEntries.length) {
+    grid.innerHTML = `<div class="cf-empty-box">${
+      activeCol !== "all"
+        ? (state.lang === "ko" ? "이 컬렉션에 아직 지정된 썸네일이 없습니다. '전체'에서 썸네일의 컬렉션을 선택해 보세요." : "No thumbnails in this collection yet.")
+        : (state.lang === "ko" ? "아직 생성된 썸네일이 없습니다. AI 스튜디오에서 첫 썸네일을 만들거나 기존 썸네일을 업로드해 보세요!" : "No thumbnails in your library yet. Generate your first AI cover or upload a draft in AI Studio!")
+    }</div>`;
     return;
   }
-  grid.innerHTML = state.history.map((item, i) => `
+  const cols = Array.isArray(state.collections) ? state.collections : [];
+  grid.innerHTML = visibleEntries.map(({ item, idx: i }) => `
     <article class="cf-lib-card">
       <div class="cf-lib-thumb">
         <img src="${item.imageDataUrl}" alt="${escapeHtml(item.headline || "Thumbnail")}" data-pin-nopin="true" />
@@ -2871,9 +2913,33 @@ function renderLibrary() {
           <button type="button" class="cf-mini-btn" data-lib-dl="${i}">PNG</button>
           <button type="button" class="cf-mini-btn" data-lib-del="${i}">×</button>
         </div>
+        ${item.id && cols.length ? `
+          <select class="cf-lib-col-select" data-lib-col="${escapeHtml(item.id)}" aria-label="컬렉션 지정">
+            <option value="">📁 컬렉션 미지정</option>
+            ${cols.map((c) => `<option value="${escapeHtml(c.id)}" ${item.collectionId === c.id ? "selected" : ""}>📁 ${escapeHtml(c.name)}</option>`).join("")}
+          </select>
+        ` : ""}
       </div>
     </article>
   `).join("");
+
+  grid.querySelectorAll("[data-lib-col]").forEach((sel) => {
+    sel.addEventListener("change", async () => {
+      const libId = sel.dataset.libCol;
+      const colId = sel.value || null;
+      const target = state.history.find((x) => x.id === libId);
+      if (target) target.collectionId = colId;
+      try {
+        await fetch(`/api/library/${encodeURIComponent(libId)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ collectionId: colId })
+        });
+        showToast(colId ? "컬렉션에 추가했습니다!" : "컬렉션에서 해제했습니다.");
+        window.CF3?.renderCollections?.();
+      } catch {}
+    });
+  });
 
   grid.querySelectorAll("[data-lib-open]").forEach((b) => {
     b.addEventListener("click", () => {
@@ -3014,3 +3080,29 @@ function initStudioPro() {
 }
 
 init();
+
+window.CF_CORE = {
+  state,
+  $,
+  escapeHtml,
+  showToast,
+  setWorkspaceMode,
+  setActiveOutput,
+  renderStyleChips,
+  renderExprChips,
+  renderHistory,
+  renderLibrary,
+  renderAuthUI,
+  syncActionButtons,
+  syncHeadlineWordTip,
+  syncFeedVideoTitle,
+  getAvailableCredits,
+  applyTheme,
+  downloadImageAsPng,
+  compressFileToDataUrl,
+  fetchYouTubeMetaSmart,
+  imageUrlToDataUrl,
+  openCheckoutModal,
+  renderAccountModal,
+  loadLibrary
+};

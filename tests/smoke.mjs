@@ -604,6 +604,89 @@ try {
     const scoredItem = rLibAfterCtr.data.items.find((x) => x.id === abcLibId);
     assert.equal(scoredItem.ctrScore, rc.data.total);
     ok("Vision AI CTR retries incomplete output, separates strengths from warnings, and persists score to library");
+
+    // 14. Studio 3.0 APIs: Collections, Brand Kits (SSRF-safe), Style DNA, SEO, Repurpose (5 formats), Clip Radar, & 4-variant Brand+Product prompt
+    let rCol = await U.req("/api/collections", { method: "POST", json: { name: "12월 창업 시리즈", color: "#3B82F6" } });
+    assert.equal(rCol.status, 201);
+    const colId = rCol.data.item.id;
+    let rPatch = await U.req(`/api/library/${abcLibId}`, { method: "PATCH", json: { collectionId: colId } });
+    assert.equal(rPatch.status, 200);
+    assert.equal(rPatch.data.item.collectionId, colId);
+    let rColDel = await U.req(`/api/collections/${colId}`, { method: "DELETE" });
+    assert.equal(rColDel.status, 200);
+    const rLibAfterColDel = await U.req("/api/library");
+    const keptThumb = rLibAfterColDel.data.items.find((x) => x.id === abcLibId);
+    assert.ok(keptThumb, "Deleting a collection must NEVER delete thumbnails");
+    assert.equal(keptThumb.collectionId, null);
+    ok("Studio 3.0 collections CRUD assigns thumbnails and preserves them on collection delete");
+
+    // SSRF guard on brand-extract + Brand Kit & Style DNA CRUD
+    let rSsrf = await U.req("/api/brand-extract", { method: "POST", json: { url: "http://127.0.0.1:4173/admin" } });
+    assert.equal(rSsrf.status, 400);
+    let rBrk = await U.req("/api/brand-kits", {
+      method: "POST",
+      json: { name: "Connect AI", primaryColor: "#3B82F6", accentColor: "#F59E0B", tone: "모던 테크" },
+    });
+    assert.equal(rBrk.status, 201);
+    let rSty = await U.req("/api/styles", {
+      method: "POST",
+      json: { formulaName: "미드나잇 림라이트", palette: ["#0B1020", "#3B82F6", "#F59E0B", "#FFFFFF"], promptSnippet: "Dark obsidian rim light" },
+    });
+    assert.equal(rSty.status, 201);
+    let rForm = await U.req("/api/style-formula", {
+      method: "POST",
+      json: { imageDataUrl: `data:image/png;base64,${tinyPngB64}`, label: "테스트" },
+    });
+    assert.equal(rForm.status, 200);
+    assert.equal(rForm.data.ok, true);
+    assert.equal(rForm.data.formula.palette.length, 4);
+    ok("Studio 3.0 Brand Kits (with SSRF guard) and Style DNA CRUD + extractor work");
+
+    // Growth Suite (0 cr FREE): SEO, Repurpose (5 formats), Clip Radar
+    let rSeo = await U.req("/api/seo-generate", { method: "POST", json: { topic: "AI 썸네일 클릭률 올리기", lang: "ko" } });
+    assert.equal(rSeo.status, 200);
+    assert.equal(rSeo.data.ok, true);
+    assert.ok(rSeo.data.seo.titles.length >= 3 && rSeo.data.seo.tags.length >= 5);
+    for (const fmt of ["blog", "newsletter", "social", "infographic", "shorts_script"]) {
+      const rRp = await U.req("/api/repurpose", { method: "POST", json: { topic: "AI 썸네일 전략", format: fmt, lang: "ko" } });
+      assert.equal(rRp.status, 200);
+      assert.equal(rRp.data.ok, true);
+      assert.ok(rRp.data.result.content.length > 20);
+    }
+    let rClips = await U.req("/api/clip-radar", { method: "POST", json: { topic: "1인 창업 성장기", lang: "ko" } });
+    assert.equal(rClips.status, 200);
+    assert.equal(rClips.data.ok, true);
+    assert.equal(rClips.data.clips.length, 4);
+    ok("Studio 3.0 Growth Suite (SEO, 5-format Repurpose, 4-clip Radar) works at 0 credits");
+
+    // 4-variant generation with Product photo + Brand Kit + Style DNA prompt injection (needs 4 cr -> upgrade via mock checkout)
+    const U4 = makeClient(sAi.url);
+    let r4 = await U4.req("/api/auth/signup", { method: "POST", json: { email: "pro4@example.com", password: "strong password 123" } });
+    const csrf4 = r4.data.csrf;
+    const u4Rec = await sAi.store.get("users", r4.data.user.id);
+    await sAi.store.put("users", u4Rec.id, { ...u4Rec, credits: 10 });
+    const idxBefore4 = aiCalls.length;
+    r4 = await U4.req("/api/ai-thumbnail", {
+      method: "POST",
+      json: {
+        headline: "4안 프로 테스트",
+        scenePrompt: "테크 스튜디오",
+        count: 4,
+        productImage: `data:image/png;base64,${tinyPngB64}`,
+        brandKit: rBrk.data.item,
+        styleDna: rSty.data.item,
+      },
+    });
+    assert.equal(r4.status, 200);
+    assert.equal(r4.data.results.length, 4);
+    assert.equal(r4.data.cost, 4);
+    assert.equal(r4.data.credits, 6);
+    const p4 = aiCalls[idxBefore4].body.contents[0].parts.find((p) => p.text).text;
+    assert.match(p4, /Featured Product \/ Prop Integration/);
+    assert.match(p4, /Brand Color Harmony/);
+    assert.match(p4, /Applied Visual Formula/);
+    assert.ok(csrf4);
+    ok("Studio 3.0 4-variant generation injects Product + Brand Kit + Style DNA and deducts 4 credits");
   } finally {
     await sAi.close();
     fs.rmSync(aiTmp, { recursive: true, force: true });
