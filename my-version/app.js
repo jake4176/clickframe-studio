@@ -289,8 +289,8 @@ const I18N = {
     emptyTitle: "진짜 생성형 AI 실사 썸네일 스튜디오",
     emptySub: "얼굴 사진(선택)과 장면 한 줄 설명을 입력하고 생성을 누르면, 캔버스 합성이 아닌 진짜 실사 AI 썸네일이 만들어집니다.",
     starter1: "🎬 8년 창업 다큐 스타일",
-    starter2: "📱 애플급 테크 리뷰",
-    starter3: "⚡ 미스터비스트급 충격 리액션",
+    starter2: "📱 플래그십 테크 리뷰",
+    starter3: "⚡ 초고대비 바이럴 리액션",
     feedSimNote: "방금 만든 AI 썸네일이 실제 경쟁 영상들 사이에서 튀는지 확인",
     btnAddRival: "⚔ 경쟁 영상 추가",
     btnResetRivals: "초기화",
@@ -837,9 +837,9 @@ if (window.CLICKFRAME_I18N_EXTRA) {
 }
 
 const ART_STYLES = [
-  { id: "cinema", icon: "🎬", name: { en: "Netflix Doc", ko: "넷플릭스 다큐", ja: "シネマ記録", es: "Cine Doc" } },
+  { id: "cinema", icon: "🎬", name: { en: "Cinema Doc", ko: "시네마 다큐", ja: "シネマ記録", es: "Cine Doc" } },
   { id: "viral", icon: "⚡", name: { en: "Viral Shock", ko: "바이럴 고대비", ja: "バイラル衝撃", es: "Viral Impacto" } },
-  { id: "tech", icon: "📱", name: { en: "Tech Keynote", ko: "애플 테크리뷰", ja: "テックレビュー", es: "Tech Keynote" } },
+  { id: "tech", icon: "📱", name: { en: "Tech Keynote", ko: "플래그십 테크리뷰", ja: "テックレビュー", es: "Tech Keynote" } },
   { id: "wealth", icon: "💰", name: { en: "Wealth Surge", ko: "수익·창업 골드", ja: "収益ゴールド", es: "Éxito Oro" } },
   { id: "breaking", icon: "🔥", name: { en: "Breaking Cover", ko: "단독 속보 표지", ja: "速報カバー", es: "Portada News" } },
   { id: "vlog", icon: "🌅", name: { en: "Film Vlog", ko: "감성 필름 브이로그", ja: "フィルムVlog", es: "Vlog Film" } }
@@ -869,7 +869,7 @@ const STARTERS = {
     en: { headline: "BUILT IN 8 YEARS", scene: "Midnight founder studio lit by glowing code monitors and warm amber rim light, shallow 35mm cinema depth", style: "cinema", expr: "intense" }
   },
   tech: {
-    ko: { headline: "애플이 숨긴 진짜 기능", scene: "매트 블랙 미니멀 테크 스튜디오, 은은한 시안색 림라이트, 하이엔드 스마트폰을 들고 있는 크리에이터", style: "tech", expr: "confident" },
+    ko: { headline: "제조사가 숨긴 진짜 기능", scene: "매트 블랙 미니멀 테크 스튜디오, 은은한 시안색 림라이트, 하이엔드 스마트폰을 들고 있는 크리에이터", style: "tech", expr: "confident" },
     en: { headline: "THE HIDDEN UPGRADE", scene: "Sleek matte black flagship tech studio with crisp cyan rim glow, holding next-gen hardware", style: "tech", expr: "confident" }
   },
   shock: {
@@ -1103,15 +1103,57 @@ async function handleSaveKey(e) {
 }
 
 /* ---------- AI GENERATION & REFINE ---------- */
+function getAvailableCredits() {
+  return state.user ? (state.user.credits ?? 0) : (state.guestCredits ?? 3);
+}
+
+function syncActionButtons(isLoading = false) {
+  const avail = getAvailableCredits();
+  const hasImg = Boolean(state.activeImage);
+  const g1 = $("cf-gen-1");
+  const g3 = $("cf-gen-3");
+  const rBtn = $("cf-refine-btn");
+  const rInp = $("cf-refine-input");
+  const fixBtn = $("cf-ctr-autofix");
+  const topup = $("cf-credit-topup-cta");
+  const dict = I18N[state.lang] || I18N.en;
+
+  if (g1) {
+    g1.disabled = isLoading || avail < 1;
+    g1.title = avail < 1 ? (state.lang === "ko" ? "크레딧이 부족합니다 (필요: 1 cr)" : "Out of credits (needs 1 cr)") : "";
+  }
+  if (g3) {
+    g3.disabled = isLoading || avail < 3;
+    g3.title = avail < 3 ? (state.lang === "ko" ? `크레딧이 부족합니다 (남은 ${avail} cr / 필요 3 cr)` : `Needs 3 cr (${avail} cr left)`) : "";
+  }
+  if (rBtn) {
+    rBtn.disabled = isLoading || !hasImg || avail < 1;
+    rBtn.title = avail < 1 ? (state.lang === "ko" ? "크레딧이 0입니다 — 충전 후 AI 수정을 이용할 수 있어요" : "0 credits left — upgrade to use AI Refine") : "";
+  }
+  if (rInp) {
+    rInp.disabled = isLoading || !hasImg || avail < 1;
+    rInp.placeholder = avail < 1
+      ? (state.lang === "ko" ? "크레딧이 0입니다 — 요금제 업그레이드 후 AI 수정을 이용할 수 있어요" : "0 credits left — upgrade your plan to refine with AI")
+      : (dict.phRefine || "");
+  }
+  if (fixBtn) {
+    fixBtn.disabled = isLoading || !hasImg || avail < 1;
+  }
+  if (topup) {
+    topup.hidden = avail >= 3;
+    topup.textContent = avail === 0
+      ? (state.lang === "ko" ? "⚡ 크레딧이 모두 소진되었습니다 · 요금제 업그레이드" : "⚡ Out of credits · Upgrade plan")
+      : (state.lang === "ko" ? `⚡ 남은 ${avail} cr · A/B/C 3안 생성을 위해 크레딧 충전하기` : `⚡ ${avail} cr left · Upgrade for A/B/C 3-variant`);
+  }
+}
+
 function setLoading(isLoading, msgKey = "loadingMsg") {
   $("cf-loading").hidden = !isLoading;
   $("cf-loading-text").textContent = I18N[state.lang][msgKey] || I18N[state.lang].loadingMsg;
-  $("cf-gen-1").disabled = isLoading;
-  $("cf-gen-3").disabled = isLoading;
-  $("cf-refine-btn").disabled = isLoading || !state.activeImage;
+  syncActionButtons(isLoading);
 }
 
-function setActiveOutput(item) {
+function setActiveOutput(item, { skipCtr = false } = {}) {
   state.activeImage = item;
   $("cf-empty-state").hidden = true;
   $("cf-active-frame").hidden = false;
@@ -1124,8 +1166,7 @@ function setActiveOutput(item) {
   const sz = $("cf-safezone-overlay");
   if (sz) sz.classList.toggle("is-shorts", ratio === "9:16");
   $("cf-download-active").disabled = false;
-  $("cf-refine-input").disabled = false;
-  $("cf-refine-btn").disabled = false;
+  syncActionButtons(false);
 
   // Sync live YouTube Feed Battle card (NEVER copy thumbnail headline into video title!)
   $("cf-feed-live-img").src = item.imageDataUrl;
@@ -1138,7 +1179,13 @@ function setActiveOutput(item) {
   syncFeedVideoTitle();
 
   clearBrushMask();
-  analyzeThumbnailCtr(item);
+  if (skipCtr && item.ctrData && item.ctrData.metrics) {
+    const panel = $("cf-ctr-panel");
+    if (panel) panel.hidden = false;
+    applyCtrUi(item, item.ctrData);
+  } else {
+    analyzeThumbnailCtr(item);
+  }
   renderHistory();
   renderLibrary();
 }
@@ -1206,7 +1253,7 @@ function renderHistory() {
       if (!picked) return;
       const titleInput = $("cf-video-title-input");
       if (titleInput && picked.videoTitle) titleInput.value = picked.videoTitle;
-      setActiveOutput(picked);
+      setActiveOutput(picked, { skipCtr: Boolean(picked.ctrData) });
     });
   });
 }
@@ -1269,8 +1316,9 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
       return;
     }
 
-    const items = (data.results || []).filter((r) => r.ok && r.imageDataUrl).map((r) => ({
+    const items = (data.results || []).filter((r) => r.ok && (r.imageUrl || r.imageDataUrl)).map((r) => ({
       ...r,
+      imageDataUrl: r.imageUrl || r.imageDataUrl,
       ratio: state.aspectRatio,
       headline: headline || scenePrompt.slice(0, 36) || "ClickFrame AI Cover"
     }));
@@ -1280,8 +1328,8 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
     }
 
     state.abcResults = count === 3 ? items : [];
-    for (const it of items) state.history.unshift(it);
-    state.history = state.history.slice(0, 12);
+    for (const it of [...items].reverse()) state.history.unshift(it);
+    state.history = state.history.slice(0, 40);
 
     if (typeof data.credits === "number") {
       if (state.user) state.user.credits = data.credits;
@@ -1814,6 +1862,7 @@ async function handleAuthSubmit(e) {
     $("cf-auth-password").value = "";
     $("cf-auth-modal").hidden = true;
     renderAuthUI();
+    loadLibrary();
     const dict = I18N[state.lang];
     showToast((state.authMode === "signup" ? dict.toastSignedUp : dict.toastLoggedIn).replace("{email}", d.user.email || ""));
 
@@ -1843,6 +1892,7 @@ async function handleLogout() {
   state.orders = [];
   $("cf-account-modal").hidden = true;
   renderAuthUI();
+  loadLibrary();
   showToast(I18N[state.lang].toastLoggedOut);
 }
 
@@ -2024,8 +2074,23 @@ function init() {
       headline: ($("cf-headline").value || "").trim() || file.name.replace(/\.[^.]+$/, ""),
       videoTitle: ($("cf-video-title-input")?.value || "").trim() || file.name.replace(/\.[^.]+$/, "")
     };
+    try {
+      const saveResp = await fetch("/api/library", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      });
+      if (saveResp.ok) {
+        const saved = await saveResp.json();
+        if (saved?.ok && saved.item) {
+          item.id = saved.item.id;
+          item.imageDataUrl = saved.item.imageUrl;
+          item.created = saved.item.created;
+        }
+      }
+    } catch {}
     state.history.unshift(item);
-    state.history = state.history.slice(0, 12);
+    state.history = state.history.slice(0, 40);
     setActiveOutput(item);
     showToast(I18N[state.lang].toastDraftLoaded);
     e.target.value = "";
@@ -2181,7 +2246,10 @@ function init() {
   $("cf-history-wrap").hidden = true;
   renderLibrary();
   checkHealth();
-  loadSession().then(() => handleReturnQuery());
+  loadSession().then(() => {
+    loadLibrary();
+    handleReturnQuery();
+  });
   trackEvent("visit");
   renderAdminPanel();
 }
@@ -2197,8 +2265,45 @@ state.brushActive = false;
 state.hasBrushMask = false;
 state.lastCtrWeakness = "";
 
+async function loadLibrary() {
+  try {
+    const r = await fetch("/api/library");
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d?.ok || !Array.isArray(d.items)) return;
+    state.history = d.items.map((it) => ({
+      ...it,
+      imageDataUrl: it.imageUrl
+    }));
+    renderHistory();
+    renderLibrary();
+    if (state.history.length > 0) {
+      const keepActive = state.activeImage && state.history.some((x) => x.id === state.activeImage.id);
+      if (!keepActive) {
+        setActiveOutput(state.history[0], { skipCtr: Boolean(state.history[0].ctrData) });
+      }
+    } else {
+      state.activeImage = null;
+      $("cf-empty-state").hidden = false;
+      $("cf-active-frame").hidden = true;
+      $("cf-history-wrap").hidden = true;
+      $("cf-download-active").disabled = true;
+      syncActionButtons(false);
+    }
+  } catch {}
+}
+
 function downloadImageAsPng(srcUrl, filename) {
   const dict = I18N[state.lang] || I18N.en;
+  const savedScrollX = window.scrollX;
+  const savedScrollY = window.scrollY;
+  const preserveScroll = () => {
+    requestAnimationFrame(() => {
+      if (Math.abs(window.scrollY - savedScrollY) > 2 || Math.abs(window.scrollX - savedScrollX) > 2) {
+        window.scrollTo({ left: savedScrollX, top: savedScrollY, behavior: "instant" });
+      }
+    });
+  };
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.onload = () => {
@@ -2211,13 +2316,12 @@ function downloadImageAsPng(srcUrl, filename) {
         if (!blob) { showToast("PNG 변환에 실패했습니다."); return; }
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.style.display = "none";
         a.href = url;
         a.download = filename;
-        document.body.appendChild(a);
+        a.rel = "noopener";
         a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        preserveScroll();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
         showToast(`${dict.toastPngSaved || "✅ HD PNG 저장을 시작했습니다!"} (${filename})`);
       }, "image/png");
     } catch {
@@ -2265,9 +2369,10 @@ function syncSidebarStats() {
   const cEl = $("cf-rail-credits-val");
   const lEl = $("cf-lib-count");
   if (pEl) pEl.textContent = state.user ? String(state.user.plan || "free").toUpperCase() : "FREE";
-  const curCredits = state.user ? (state.user.credits ?? 0) : (state.guestCredits ?? 3);
+  const curCredits = getAvailableCredits();
   if (cEl) cEl.textContent = `${curCredits} cr`;
   if (lEl) lEl.textContent = String(state.history.length);
+  syncActionButtons(false);
 }
 
 function setWorkspaceMode(mode) {
@@ -2325,8 +2430,9 @@ function syncHeadlineWordTip() {
 }
 
 /* ---------- REAL MULTIMODAL VISION AI + PIXEL FALLBACK CTR DIAGNOSTIC ---------- */
-function applyCtrUi(item, { total, metrics, tip, autofixPrompt, issues = [], source = "pixel" }) {
+function applyCtrUi(item, { total, metrics, tip, autofixPrompt, issues = [], strengths = [], source = "pixel" }) {
   item.ctrScore = total;
+  item.ctrData = { total, metrics, tip, autofixPrompt, issues, strengths, source };
   $("cf-ctr-score").textContent = String(total);
   const ring = $("cf-ctr-ring");
   if (ring) {
@@ -2355,9 +2461,12 @@ function applyCtrUi(item, { total, metrics, tip, autofixPrompt, issues = [], sou
   }
   const issEl = $("cf-ctr-issues");
   if (issEl) {
-    if (issues.length) {
+    const issuePills = (issues || []).map((x) => `<span class="cf-ctr-issue-pill">⚠ ${escapeHtml(x)}</span>`);
+    const strengthPills = (strengths || []).map((x) => `<span class="cf-ctr-strength-pill">✓ ${escapeHtml(x)}</span>`);
+    const allPills = [...issuePills, ...strengthPills];
+    if (allPills.length) {
       issEl.hidden = false;
-      issEl.innerHTML = issues.map((x) => `<span class="cf-ctr-issue-pill">⚠ ${escapeHtml(x)}</span>`).join("");
+      issEl.innerHTML = allPills.join("");
     } else {
       issEl.hidden = true;
       issEl.innerHTML = "";
@@ -2456,6 +2565,7 @@ function analyzeThumbnailCtr(item) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         imageDataUrl: compressedForVision,
+        libraryId: item.id || undefined,
         headline: ($("cf-headline")?.value || item.headline || "").trim(),
         aspectRatio: item.ratio || state.aspectRatio,
         lang: state.lang
@@ -2769,7 +2879,7 @@ function renderLibrary() {
     b.addEventListener("click", () => {
       const item = state.history[Number(b.dataset.libOpen)];
       if (!item) return;
-      setActiveOutput(item);
+      setActiveOutput(item, { skipCtr: Boolean(item.ctrData) });
       setWorkspaceMode("create");
     });
   });
@@ -2777,7 +2887,7 @@ function renderLibrary() {
     b.addEventListener("click", () => {
       const item = state.history[Number(b.dataset.libFeed)];
       if (!item) return;
-      setActiveOutput(item);
+      setActiveOutput(item, { skipCtr: Boolean(item.ctrData) });
       setWorkspaceMode("feed");
     });
   });
@@ -2790,8 +2900,24 @@ function renderLibrary() {
     });
   });
   grid.querySelectorAll("[data-lib-del]").forEach((b) => {
-    b.addEventListener("click", () => {
-      state.history.splice(Number(b.dataset.libDel), 1);
+    b.addEventListener("click", async () => {
+      const idx = Number(b.dataset.libDel);
+      const removed = state.history[idx];
+      state.history.splice(idx, 1);
+      if (removed?.id) {
+        try { await fetch(`/api/library/${encodeURIComponent(removed.id)}`, { method: "DELETE" }); } catch {}
+      }
+      if (removed && state.activeImage === removed) {
+        if (state.history.length) {
+          setActiveOutput(state.history[0], { skipCtr: Boolean(state.history[0].ctrData) });
+        } else {
+          state.activeImage = null;
+          $("cf-empty-state").hidden = false;
+          $("cf-active-frame").hidden = true;
+          $("cf-download-active").disabled = true;
+          syncActionButtons(false);
+        }
+      }
       renderHistory();
       renderLibrary();
     });
@@ -2814,12 +2940,22 @@ function initStudioPro() {
   syncHeadlineWordTip();
   renderDefaultRivalThumbnails();
 
-  $("cf-lib-clear")?.addEventListener("click", () => {
+  $("cf-lib-clear")?.addEventListener("click", async () => {
     state.history = [];
     state.abcResults = [];
+    state.activeImage = null;
+    try { await fetch("/api/library", { method: "DELETE" }); } catch {}
+    $("cf-empty-state").hidden = false;
+    $("cf-active-frame").hidden = true;
+    $("cf-download-active").disabled = true;
     renderHistory();
     renderLibrary();
+    syncActionButtons(false);
     showToast(state.lang === "ko" ? "라이브러리를 비웠습니다." : "Library cleared.");
+  });
+
+  $("cf-credit-topup-cta")?.addEventListener("click", () => {
+    openCheckoutModal("pro");
   });
 
   $("cf-ctr-autofix")?.addEventListener("click", () => {

@@ -430,9 +430,10 @@ try {
   assert.equal(r.status, 400);
   ok("viral-hooks endpoint generates 6 title+hook pairs and validates empty topic");
 
-  // 13. Credits enforcement (guests + users), 2-stage A/B/C Identity Lock, Edit prompt, & Vision AI CTR penalties
+  // 13. Credits enforcement, Server-Side Library persistence, Clean Prompts, A/B/C Lock, & Vision AI CTR
   const aiTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-ai-"));
   const aiCalls = [];
+  let ctrAttempt = 0;
   const tinyPngB64 =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
   const fakeAiFetch = async (url, init = {}) => {
@@ -441,6 +442,11 @@ try {
     aiCalls.push({ url: u, body: bodyObj });
     const J = (o, status = 200) => ({ ok: status < 400, status, json: async () => o, text: async () => JSON.stringify(o) });
     if (u.includes("gemini-2.5-flash:generateContent")) {
+      ctrAttempt++;
+      // Simulate malformed/incomplete 1st response to prove retry works (never returns fake 72/72/72!)
+      if (ctrAttempt === 1) {
+        return J({ candidates: [{ content: { parts: [{ text: "{}" }] } }] });
+      }
       return J({
         candidates: [
           {
@@ -454,9 +460,10 @@ try {
                     color: 82,
                     mobile: 80,
                     safe: 75,
-                    issues: ["글자 일부가 머리에 가려짐", "가짜 시간 16:49 감지"],
-                    tip: "인물을 아래로 내리고 가짜 시간 표시를 제거하세요.",
-                    autofixPrompt: "인물을 아래로 내려 글자가 가리지 않게 하고 가짜 영상 길이 표시를 완전히 제거해 줘",
+                    issues: ["글자 일부가 머리에 가려짐", "텍스트 가독성이 좋고 선명합니다"],
+                    strengths: ["배경 대비가 뚜렷함"],
+                    tip: "인물을 아래로 내리고 모서리 아이콘을 제거하세요.",
+                    autofixPrompt: "인물을 아래로 내려 글자가 가리지 않게 하고 모서리 불필요한 표시를 완전히 제거해 줘",
                   }),
                 },
               ],
@@ -489,7 +496,7 @@ try {
     assert.equal(rg.data.guestCredits, 3);
     assert.ok(G.jar.get("cf_gid"));
 
-    // 1st single generation -> 3 -> 2 credits
+    // 1st single generation -> 3 -> 2 credits + saved to server-side library!
     rg = await G.req("/api/ai-thumbnail", {
       method: "POST",
       json: { headline: "테스트 문구", scenePrompt: "스튜디오", count: 1 },
@@ -497,9 +504,24 @@ try {
     assert.equal(rg.status, 200);
     assert.equal(rg.data.credits, 2);
     assert.equal(rg.data.cost, 1);
+    const savedId1 = rg.data.results[0].id;
+    const savedUrl1 = rg.data.results[0].imageUrl;
+    assert.match(savedId1, /^lib_/);
+    assert.equal(savedUrl1, `/api/library/${savedId1}/image`);
+
+    // Prompt must NEVER prime image model with "18%", "16:49", "MrBeast", or "timestamp overlay"
     const firstPrompt = aiCalls[0].body.contents[0].parts.find((p) => p.text).text;
-    assert.match(firstPrompt, /STRICTLY FORBIDDEN/);
+    assert.match(firstPrompt, /CLEAN FULL-BLEED PHOTOGRAPH RULE/);
     assert.match(firstPrompt, /Fictional Person Rule/);
+    assert.doesNotMatch(firstPrompt, /18%|16:49|12:48|MrBeast|timestamp overlay/i);
+
+    // Server library persists across reload (new GET /api/library with same cf_gid cookie)
+    let rLib = await G.req("/api/library");
+    assert.equal(rLib.status, 200);
+    assert.equal(rLib.data.items.length, 1);
+    assert.equal(rLib.data.items[0].id, savedId1);
+    const imgRes = await G.req(savedUrl1);
+    assert.equal(imgRes.status, 200);
 
     // Trying 3-variant with only 2 credits left -> 402 OUT_OF_CREDITS (zero Gemini call!)
     const callsBefore402 = aiCalls.length;
@@ -511,20 +533,35 @@ try {
     assert.equal(rg.data.code, "OUT_OF_CREDITS");
     assert.equal(aiCalls.length, callsBefore402);
 
-    // Exhaust remaining 2 guest credits -> 0 -> next fails 402
+    // Exhaust remaining 2 guest credits -> edit using relative /api/library/:id/image reference!
     rg = await G.req("/api/ai-thumbnail", { method: "POST", json: { headline: "2", count: 1 } });
     assert.equal(rg.data.credits, 1);
     rg = await G.req("/api/ai-thumbnail", {
       method: "POST",
-      json: { headline: "3", editInstruction: "인물을 아래로 내리고 글자를 크게", referenceImages: [`data:image/png;base64,${tinyPngB64}`] },
+      json: { headline: "3", editInstruction: "인물을 아래로 내리고 글자를 크게", referenceImages: [savedUrl1] },
     });
     assert.equal(rg.status, 200);
     assert.equal(rg.data.credits, 0);
-    const editPrompt = aiCalls[aiCalls.length - 1].body.contents[0].parts.find((p) => p.text).text;
-    assert.match(editPrompt, /CRITICAL EDIT EXECUTION/);
+    const editCallParts = aiCalls[aiCalls.length - 1].body.contents[0].parts;
+    assert.ok(editCallParts.some((p) => p.inlineData?.data === tinyPngB64), "Server must resolve /api/library/:id/image reference");
+    assert.match(editCallParts.find((p) => p.text).text, /CRITICAL EDIT EXECUTION/);
     rg = await G.req("/api/ai-thumbnail", { method: "POST", json: { headline: "4", count: 1 } });
     assert.equal(rg.status, 402);
-    ok("guest credit deduction (3 -> 2 -> 1 -> 0) and 402 OUT_OF_CREDITS enforcement work");
+    ok("guest credit deduction (3 -> 2 -> 1 -> 0), clean prompts, server library persistence, and relative-ref edits work");
+
+    // Guest signs up -> guest library (3 items) seamlessly migrates to user account + delete/clear works!
+    await G.req("/api/auth/signup", { method: "POST", json: { email: "migrated@example.com", password: "strong password 123" } });
+    rLib = await G.req("/api/library");
+    assert.equal(rLib.data.items.length, 3);
+    let rDel = await G.req(`/api/library/${savedId1}`, { method: "DELETE" });
+    assert.equal(rDel.status, 200);
+    rLib = await G.req("/api/library");
+    assert.equal(rLib.data.items.length, 2);
+    rDel = await G.req("/api/library", { method: "DELETE" });
+    assert.equal(rDel.status, 200);
+    rLib = await G.req("/api/library");
+    assert.equal(rLib.data.items.length, 0);
+    ok("server library migrates guest items on signup and supports single delete & clear all");
 
     // Logged-in user 2-stage A/B/C Identity Lock -> B & C receive Variant A image + SUBJECT IDENTITY LOCK, deducts 3 credits
     const U = makeClient(sAi.url);
@@ -545,19 +582,28 @@ try {
     assert.match(callB.find((p) => p.text).text, /SUBJECT IDENTITY LOCK/);
     ok("2-stage A/B/C identity lock passes Variant A into B & C and deducts 3 credits");
 
-    // Vision AI CTR diagnosis strictly penalizes occluded text & fake UI
+    // Vision AI CTR diagnosis retries incomplete 1st call, moves praise into strengths, penalizes flaws, & persists to library
+    const abcLibId = ru.data.results[0].id;
     let rc = await U.req("/api/ctr-diagnose", {
       method: "POST",
-      json: { imageDataUrl: `data:image/png;base64,${tinyPngB64}`, headline: "테스트", lang: "ko" },
+      json: { imageDataUrl: ru.data.results[0].imageUrl, libraryId: abcLibId, headline: "테스트", lang: "ko" },
     });
     assert.equal(rc.status, 200);
     assert.equal(rc.data.ok, true);
     assert.equal(rc.data.source, "vision-ai");
+    assert.equal(ctrAttempt, 2, "Should retry once when 1st Vision AI response is incomplete");
     assert.equal(rc.data.textOccluded, true);
     assert.equal(rc.data.fakeUiDetected, true);
     assert.ok(rc.data.total <= 66, `Expected occluded+fakeUI score <= 66, got ${rc.data.total}`);
-    assert.ok(rc.data.issues.length >= 2);
-    ok("Vision AI CTR diagnosis penalizes occluded text & fake UI (never gives A/S to broken layouts)");
+    assert.ok(!rc.data.issues.some((s) => s.includes("가독성이 좋고")), "Praise must NOT stay in issues");
+    assert.ok(rc.data.strengths.some((s) => s.includes("가독성이 좋고")), "Praise should be reclassified into strengths");
+    const lastCtrCall = aiCalls[aiCalls.length - 1].body;
+    assert.equal(lastCtrCall.generationConfig.thinkingConfig.thinkingBudget, 0);
+    assert.ok(lastCtrCall.generationConfig.responseSchema);
+    const rLibAfterCtr = await U.req("/api/library");
+    const scoredItem = rLibAfterCtr.data.items.find((x) => x.id === abcLibId);
+    assert.equal(scoredItem.ctrScore, rc.data.total);
+    ok("Vision AI CTR retries incomplete output, separates strengths from warnings, and persists score to library");
   } finally {
     await sAi.close();
     fs.rmSync(aiTmp, { recursive: true, force: true });

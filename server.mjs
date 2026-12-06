@@ -29,12 +29,12 @@ const MIME = {
 };
 
 const STYLE_DIRECTIONS = {
-  cinema: "Netflix documentary poster grade, ultra-photorealistic 35mm cinema lens shallow depth of field, moody chiaroscuro studio key light, subtle dramatic amber rim light, clean negative space for bold editorial typography, zero cheap clipart or boxy borders",
-  viral: "Top viral YouTube creator photography (MrBeast / Veritasium grade), ultra-sharp hyper-detailed expressive close-up, vibrant high-contrast complementary color grading (electric cyan & warm gold rim light), explosive depth and dynamic energy, scroll-stopping clarity on small mobile screens",
-  tech: "Sleek flagship tech keynote review photography (MKBHD / Apple aesthetic), matte obsidian studio with precision rim lighting, glossy hardware reflections, razor-sharp crisp focus, bold modern geometric typography",
-  wealth: "High-trust founder & business breakthrough photography, dramatic dark emerald and luxury gold studio atmosphere, glowing subtle upward financial chart bokeh in deep background, crisp editorial contrast",
-  breaking: "Urgent breaking-news magazine cover photography, dramatic high-contrast spotlight, bold crimson & white accent tension, intense documentary realism",
-  vlog: "Cinematic golden-hour lifestyle film photography, Kodak Portra 400 warm color grading, creamy lens bokeh, authentic human emotion, clean modern editorial headline",
+  cinema: "Cinematic documentary poster grade, ultra-photorealistic 35mm cinema lens shallow depth of field, moody chiaroscuro studio key light, subtle dramatic amber rim light, clean negative space for bold editorial typography",
+  viral: "Ultra-vibrant high-contrast creator photography, razor-sharp hyper-detailed expressive close-up, electric cyan and warm gold studio rim light, deep atmospheric bokeh, bold scroll-stopping clarity",
+  tech: "Sleek minimalist hardware keynote studio photography, matte obsidian backdrop with precision cyan rim lighting, glossy studio reflections, razor-sharp focus, bold modern geometric typography",
+  wealth: "High-trust founder and business breakthrough studio photography, dramatic dark emerald and luxury gold lighting atmosphere, soft abstract light bokeh in deep background, crisp editorial contrast",
+  breaking: "Urgent editorial magazine cover photography, dramatic high-contrast spotlight, bold crimson and crisp white accent lighting, intense documentary realism",
+  vlog: "Cinematic golden-hour lifestyle film photography, warm film color grading, creamy lens bokeh, authentic human emotion, clean modern editorial headline",
 };
 
 const EXPRESSION_DIRECTIONS = {
@@ -100,7 +100,7 @@ function parseDataUrl(dataUrl) {
 }
 
 const STRICT_PROHIBITIONS =
-  "STRICTLY FORBIDDEN (ZERO TOLERANCE): NEVER draw any video duration/timestamp badge (such as '16:49', '12:48', '10:00', or any MM:SS numbers), NEVER draw YouTube play buttons, red progress bars, channel avatars, subscribe icons, camera REC indicators, watermarks, or rectangular inset borders anywhere in the image. Output pure full-bleed photography and the requested headline text ONLY.";
+  "CLEAN FULL-BLEED PHOTOGRAPH RULE (MANDATORY, ZERO TOLERANCE): Output ONLY pure edge-to-edge studio photography and the exact requested headline text. Every corner and edge of the frame must contain clean photographic background lighting and scene depth ONLY — NEVER draw any small corner icons, symbols, emblems, badges, numbers, percentages, battery indicators, clock or duration overlays, player controls, progress bars, channel avatars, watermarks, or rectangular inset frames anywhere in the image.";
 
 function buildThumbnailPrompt({
   headline,
@@ -117,8 +117,8 @@ function buildThumbnailPrompt({
   const exprDesc = EXPRESSION_DIRECTIONS[expression] || EXPRESSION_DIRECTIONS.keep;
   const ratioDesc =
     aspectRatio === "9:16"
-      ? "vertical 9:16 Shorts/Reels cover composition (keep top 15% and bottom 20% clear of key text)"
-      : "widescreen 16:9 YouTube thumbnail composition (keep bottom-right 18% corner visually clear for YouTube's real timestamp overlay)";
+      ? "vertical 9:16 full-bleed editorial portrait poster (leave generous open clean dark breathing room near the top and bottom edges)"
+      : "widescreen 16:9 full-bleed editorial cover photograph (leave the lower-right area visually quiet and completely empty with pure background lighting only)";
 
   if (editInstruction) {
     return [
@@ -140,23 +140,23 @@ function buildThumbnailPrompt({
 
   let subjectLine;
   if (identityLock) {
-    subjectLine = `SUBJECT IDENTITY LOCK (CRITICAL FOR A/B/C COMPARISON): Keep the EXACT SAME person (identical facial features, hair, age, gender, and clothing vibe) shown in the reference image so this variant is a true controlled A/B/C comparison test. Do NOT invent a different person! Change ONLY the art direction, lighting mood, color palette, background atmosphere, and camera framing. ${exprDesc}`;
+    subjectLine = `SUBJECT IDENTITY LOCK (CRITICAL FOR A/B/C COMPARISON): Depict the EXACT SAME individual shown in the attached reference image — preserve their exact facial structure, eyes, nose, jawline, skin tone, hairstyle, age, and gender so this variant is unmistakably the same person in a controlled A/B/C test. Do NOT swap in a different person! Change ONLY the art direction, lighting palette, background setting, and camera angle. ${exprDesc}`;
   } else if (hasFaceRef) {
     subjectLine = `Subject Identity & Expression: Feature the exact person from the reference image as the dominant focal subject (large, crisp, well-lit, seamless integration into the scene — NEVER trapped in a rectangular box or pasted sticker). ${exprDesc}`;
   } else {
-    subjectLine = `Subject (Fictional Person Rule): Depict an ordinary, original fictional creator matching the scene — NEVER resemble any real-world celebrity, public figure, or famous YouTuber. ${exprDesc}`;
+    subjectLine = `Subject (Fictional Person Rule): Depict an ordinary, original fictional person matching the scene — NEVER resemble any real-world celebrity, public figure, or well-known creator. ${exprDesc}`;
   }
 
   return [
-    `Create an ultra-high-CTR photorealistic ${ratioDesc}.`,
+    `Create an ultra-sharp photorealistic ${ratioDesc}.`,
     `Art Direction: ${styleDesc}.`,
     scenePrompt
       ? `Scene & Story: ${scenePrompt}.`
       : "Scene & Story: Dramatic high-impact modern creator studio environment with strong visual storytelling.",
     subjectLine,
     headline
-      ? `Typography & Z-Order: Render the exact text "${headline}" directly into the composition in bold, ultra-legible, high-contrast YouTube thumbnail typography (balanced scale so every letter reads effortlessly at 168px mobile width, accurate native script spelling for Korean/English/Japanese/Chinese/Spanish/Portuguese/French/German/Hindi/Indonesian/Vietnamese). Place the headline cleanly in negative space or IN FRONT OF the subject — NEVER let the person's head, hair, or shoulders cover or clip any letter.`
-      : "No text needed — pure visual storytelling.",
+      ? `Typography & Z-Order: Render ONLY the exact headline text "${headline}" directly into the composition in bold, ultra-legible, high-contrast editorial typography (large balanced scale that stays crisp even at tiny mobile preview sizes, accurate native script spelling for Korean/English/Japanese/Chinese/Spanish/Portuguese/French/German/Hindi/Indonesian/Vietnamese). Place the headline cleanly in negative space or IN FRONT OF the subject — NEVER let the person's head, hair, or shoulders cover or clip any letter. Do NOT add any other random words, labels, or numbers anywhere else in the frame.`
+      : "No text needed — pure visual storytelling with zero text or numbers anywhere.",
     STRICT_PROHIBITIONS,
   ].join("\n");
 }
@@ -286,64 +286,174 @@ async function callGeminiViralHooks({ apiKey, topic, lang, fetchFn = globalThis.
   }));
 }
 
+function isLikelyPositiveOnly(text) {
+  const s = String(text || "").trim();
+  if (!s) return false;
+  const hasDefectWord =
+    /가림|가려|겹침|겹쳐|부족|약함|약하|작음|작아|흐림|흐려|어둡|어두|복잡|가짜|아이콘|배지|숫자|잘림|잘려|어색|문제|위험|주의|개선|수정|필요|없음|떨어|낮음|낮아|occlu|cover|block|fake|icon|badge|small|blur|dark|clutter|low|weak|issue|problem|fix|missing|overlap|crop|percent|%/i.test(
+      s
+    );
+  if (hasDefectWord) return false;
+  return /좋고|좋습|우수|선명|깔끔|돋보|높음|높아|잘\s*읽|적절|균형|강렬|시선|뛰어|good|great|strong|clear|clean|sharp|readable|balanced|high contrast|stands out/i.test(
+    s
+  );
+}
+
+function extractGeminiJson(json) {
+  const candParts = json?.candidates?.[0]?.content?.parts || [];
+  const textPart =
+    candParts.find((p) => typeof p?.text === "string" && !p.thought && p.text.trim()) ||
+    candParts.find((p) => typeof p?.text === "string" && p.text.trim());
+  const raw = String(textPart?.text || "").trim();
+  if (!raw) throw new Error("Empty Vision AI response");
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  let parsed = JSON.parse(cleaned);
+  if (Array.isArray(parsed)) parsed = parsed[0] || {};
+  if (parsed && typeof parsed === "object" && parsed.metrics && typeof parsed.metrics === "object") {
+    parsed = { ...parsed, ...parsed.metrics };
+  }
+  return parsed;
+}
+
 async function callGeminiCtrDiagnose({ apiKey, imagePart, headline, aspectRatio, lang = "ko", fetchFn = globalThis.fetch }) {
   const prompt = [
     "You are a brutally honest, pixel-level YouTube CTR & thumbnail design auditor.",
-    "Carefully INSPECT the actual attached thumbnail image before scoring — NEVER give high scores to broken layouts!",
+    "Carefully INSPECT every pixel and all four corners of the attached thumbnail image before scoring — NEVER give high scores to broken layouts or stray corner UI!",
     `Expected headline text (if any): "${headline || "(none specified)"}". Aspect ratio: ${aspectRatio}.`,
-    `Write all human-readable feedback ("issues", "tip", "autofixPrompt") in language "${lang}".`,
+    `Write all human-readable feedback ("issues", "strengths", "tip", "autofixPrompt") naturally in language "${lang}".`,
     "Check strictly:",
     "1. textOccluded (boolean): Is ANY letter or word of the text covered, blocked, cut off, or hidden behind a person's head, hair, shoulder, object, or frame edge? Be strict!",
-    "2. fakeUiDetected (boolean): Is there ANY fake timestamp/duration text (like '16:49', '12:48', '08:15'), fake YouTube play icon, progress bar, or watermark baked inside the image?",
-    "3. contrast (0-100): Visual contrast & readability between text, subject, and background.",
-    "4. color (0-100): Scroll-stopping color harmony and subject separation.",
-    "5. mobile (0-100): Instant 0.5-second readability at 168px mobile thumbnail size (penalize heavily if text is tiny, cluttered, or occluded).",
-    "6. safe (0-100): Clearance of the bottom-right timestamp corner (penalize if text or fake timestamp is there).",
-    "Return ONLY valid JSON with keys: textOccluded (boolean), fakeUiDetected (boolean), contrast (0-100 int), color (0-100 int), mobile (0-100 int), safe (0-100 int), issues (array of up to 3 short specific strings), tip (1 concrete sentence), autofixPrompt (1 direct actionable AI image-edit instruction fixing the biggest visual flaw).",
+    "2. fakeUiDetected (boolean): Inspect ALL FOUR CORNERS closely. Is there ANY unintended UI element baked inside the image — such as percentage numbers (e.g. '18%'), battery/status icons, small stray corner logos/symbols, fake timestamps (e.g. '16:49', '12:48'), play icons, progress bars, or watermarks?",
+    "3. contrast (integer 0-100): Distinct honest score for tonal contrast and readability between text, subject, and background.",
+    "4. color (integer 0-100): Distinct honest score for scroll-stopping color harmony and subject separation.",
+    "5. mobile (integer 0-100): Distinct honest score for instant 0.5-second readability at tiny mobile thumbnail size.",
+    "6. safe (integer 0-100): Distinct honest score for clearance of the bottom-right corner and clean edges (score below 50 if any stray icon, percentage, or timestamp is in a corner).",
+    "7. issues (array of 0-3 short strings): ONLY real visual defects or CTR problems found in the image. Leave empty [] if there are no defects. NEVER put praise or compliments in issues!",
+    "8. strengths (array of 1-2 short strings): Specific positive visual strengths of the image.",
+    "9. tip (1 concise sentence): Most actionable single takeaway.",
+    "10. autofixPrompt (1 direct AI image-edit instruction): Concrete edit to fix the biggest flaw (or further elevate CTR if no flaw).",
   ].join("\n");
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const resp = await fetchFn(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { inlineData: { mimeType: imagePart.mimeType, data: imagePart.data } },
-            { text: prompt },
-          ],
+  const reqPayload = {
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { inlineData: { mimeType: imagePart.mimeType, data: imagePart.data } },
+          { text: prompt },
+        ],
+      },
+    ],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.15,
+      maxOutputTokens: 900,
+      thinkingConfig: { thinkingBudget: 0 },
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          textOccluded: { type: "BOOLEAN" },
+          fakeUiDetected: { type: "BOOLEAN" },
+          contrast: { type: "INTEGER" },
+          color: { type: "INTEGER" },
+          mobile: { type: "INTEGER" },
+          safe: { type: "INTEGER" },
+          issues: { type: "ARRAY", items: { type: "STRING" } },
+          strengths: { type: "ARRAY", items: { type: "STRING" } },
+          tip: { type: "STRING" },
+          autofixPrompt: { type: "STRING" },
         },
-      ],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-  const json = await resp.json();
-  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-  const parsed = JSON.parse(rawText);
+        required: [
+          "textOccluded",
+          "fakeUiDetected",
+          "contrast",
+          "color",
+          "mobile",
+          "safe",
+          "issues",
+          "strengths",
+          "tip",
+          "autofixPrompt",
+        ],
+      },
+    },
+  };
 
-  const clamp = (v, fb = 70) => Math.max(10, Math.min(100, Math.round(Number.isFinite(Number(v)) ? Number(v) : fb)));
+  let parsed = null;
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const resp = await fetchFn(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reqPayload),
+        signal: AbortSignal.timeout(22000),
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      const cand = extractGeminiJson(json);
+      const rawContrast = cand.contrast ?? cand.contrastScore;
+      const rawColor = cand.color ?? cand.colorScore;
+      const rawMobile = cand.mobile ?? cand.mobileScore;
+      const rawSafe = cand.safe ?? cand.safeScore;
+      if (
+        !Number.isFinite(Number(rawContrast)) ||
+        !Number.isFinite(Number(rawColor)) ||
+        !Number.isFinite(Number(rawMobile)) ||
+        !Number.isFinite(Number(rawSafe))
+      ) {
+        throw new Error("Incomplete CTR metrics from Vision AI");
+      }
+      parsed = {
+        ...cand,
+        contrast: Number(rawContrast),
+        color: Number(rawColor),
+        mobile: Number(rawMobile),
+        safe: Number(rawSafe),
+      };
+      break;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (!parsed) throw lastErr || new Error("Vision AI CTR diagnosis failed");
+
+  const clamp = (v) => Math.max(10, Math.min(100, Math.round(Number(v))));
   const textOccluded = Boolean(parsed.textOccluded);
   const fakeUiDetected = Boolean(parsed.fakeUiDetected);
-  const contrast = clamp(parsed.contrast, 72);
-  const color = clamp(parsed.color, 72);
-  const mobile = textOccluded ? Math.min(clamp(parsed.mobile, 60), 58) : clamp(parsed.mobile, 72);
-  const safe = fakeUiDetected ? Math.min(clamp(parsed.safe, 55), 45) : clamp(parsed.safe, 80);
+  const contrast = clamp(parsed.contrast);
+  const color = clamp(parsed.color);
+  const mobile = textOccluded ? Math.min(clamp(parsed.mobile), 58) : clamp(parsed.mobile);
+  const safe = fakeUiDetected ? Math.min(clamp(parsed.safe), 45) : clamp(parsed.safe);
 
   let total = Math.round(contrast * 0.28 + color * 0.2 + mobile * 0.34 + safe * 0.18);
   if (textOccluded) total = Math.min(total - 18, 66);
   if (fakeUiDetected) total = Math.min(total - 15, 68);
   total = Math.max(15, Math.min(98, total));
 
-  const issues = Array.isArray(parsed.issues) ? parsed.issues.map((s) => String(s).slice(0, 120)).filter(Boolean).slice(0, 3) : [];
-  if (textOccluded && !issues.some((s) => /가림|가려|occlu|cover|block/i.test(s))) {
+  const rawIssues = Array.isArray(parsed.issues)
+    ? parsed.issues.map((s) => String(s).trim().slice(0, 120)).filter(Boolean)
+    : [];
+  const rawStrengths = Array.isArray(parsed.strengths)
+    ? parsed.strengths.map((s) => String(s).trim().slice(0, 120)).filter(Boolean)
+    : [];
+
+  const issues = [];
+  const strengths = [...rawStrengths];
+  for (const item of rawIssues) {
+    if (isLikelyPositiveOnly(item)) {
+      if (strengths.length < 2) strengths.push(item);
+    } else if (issues.length < 3) {
+      issues.push(item);
+    }
+  }
+
+  if (textOccluded && !issues.some((s) => /가림|가려|겹침|occlu|cover|block/i.test(s))) {
     issues.unshift(lang === "ko" ? "글자 일부가 인물 머리나 요소에 가려져 있습니다" : "Part of the headline text is occluded behind the subject");
   }
-  if (fakeUiDetected && !issues.some((s) => /시간|길이|UI|아이콘|timestamp|icon/i.test(s))) {
-    issues.unshift(lang === "ko" ? "이미지 안에 가짜 영상 길이·UI 아이콘이 그려져 있습니다" : "Fake timestamp or UI icon detected inside the image");
+  if (fakeUiDetected && !issues.some((s) => /시간|길이|UI|아이콘|배터리|숫자|%|timestamp|icon|badge/i.test(s))) {
+    issues.unshift(lang === "ko" ? "이미지 모서리에 불필요한 UI 아이콘·숫자 표시가 감지되었습니다" : "Unintended corner UI icon, badge, or number detected inside the image");
   }
 
   return {
@@ -352,8 +462,9 @@ async function callGeminiCtrDiagnose({ apiKey, imagePart, headline, aspectRatio,
     textOccluded,
     fakeUiDetected,
     metrics: { contrast, color, mobile, safe },
-    issues,
-    tip: String(parsed.tip || issues[0] || "").slice(0, 220),
+    issues: issues.slice(0, 3),
+    strengths: strengths.slice(0, 2),
+    tip: String(parsed.tip || issues[0] || strengths[0] || "").slice(0, 220),
     autofixPrompt: String(parsed.autofixPrompt || "").slice(0, 260),
   };
 }
@@ -676,7 +787,9 @@ export async function startServer({
         });
       }
 
-      // ---------- AUTH ----------
+      // ---------- AUTH & SERVER-SIDE LIBRARY HELPERS ----------
+      const libraryDir = path.join(resolvedDataDir, "data", "library");
+
       async function getGuestCredits(req) {
         let gid = cookies(req).cf_gid || "";
         let isNew = false;
@@ -693,6 +806,116 @@ export async function startServer({
           ? `cf_gid=${gid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}${secureCookie ? "; Secure" : ""}`
           : null;
         return { gid, rec, cookie };
+      }
+
+      async function resolveOwner(req, curOpt) {
+        const cur = curOpt !== undefined ? curOpt : await auth.current(req);
+        if (cur) {
+          return { owner: `user:${cur.user.id}`, cur, guestState: null, extraHeaders: {} };
+        }
+        const guestState = await getGuestCredits(req);
+        const extraHeaders = guestState.cookie ? { "Set-Cookie": guestState.cookie } : {};
+        return { owner: `guest:${guestState.gid}`, cur: null, guestState, extraHeaders };
+      }
+
+      function extForMime(mimeType) {
+        if (/jpeg|jpg/i.test(mimeType)) return "jpg";
+        if (/webp/i.test(mimeType)) return "webp";
+        return "png";
+      }
+
+      function toPublicLibraryItem(rec) {
+        return {
+          id: rec.id,
+          imageUrl: `/api/library/${encodeURIComponent(rec.id)}/image`,
+          headline: rec.headline || "",
+          scenePrompt: rec.scenePrompt || "",
+          style: rec.style || "cinema",
+          expression: rec.expression || "keep",
+          ratio: rec.ratio || "16:9",
+          badge: rec.badge || "ClickFrame Vision HD",
+          videoTitle: rec.videoTitle || "",
+          ctrScore: typeof rec.ctrScore === "number" ? rec.ctrScore : null,
+          ctrData: rec.ctrData || null,
+          created: rec.created || new Date().toISOString(),
+        };
+      }
+
+      async function saveLibraryItem({
+        owner,
+        imageDataUrl,
+        headline = "",
+        scenePrompt = "",
+        style = "cinema",
+        expression = "keep",
+        ratio = "16:9",
+        badge = "ClickFrame Vision HD",
+        videoTitle = "",
+      }) {
+        const parsed = parseDataUrl(imageDataUrl);
+        if (!parsed) return null;
+        const id = newId("lib_");
+        const ext = extForMime(parsed.mimeType);
+        const fileName = `${id}.${ext}`;
+        fs.mkdirSync(libraryDir, { recursive: true });
+        fs.writeFileSync(path.join(libraryDir, fileName), Buffer.from(parsed.data, "base64"));
+        const rec = {
+          id,
+          owner,
+          fileName,
+          mimeType: parsed.mimeType,
+          headline: String(headline || "").slice(0, 80),
+          scenePrompt: String(scenePrompt || "").slice(0, 320),
+          style: String(style || "cinema").slice(0, 32),
+          expression: String(expression || "keep").slice(0, 32),
+          ratio: ratio === "9:16" ? "9:16" : "16:9",
+          badge: String(badge || "ClickFrame Vision HD").slice(0, 48),
+          videoTitle: String(videoTitle || "").slice(0, 120),
+          ctrScore: null,
+          ctrData: null,
+          created: new Date().toISOString(),
+        };
+        await store.put("library", id, rec);
+
+        // Keep latest 40 items per owner to bound disk usage
+        try {
+          const all = (await store.find("library", "owner", owner)).sort((a, b) =>
+            String(b.created || "").localeCompare(String(a.created || ""))
+          );
+          for (const stale of all.slice(40)) {
+            await store.del("library", stale.id);
+            const stalePath = path.join(libraryDir, path.basename(stale.fileName || ""));
+            if (stale.fileName && fs.existsSync(stalePath)) {
+              try { fs.unlinkSync(stalePath); } catch {}
+            }
+          }
+        } catch {}
+
+        return toPublicLibraryItem(rec);
+      }
+
+      async function resolveImageRef(ref, owner) {
+        const direct = parseDataUrl(ref);
+        if (direct) return direct;
+        const m = /^\/api\/library\/(lib_[A-Za-z0-9_-]{6,48})\/image(?:\?.*)?$/.exec(String(ref || "").trim());
+        if (!m) return null;
+        const rec = await store.get("library", m[1]);
+        if (!rec || rec.owner !== owner || !rec.fileName) return null;
+        const fullPath = path.join(libraryDir, path.basename(rec.fileName));
+        if (!fs.existsSync(fullPath)) return null;
+        return {
+          mimeType: rec.mimeType || "image/png",
+          data: fs.readFileSync(fullPath).toString("base64"),
+        };
+      }
+
+      async function migrateGuestLibrary(req, userId) {
+        const gid = cookies(req).cf_gid || "";
+        if (!/^[A-Za-z0-9_-]{12,48}$/.test(gid)) return;
+        const items = await store.find("library", "owner", `guest:${gid}`);
+        for (const it of items) {
+          await store.put("library", it.id, { ...it, owner: `user:${userId}` });
+        }
       }
 
       if (pathname === "/api/me" && method === "GET") {
@@ -743,6 +966,7 @@ export async function startServer({
             usedCredits: 0,
           };
           await store.put("users", user.id, user);
+          await migrateGuestLibrary(req, user.id);
           const sess = await auth.startSession(user);
           const storedSess = await store.get("sessions", sha(sess.token));
           return sendJson(
@@ -760,6 +984,7 @@ export async function startServer({
         const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
         try {
           const sess = await auth.logIn(body.email, body.password, ip);
+          await migrateGuestLibrary(req, sess.user.id);
           const storedSess = await store.get("sessions", sha(sess.token));
           const orders = (await store.find("orders", "user", sess.user.id)).sort((a, b) =>
             String(b.created || "").localeCompare(String(a.created || ""))
@@ -875,6 +1100,7 @@ export async function startServer({
           await store.put("users", user.id, user);
           await store.put("identities", identKey, { user: user.id, provider: id, subject: prof.subject });
         }
+        await migrateGuestLibrary(req, user.id);
         const sess = await auth.startSession(user);
         return redirect(res, "/?auth=success#cf-studio", { "Set-Cookie": [sess.cookie, clearOa] });
       }
@@ -1250,7 +1476,8 @@ export async function startServer({
         }
 
         const rawRefs = Array.isArray(body.referenceImages) ? body.referenceImages.slice(0, 3) : [];
-        const imageParts = rawRefs.map(parseDataUrl).filter(Boolean);
+        const ownerKey = cur ? `user:${cur.user.id}` : `guest:${guestState.gid}`;
+        const imageParts = (await Promise.all(rawRefs.map((ref) => resolveImageRef(ref, ownerKey)))).filter(Boolean);
         const maskPart = body.maskImage ? parseDataUrl(body.maskImage) : null;
         if (maskPart && editInstruction) imageParts.push(maskPart);
 
@@ -1277,7 +1504,11 @@ export async function startServer({
           const resA = { variant: styleA.key, style: styleA.style, label: styleA.label, ...rawA };
 
           const anchorPart = rawA.ok && rawA.imageDataUrl ? parseDataUrl(rawA.imageDataUrl) : null;
-          const lockedRefs = anchorPart ? [anchorPart, ...imageParts.slice(0, 1)] : imageParts;
+          const lockedRefs = anchorPart
+            ? imageParts.length > 0
+              ? [imageParts[0], anchorPart]
+              : [anchorPart]
+            : imageParts;
 
           const rest = await Promise.all(
             [styleB, styleC].map(async (v) => {
@@ -1324,6 +1555,29 @@ export async function startServer({
         }
 
         if (payload.body.ok) {
+          // Persist every generated thumbnail to server-side library so refresh NEVER loses paid/free outputs
+          for (const item of payload.body.results || []) {
+            if (item.ok && item.imageDataUrl) {
+              try {
+                const saved = await saveLibraryItem({
+                  owner: ownerKey,
+                  imageDataUrl: item.imageDataUrl,
+                  headline: headline || scenePrompt.slice(0, 36) || "ClickFrame AI Cover",
+                  scenePrompt,
+                  style: item.style || style,
+                  expression,
+                  ratio: aspectRatio,
+                  badge: item.label || item.engine || "ClickFrame Vision HD",
+                });
+                if (saved) {
+                  item.id = saved.id;
+                  item.imageUrl = saved.imageUrl;
+                  item.created = saved.created;
+                }
+              } catch {}
+            }
+          }
+
           const okCount = (payload.body.results || []).filter((r) => r.ok).length;
           if (cur) {
             const u = await store.get("users", cur.user.id);
@@ -1352,23 +1606,128 @@ export async function startServer({
         return sendJson(res, payload.status, payload.body, extraHeaders);
       }
 
+      // ---------- SERVER-SIDE LIBRARY APIs ----------
+      if (pathname === "/api/library" && method === "GET") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const rows = (await store.find("library", "owner", owner)).sort((a, b) =>
+          String(b.created || "").localeCompare(String(a.created || ""))
+        );
+        const items = [];
+        for (const rec of rows) {
+          const fullPath = rec.fileName ? path.join(libraryDir, path.basename(rec.fileName)) : "";
+          if (fullPath && fs.existsSync(fullPath)) {
+            items.push(toPublicLibraryItem(rec));
+          }
+        }
+        return sendJson(res, 200, { ok: true, items }, extraHeaders);
+      }
+
+      if (pathname === "/api/library" && method === "POST") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const body = parseBody(await readBody(req, 12_000_000), req.headers["content-type"]);
+        const saved = await saveLibraryItem({
+          owner,
+          imageDataUrl: body.imageDataUrl,
+          headline: body.headline || "",
+          scenePrompt: body.scenePrompt || "",
+          style: body.style || "cinema",
+          expression: body.expression || "keep",
+          ratio: body.ratio === "9:16" ? "9:16" : "16:9",
+          badge: body.badge || "My Draft Test",
+          videoTitle: body.videoTitle || "",
+        });
+        if (!saved) return sendJson(res, 400, { ok: false, error: "Valid imageDataUrl is required." }, extraHeaders);
+        return sendJson(res, 201, { ok: true, item: saved }, extraHeaders);
+      }
+
+      if (pathname === "/api/library" && method === "DELETE") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const rows = await store.find("library", "owner", owner);
+        for (const rec of rows) {
+          await store.del("library", rec.id);
+          if (rec.fileName) {
+            const p = path.join(libraryDir, path.basename(rec.fileName));
+            if (fs.existsSync(p)) {
+              try { fs.unlinkSync(p); } catch {}
+            }
+          }
+        }
+        return sendJson(res, 200, { ok: true, cleared: rows.length }, extraHeaders);
+      }
+
+      const libImgMatch = /^\/api\/library\/(lib_[A-Za-z0-9_-]{6,48})\/image$/.exec(pathname);
+      if (libImgMatch && method === "GET") {
+        const { owner } = await resolveOwner(req);
+        const rec = await store.get("library", libImgMatch[1]);
+        if (!rec || rec.owner !== owner || !rec.fileName) {
+          res.writeHead(404, baseHeaders);
+          res.end("Not Found");
+          return;
+        }
+        const fullPath = path.join(libraryDir, path.basename(rec.fileName));
+        if (!fs.existsSync(fullPath)) {
+          res.writeHead(404, baseHeaders);
+          res.end("Not Found");
+          return;
+        }
+        const dl = urlObj.searchParams.get("download") === "1";
+        const headers = {
+          ...baseHeaders,
+          "Content-Type": rec.mimeType || "image/png",
+          "Cache-Control": "private, max-age=3600",
+        };
+        if (dl) {
+          headers["Content-Disposition"] = `attachment; filename="clickframe-${rec.id}.${extForMime(rec.mimeType)}"`;
+        }
+        res.writeHead(200, headers);
+        fs.createReadStream(fullPath).pipe(res);
+        return;
+      }
+
+      const libDelMatch = /^\/api\/library\/(lib_[A-Za-z0-9_-]{6,48})$/.exec(pathname);
+      if (libDelMatch && method === "DELETE") {
+        const { owner, extraHeaders } = await resolveOwner(req);
+        const rec = await store.get("library", libDelMatch[1]);
+        if (!rec || rec.owner !== owner) {
+          return sendJson(res, 404, { ok: false, error: "Item not found" }, extraHeaders);
+        }
+        await store.del("library", rec.id);
+        if (rec.fileName) {
+          const p = path.join(libraryDir, path.basename(rec.fileName));
+          if (fs.existsSync(p)) {
+            try { fs.unlinkSync(p); } catch {}
+          }
+        }
+        return sendJson(res, 200, { ok: true, id: rec.id }, extraHeaders);
+      }
+
       // Real Multimodal Vision AI CTR Diagnosis
       if (pathname === "/api/ctr-diagnose" && method === "POST") {
+        const { owner, extraHeaders } = await resolveOwner(req);
         const body = parseBody(await readBody(req, 12_000_000), req.headers["content-type"]);
-        const imagePart = parseDataUrl(body.imageDataUrl || "");
-        if (!imagePart) return sendJson(res, 400, { ok: false, error: "Valid thumbnail image is required." });
+        const imagePart =
+          parseDataUrl(body.imageDataUrl || "") ||
+          (await resolveImageRef(body.imageDataUrl || (body.libraryId ? `/api/library/${body.libraryId}/image` : ""), owner));
+        if (!imagePart) return sendJson(res, 400, { ok: false, error: "Valid thumbnail image is required." }, extraHeaders);
         const headline = String(body.headline || "").trim();
         const aspectRatio = body.aspectRatio === "9:16" ? "9:16" : "16:9";
         const lang = String(body.lang || "ko").trim();
+        const libraryId = typeof body.libraryId === "string" && /^lib_[A-Za-z0-9_-]{6,48}$/.test(body.libraryId) ? body.libraryId : null;
         const apiKey = String(env.GEMINI_API_KEY || "").trim();
         if (!apiKey) {
-          return sendJson(res, 200, { ok: false, fallback: true, error: "Vision AI key not configured" });
+          return sendJson(res, 200, { ok: false, fallback: true, error: "Vision AI key not configured" }, extraHeaders);
         }
         try {
           const diag = await callGeminiCtrDiagnose({ apiKey, imagePart, headline, aspectRatio, lang, fetchFn });
-          return sendJson(res, 200, { ok: true, ...diag });
+          if (libraryId) {
+            const rec = await store.get("library", libraryId);
+            if (rec && rec.owner === owner) {
+              await store.put("library", libraryId, { ...rec, ctrScore: diag.total, ctrData: diag });
+            }
+          }
+          return sendJson(res, 200, { ok: true, ...diag }, extraHeaders);
         } catch (err) {
-          return sendJson(res, 200, { ok: false, fallback: true, error: String(err?.message || err) });
+          return sendJson(res, 200, { ok: false, fallback: true, error: String(err?.message || err) }, extraHeaders);
         }
       }
 
