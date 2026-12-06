@@ -1988,26 +1988,11 @@ function init() {
   });
 
   applyLanguage("ko");
-  applyStarter("founder");
-  // Preload 2 real photorealistic AI showcases so visitors can compare genres & test live feeds right away
-  const showcaseFounder = {
-    imageDataUrl: "./sample-ai.jpg",
-    badge: "ClickFrame Vision HD · Documentary",
-    ratio: "16:9",
-    style: "cinema",
-    headline: "8년 만에 완성한 AI",
-    videoTitle: "혼자 8년 동안 만든 AI를 드디어 공개합니다"
-  };
-  const showcaseViral = {
-    imageDataUrl: "./sample-viral.jpg",
-    badge: "ClickFrame Vision HD · Viral Contrast",
-    ratio: "16:9",
-    style: "viral",
-    headline: "단 24시간",
-    videoTitle: "단 24시간 만에 금고를 열면 벌어지는 일 (실화)"
-  };
-  state.history = [showcaseFounder, showcaseViral];
-  setActiveOutput(showcaseFounder);
+  state.history = [];
+  state.activeImage = null;
+  $("cf-empty-state").hidden = false;
+  $("cf-active-frame").hidden = true;
+  $("cf-history-wrap").hidden = true;
   checkHealth();
   loadSession().then(() => handleReturnQuery());
   trackEvent("visit");

@@ -12,6 +12,7 @@
   <meta property="og:image" content="./sample-ai.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="./sample-ai.jpg" />
+  <meta name="pinterest" content="nopin" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -217,7 +218,7 @@
 
                   <div class="cf-canvas-stage" id="cf-canvas-stage">
                     <div class="cf-img-wrap" id="cf-img-wrap">
-                      <img id="cf-active-img" alt="Generated AI thumbnail" />
+                      <img id="cf-active-img" alt="Generated AI thumbnail" data-pin-nopin="true" />
                       <!-- Safe-Zone Overlay (16:9 YouTube timestamp / 9:16 Shorts HUD) -->
                       <div id="cf-safezone-overlay" class="cf-safezone-overlay" hidden>
                         <div class="cf-sz-shorts-top">SHORTS TOP UI</div>
@@ -277,7 +278,7 @@
 
                   <article class="cf-yt-card cf-yt-card-mine">
                     <div class="cf-yt-thumb">
-                      <img id="cf-feed-live-img" alt="Your AI cover in live feed" hidden />
+                      <img id="cf-feed-live-img" alt="Your AI cover in live feed" data-pin-nopin="true" hidden />
                       <span id="cf-feed-empty-hint" class="cf-peer-label" data-i18n="feedEmptyHint">Generate an AI cover first</span>
                       <span class="cf-yt-dur">11:48</span>
                       <span class="cf-mine-tag" data-i18n="yourCoverTag">YOUR AI COVER</span>
