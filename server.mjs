@@ -99,23 +99,52 @@ function parseDataUrl(dataUrl) {
   return { mimeType: m[1], data: m[2] };
 }
 
-function buildThumbnailPrompt({ headline, scenePrompt, style, expression, aspectRatio, hasFaceRef, editInstruction }) {
+const STRICT_PROHIBITIONS =
+  "STRICTLY FORBIDDEN (ZERO TOLERANCE): NEVER draw any video duration/timestamp badge (such as '16:49', '12:48', '10:00', or any MM:SS numbers), NEVER draw YouTube play buttons, red progress bars, channel avatars, subscribe icons, camera REC indicators, watermarks, or rectangular inset borders anywhere in the image. Output pure full-bleed photography and the requested headline text ONLY.";
+
+function buildThumbnailPrompt({
+  headline,
+  scenePrompt,
+  style,
+  expression,
+  aspectRatio,
+  hasFaceRef,
+  identityLock = false,
+  editInstruction = "",
+  hasMask = false,
+}) {
   const styleDesc = STYLE_DIRECTIONS[style] || STYLE_DIRECTIONS.cinema;
   const exprDesc = EXPRESSION_DIRECTIONS[expression] || EXPRESSION_DIRECTIONS.keep;
   const ratioDesc =
     aspectRatio === "9:16"
       ? "vertical 9:16 Shorts/Reels cover composition (keep top 15% and bottom 20% clear of key text)"
-      : "widescreen 16:9 YouTube thumbnail composition (keep bottom-right corner clear for the 12:48 timestamp badge)";
+      : "widescreen 16:9 YouTube thumbnail composition (keep bottom-right 18% corner visually clear for YouTube's real timestamp overlay)";
 
   if (editInstruction) {
     return [
-      `Edit the provided YouTube thumbnail image according to this instruction: "${editInstruction}".`,
-      `Maintain ultra-photorealistic studio quality, crisp readable typography, and ${ratioDesc}.`,
-      headline ? `Keep or render the main headline cleanly as: "${headline}".` : "",
-      "Do NOT add watermarks, borders, or fake UI overlays.",
+      `CRITICAL EDIT EXECUTION: Apply EVERY SINGLE change requested by the user below. Do NOT only change text color while ignoring position, scale, framing, or layout changes!`,
+      `User Edit Request: "${editInstruction}".`,
+      hasMask
+        ? "An edit-mask image with translucent cyan brush strokes is attached: focus the edit strictly inside the painted cyan region, keep unhighlighted regions unchanged, and remove all cyan paint completely in the final output."
+        : "",
+      "Mandatory Layout & Z-Order Rules:",
+      "1. If the user asks to move/lower/shift the person or enlarge/move text, actively re-compose and shift the subject's position and scale as instructed.",
+      "2. ALL headline typography MUST sit cleanly IN FRONT OF and NEVER be hidden, covered, or occluded behind the person's head, hair, or body.",
+      `3. Keep ultra-photorealistic studio quality and ${ratioDesc}.`,
+      headline ? `4. Render the exact headline text cleanly with crisp legibility: "${headline}".` : "",
+      STRICT_PROHIBITIONS,
     ]
       .filter(Boolean)
-      .join(" ");
+      .join("\n");
+  }
+
+  let subjectLine;
+  if (identityLock) {
+    subjectLine = `SUBJECT IDENTITY LOCK (CRITICAL FOR A/B/C COMPARISON): Keep the EXACT SAME person (identical facial features, hair, age, gender, and clothing vibe) shown in the reference image so this variant is a true controlled A/B/C comparison test. Do NOT invent a different person! Change ONLY the art direction, lighting mood, color palette, background atmosphere, and camera framing. ${exprDesc}`;
+  } else if (hasFaceRef) {
+    subjectLine = `Subject Identity & Expression: Feature the exact person from the reference image as the dominant focal subject (large, crisp, well-lit, seamless integration into the scene — NEVER trapped in a rectangular box or pasted sticker). ${exprDesc}`;
+  } else {
+    subjectLine = `Subject (Fictional Person Rule): Depict an ordinary, original fictional creator matching the scene — NEVER resemble any real-world celebrity, public figure, or famous YouTuber. ${exprDesc}`;
   }
 
   return [
@@ -124,13 +153,11 @@ function buildThumbnailPrompt({ headline, scenePrompt, style, expression, aspect
     scenePrompt
       ? `Scene & Story: ${scenePrompt}.`
       : "Scene & Story: Dramatic high-impact modern creator studio environment with strong visual storytelling.",
-    hasFaceRef
-      ? `Subject Identity & Expression: Feature the exact person from the reference image as the dominant focal subject (large, crisp, well-lit, seamless integration into the scene — NEVER trapped in a rectangular box or pasted sticker). ${exprDesc}`
-      : `Subject: Feature a compelling, photorealistic focal subject matching the story with dramatic rim lighting and clean composition.`,
+    subjectLine,
     headline
-      ? `Typography: Render the exact text "${headline}" directly into the composition in bold, ultra-legible, high-contrast YouTube thumbnail typography (thick clean readability, balanced scale so it reads effortlessly at 168px mobile width, accurate native script spelling for Korean/English/Japanese/Chinese/Spanish/Portuguese/French/German/Hindi/Indonesian/Vietnamese).`
+      ? `Typography & Z-Order: Render the exact text "${headline}" directly into the composition in bold, ultra-legible, high-contrast YouTube thumbnail typography (balanced scale so every letter reads effortlessly at 168px mobile width, accurate native script spelling for Korean/English/Japanese/Chinese/Spanish/Portuguese/French/German/Hindi/Indonesian/Vietnamese). Place the headline cleanly in negative space or IN FRONT OF the subject — NEVER let the person's head, hair, or shoulders cover or clip any letter.`
       : "No text needed — pure visual storytelling.",
-    "Rules: Full-bleed edge-to-edge photography. No rectangular inset frames, no watermarks, no YouTube UI icons or timestamps.",
+    STRICT_PROHIBITIONS,
   ].join("\n");
 }
 
@@ -190,6 +217,145 @@ async function callGeminiImage({ apiKey, promptText, imageParts, aspectRatio, fe
   }
 
   return { ok: false, error: lastErr };
+}
+
+function buildFallbackViralHooks(topic, lang = "ko") {
+  const clean = String(topic || "").trim().slice(0, 48) || (lang === "ko" ? "유튜브 성장 전략" : "YouTube Growth");
+  const short = clean.split(/\s+/).slice(0, 3).join(" ");
+  if (lang === "ko") {
+    return [
+      { angle: "호기심 갭", videoTitle: `${clean}, 알고 보니 99%가 놓치고 있던 단 한 가지`, thumbText: "딱 1가지 차이", ctrBoost: "+34%" },
+      { angle: "숫자 · 증명", videoTitle: `${clean} 30일 직접 해보고 얻은 충격적인 결과 공개`, thumbText: "30일 실전 결과", ctrBoost: "+41%" },
+      { angle: "경고 · 반전", videoTitle: `아직도 ${clean} 이렇게 하세요? 지금 당장 멈춰야 하는 이유`, thumbText: "제발 멈추세요", ctrBoost: "+38%" },
+      { angle: "다큐 · 스토리", videoTitle: `바닥에서 시작해 ${clean} 하나로 인생이 바뀐 기록`, thumbText: "인생 역전 기록", ctrBoost: "+29%" },
+      { angle: "비교 · 대결", videoTitle: `${clean} 프로 vs 초보, 클릭률이 10배 차이나는 결정적 이유`, thumbText: "10배 차이 비결", ctrBoost: "+46%" },
+      { angle: "완벽 요약", videoTitle: `2026년 ${clean} 이거 하나로 끝냅니다 (핵심 압축판)`, thumbText: `${short.slice(0, 10)} 종결`, ctrBoost: "+31%" },
+    ];
+  }
+  if (lang === "ja") {
+    return [
+      { angle: "好奇心ギャップ", videoTitle: `${clean}で99%が見落としているたった1つの本質`, thumbText: "たった1つの差", ctrBoost: "+34%" },
+      { angle: "数字・実証", videoTitle: `${clean}を30日間ガチ検証した結果が衝撃すぎた`, thumbText: "30日間の真実", ctrBoost: "+41%" },
+      { angle: "警告・逆転", videoTitle: `まだ${clean}をこうやってる？今すぐやめるべき理由`, thumbText: "今すぐやめて", ctrBoost: "+38%" },
+      { angle: "ストーリー", videoTitle: `ゼロから${clean}だけで結果を出した全記録`, thumbText: "全記録を公開", ctrBoost: "+29%" },
+      { angle: "プロ比較", videoTitle: `${clean}プロと初心者の決定的な違いを徹底比較`, thumbText: "10倍の差", ctrBoost: "+46%" },
+      { angle: "完全まとめ", videoTitle: `【2026年最新】${clean}はこれ1本で完全攻略`, thumbText: "完全攻略", ctrBoost: "+31%" },
+    ];
+  }
+  return [
+    { angle: "Curiosity Gap", videoTitle: `The 1 Secret About ${clean} That 99% of Creators Miss`, thumbText: "THE 1% SECRET", ctrBoost: "+34%" },
+    { angle: "Proof & Numbers", videoTitle: `I Tested ${clean} for 30 Days — Here's What Actually Happened`, thumbText: "30-DAY PROOF", ctrBoost: "+41%" },
+    { angle: "Warning / Contrarian", videoTitle: `Stop Doing ${clean} Wrong (Do This Instead)`, thumbText: "STOP DOING THIS", ctrBoost: "+38%" },
+    { angle: "Founder Story", videoTitle: `How ${clean} Completely Changed My Channel From Zero`, thumbText: "ZERO TO PRO", ctrBoost: "+29%" },
+    { angle: "Pro vs Beginner", videoTitle: `${clean}: Beginner vs Pro (Why One Gets 10X More Clicks)`, thumbText: "10X MORE CLICKS", ctrBoost: "+46%" },
+    { angle: "Ultimate Guide", videoTitle: `${clean} Explained in One Video (2026 Playbook)`, thumbText: `${short.slice(0, 14).toUpperCase()}`, ctrBoost: "+31%" },
+  ];
+}
+
+async function callGeminiViralHooks({ apiKey, topic, lang, fetchFn = globalThis.fetch }) {
+  const prompt = [
+    `You are an elite YouTube CTR strategist.`,
+    `Generate exactly 6 high-CTR YouTube video title + thumbnail text pairs for the topic: "${topic}".`,
+    `Output language code: "${lang}". Write ALL fields naturally in that language.`,
+    `Rules:`,
+    `- "thumbText" MUST be 2-4 punchy words (under 18 characters) that complement the videoTitle without repeating it verbatim.`,
+    `- "videoTitle" MUST be under 52 characters so it doesn't truncate on mobile.`,
+    `- Return ONLY valid JSON array of 6 objects with keys: angle, videoTitle, thumbText, ctrBoost (e.g. "+38%").`,
+  ].join("\n");
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const resp = await fetchFn(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0.85 },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const json = await resp.json();
+  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const parsed = JSON.parse(rawText);
+  if (!Array.isArray(parsed) || !parsed.length) throw new Error("Empty hooks");
+  return parsed.slice(0, 6).map((x) => ({
+    angle: String(x.angle || "Hook").slice(0, 28),
+    videoTitle: String(x.videoTitle || topic).slice(0, 90),
+    thumbText: String(x.thumbText || "").slice(0, 28),
+    ctrBoost: String(x.ctrBoost || "+32%").slice(0, 10),
+  }));
+}
+
+async function callGeminiCtrDiagnose({ apiKey, imagePart, headline, aspectRatio, lang = "ko", fetchFn = globalThis.fetch }) {
+  const prompt = [
+    "You are a brutally honest, pixel-level YouTube CTR & thumbnail design auditor.",
+    "Carefully INSPECT the actual attached thumbnail image before scoring — NEVER give high scores to broken layouts!",
+    `Expected headline text (if any): "${headline || "(none specified)"}". Aspect ratio: ${aspectRatio}.`,
+    `Write all human-readable feedback ("issues", "tip", "autofixPrompt") in language "${lang}".`,
+    "Check strictly:",
+    "1. textOccluded (boolean): Is ANY letter or word of the text covered, blocked, cut off, or hidden behind a person's head, hair, shoulder, object, or frame edge? Be strict!",
+    "2. fakeUiDetected (boolean): Is there ANY fake timestamp/duration text (like '16:49', '12:48', '08:15'), fake YouTube play icon, progress bar, or watermark baked inside the image?",
+    "3. contrast (0-100): Visual contrast & readability between text, subject, and background.",
+    "4. color (0-100): Scroll-stopping color harmony and subject separation.",
+    "5. mobile (0-100): Instant 0.5-second readability at 168px mobile thumbnail size (penalize heavily if text is tiny, cluttered, or occluded).",
+    "6. safe (0-100): Clearance of the bottom-right timestamp corner (penalize if text or fake timestamp is there).",
+    "Return ONLY valid JSON with keys: textOccluded (boolean), fakeUiDetected (boolean), contrast (0-100 int), color (0-100 int), mobile (0-100 int), safe (0-100 int), issues (array of up to 3 short specific strings), tip (1 concrete sentence), autofixPrompt (1 direct actionable AI image-edit instruction fixing the biggest visual flaw).",
+  ].join("\n");
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const resp = await fetchFn(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { inlineData: { mimeType: imagePart.mimeType, data: imagePart.data } },
+            { text: prompt },
+          ],
+        },
+      ],
+      generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const json = await resp.json();
+  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const parsed = JSON.parse(rawText);
+
+  const clamp = (v, fb = 70) => Math.max(10, Math.min(100, Math.round(Number.isFinite(Number(v)) ? Number(v) : fb)));
+  const textOccluded = Boolean(parsed.textOccluded);
+  const fakeUiDetected = Boolean(parsed.fakeUiDetected);
+  const contrast = clamp(parsed.contrast, 72);
+  const color = clamp(parsed.color, 72);
+  const mobile = textOccluded ? Math.min(clamp(parsed.mobile, 60), 58) : clamp(parsed.mobile, 72);
+  const safe = fakeUiDetected ? Math.min(clamp(parsed.safe, 55), 45) : clamp(parsed.safe, 80);
+
+  let total = Math.round(contrast * 0.28 + color * 0.2 + mobile * 0.34 + safe * 0.18);
+  if (textOccluded) total = Math.min(total - 18, 66);
+  if (fakeUiDetected) total = Math.min(total - 15, 68);
+  total = Math.max(15, Math.min(98, total));
+
+  const issues = Array.isArray(parsed.issues) ? parsed.issues.map((s) => String(s).slice(0, 120)).filter(Boolean).slice(0, 3) : [];
+  if (textOccluded && !issues.some((s) => /가림|가려|occlu|cover|block/i.test(s))) {
+    issues.unshift(lang === "ko" ? "글자 일부가 인물 머리나 요소에 가려져 있습니다" : "Part of the headline text is occluded behind the subject");
+  }
+  if (fakeUiDetected && !issues.some((s) => /시간|길이|UI|아이콘|timestamp|icon/i.test(s))) {
+    issues.unshift(lang === "ko" ? "이미지 안에 가짜 영상 길이·UI 아이콘이 그려져 있습니다" : "Fake timestamp or UI icon detected inside the image");
+  }
+
+  return {
+    source: "vision-ai",
+    total,
+    textOccluded,
+    fakeUiDetected,
+    metrics: { contrast, color, mobile, safe },
+    issues,
+    tip: String(parsed.tip || issues[0] || "").slice(0, 220),
+    autofixPrompt: String(parsed.autofixPrompt || "").slice(0, 260),
+  };
 }
 
 function readBody(req, maxBytes = 15_000_000) {
@@ -511,28 +677,58 @@ export async function startServer({
       }
 
       // ---------- AUTH ----------
+      async function getGuestCredits(req) {
+        let gid = cookies(req).cf_gid || "";
+        let isNew = false;
+        if (!/^[A-Za-z0-9_-]{12,48}$/.test(gid)) {
+          gid = newId("g_");
+          isNew = true;
+        }
+        let rec = await store.get("guest_credits", gid);
+        if (!rec) {
+          rec = { id: gid, credits: 3, usedCredits: 0, created: new Date().toISOString() };
+          await store.put("guest_credits", gid, rec);
+        }
+        const cookie = isNew
+          ? `cf_gid=${gid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}${secureCookie ? "; Secure" : ""}`
+          : null;
+        return { gid, rec, cookie };
+      }
+
       if (pathname === "/api/me" && method === "GET") {
         const cur = await auth.current(req);
         let orders = [];
         let linkedLogins = [];
+        let guestCredits = 3;
+        let extraHeaders = {};
         if (cur) {
           orders = (await store.find("orders", "user", cur.user.id)).sort((a, b) =>
             String(b.created || "").localeCompare(String(a.created || ""))
           );
           const idents = await store.find("identities", "user", cur.user.id);
           linkedLogins = [...new Set(idents.map((x) => x.provider).filter(Boolean))];
+        } else {
+          const g = await getGuestCredits(req);
+          guestCredits = g.rec.credits;
+          if (g.cookie) extraHeaders["Set-Cookie"] = g.cookie;
         }
-        return sendJson(res, 200, {
-          ok: true,
-          authenticated: Boolean(cur),
-          user: cur ? safeUser(cur.user) : null,
-          csrf: cur ? cur.session.csrf : null,
-          orders,
-          linkedLogins,
-          providers: providerMeta(),
-          logins: loginMeta(),
-          testMode: true,
-        });
+        return sendJson(
+          res,
+          200,
+          {
+            ok: true,
+            authenticated: Boolean(cur),
+            user: cur ? safeUser(cur.user) : null,
+            guestCredits,
+            csrf: cur ? cur.session.csrf : null,
+            orders,
+            linkedLogins,
+            providers: providerMeta(),
+            logins: loginMeta(),
+            testMode: true,
+          },
+          extraHeaders
+        );
       }
 
       if (pathname === "/api/auth/signup" && method === "POST") {
@@ -1023,32 +1219,85 @@ export async function startServer({
         const aspectRatio = body.aspectRatio === "9:16" ? "9:16" : "16:9";
         const editInstruction = String(body.editInstruction || "").trim();
         const count = body.count === 3 ? 3 : 1;
+        const neededCredits = count === 3 && !editInstruction ? 3 : 1;
+
+        // Enforce server-side credits for BOTH logged-in users and guests
+        let guestState = null;
+        let availableCredits = 0;
+        let extraHeaders = {};
+        if (cur) {
+          const freshUser = (await store.get("users", cur.user.id)) || cur.user;
+          availableCredits = typeof freshUser.credits === "number" ? freshUser.credits : 0;
+        } else {
+          guestState = await getGuestCredits(req);
+          availableCredits = guestState.rec.credits;
+          if (guestState.cookie) extraHeaders["Set-Cookie"] = guestState.cookie;
+        }
+
+        if (availableCredits < neededCredits) {
+          return sendJson(
+            res,
+            402,
+            {
+              ok: false,
+              code: "OUT_OF_CREDITS",
+              credits: availableCredits,
+              needed: neededCredits,
+              error: `크레딧이 부족합니다 (남은 크레딧: ${availableCredits} cr, 필요: ${neededCredits} cr). 요금제를 업그레이드해 주세요.`,
+            },
+            extraHeaders
+          );
+        }
 
         const rawRefs = Array.isArray(body.referenceImages) ? body.referenceImages.slice(0, 3) : [];
         const imageParts = rawRefs.map(parseDataUrl).filter(Boolean);
+        const maskPart = body.maskImage ? parseDataUrl(body.maskImage) : null;
+        if (maskPart && editInstruction) imageParts.push(maskPart);
 
         let payload;
         if (count === 3 && !editInstruction) {
-          const variantStyles = [
-            { key: "A", style, label: "A · Selected Style" },
-            { key: "B", style: style === "viral" ? "cinema" : "viral", label: "B · Viral Contrast" },
-            { key: "C", style: style === "tech" ? "breaking" : "tech", label: "C · Editorial Pop" },
-          ];
-          const results = await Promise.all(
-            variantStyles.map(async (v) => {
+          // 2-stage Identity-Locked A/B/C:
+          // Stage 1 generates Variant A, then Stage 2 locks B & C onto the EXACT same person from A (or user's face ref)
+          const styleA = { key: "A", style, label: "A · Selected Style" };
+          const styleB = { key: "B", style: style === "viral" ? "cinema" : "viral", label: "B · Viral Contrast" };
+          const styleC = { key: "C", style: style === "tech" ? "breaking" : "tech", label: "C · Editorial Pop" };
+
+          const promptA = buildThumbnailPrompt({
+            headline,
+            scenePrompt,
+            style: styleA.style,
+            expression,
+            aspectRatio,
+            hasFaceRef: imageParts.length > 0,
+            identityLock: false,
+            editInstruction: "",
+            hasMask: false,
+          });
+          const rawA = await callGeminiImage({ apiKey, promptText: promptA, imageParts, aspectRatio, fetchFn });
+          const resA = { variant: styleA.key, style: styleA.style, label: styleA.label, ...rawA };
+
+          const anchorPart = rawA.ok && rawA.imageDataUrl ? parseDataUrl(rawA.imageDataUrl) : null;
+          const lockedRefs = anchorPart ? [anchorPart, ...imageParts.slice(0, 1)] : imageParts;
+
+          const rest = await Promise.all(
+            [styleB, styleC].map(async (v) => {
               const promptText = buildThumbnailPrompt({
                 headline,
                 scenePrompt,
                 style: v.style,
                 expression,
                 aspectRatio,
-                hasFaceRef: imageParts.length > 0,
+                hasFaceRef: lockedRefs.length > 0,
+                identityLock: Boolean(anchorPart || imageParts.length > 0),
                 editInstruction: "",
+                hasMask: false,
               });
-              const r = await callGeminiImage({ apiKey, promptText, imageParts, aspectRatio, fetchFn });
+              const r = await callGeminiImage({ apiKey, promptText, imageParts: lockedRefs, aspectRatio, fetchFn });
               return { variant: v.key, style: v.style, label: v.label, ...r };
             })
           );
+
+          const results = [resA, ...rest];
           const anyOk = results.some((r) => r.ok);
           payload = { status: anyOk ? 200 : 502, body: { ok: anyOk, results, error: anyOk ? null : results[0]?.error } };
         } else {
@@ -1059,7 +1308,9 @@ export async function startServer({
             expression,
             aspectRatio,
             hasFaceRef: imageParts.length > 0,
+            identityLock: false,
             editInstruction,
+            hasMask: Boolean(maskPart && editInstruction),
           });
           const single = await callGeminiImage({ apiKey, promptText, imageParts, aspectRatio, fetchFn });
           payload = {
@@ -1072,21 +1323,71 @@ export async function startServer({
           };
         }
 
-        if (payload.body.ok && cur) {
+        if (payload.body.ok) {
           const okCount = (payload.body.results || []).filter((r) => r.ok).length;
-          const u = await store.get("users", cur.user.id);
-          if (u) {
-            const nextCredits = Math.max(0, (u.credits ?? 3) - okCount);
-            await store.put("users", u.id, {
-              ...u,
+          if (cur) {
+            const u = await store.get("users", cur.user.id);
+            if (u) {
+              const nextCredits = Math.max(0, (u.credits ?? 3) - okCount);
+              await store.put("users", u.id, {
+                ...u,
+                credits: nextCredits,
+                usedCredits: (u.usedCredits || 0) + okCount,
+              });
+              payload.body.credits = nextCredits;
+              payload.body.cost = okCount;
+            }
+          } else if (guestState) {
+            const nextCredits = Math.max(0, guestState.rec.credits - okCount);
+            await store.put("guest_credits", guestState.gid, {
+              ...guestState.rec,
               credits: nextCredits,
-              usedCredits: (u.usedCredits || 0) + okCount,
+              usedCredits: (guestState.rec.usedCredits || 0) + okCount,
             });
             payload.body.credits = nextCredits;
+            payload.body.cost = okCount;
           }
         }
 
-        return sendJson(res, payload.status, payload.body);
+        return sendJson(res, payload.status, payload.body, extraHeaders);
+      }
+
+      // Real Multimodal Vision AI CTR Diagnosis
+      if (pathname === "/api/ctr-diagnose" && method === "POST") {
+        const body = parseBody(await readBody(req, 12_000_000), req.headers["content-type"]);
+        const imagePart = parseDataUrl(body.imageDataUrl || "");
+        if (!imagePart) return sendJson(res, 400, { ok: false, error: "Valid thumbnail image is required." });
+        const headline = String(body.headline || "").trim();
+        const aspectRatio = body.aspectRatio === "9:16" ? "9:16" : "16:9";
+        const lang = String(body.lang || "ko").trim();
+        const apiKey = String(env.GEMINI_API_KEY || "").trim();
+        if (!apiKey) {
+          return sendJson(res, 200, { ok: false, fallback: true, error: "Vision AI key not configured" });
+        }
+        try {
+          const diag = await callGeminiCtrDiagnose({ apiKey, imagePart, headline, aspectRatio, lang, fetchFn });
+          return sendJson(res, 200, { ok: true, ...diag });
+        } catch (err) {
+          return sendJson(res, 200, { ok: false, fallback: true, error: String(err?.message || err) });
+        }
+      }
+
+      if (pathname === "/api/viral-hooks" && method === "POST") {
+        const body = parseBody(await readBody(req, 32_000), req.headers["content-type"]);
+        const topic = String(body.topic || "").trim();
+        const lang = String(body.lang || "ko").trim();
+        if (!topic) return sendJson(res, 400, { ok: false, error: "영상 주제를 입력해 주세요." });
+        const apiKey = String(env.GEMINI_API_KEY || "").trim();
+        let hooks = null;
+        let source = "instant";
+        if (apiKey) {
+          try {
+            hooks = await callGeminiViralHooks({ apiKey, topic, lang, fetchFn });
+            source = "ai";
+          } catch {}
+        }
+        if (!hooks) hooks = buildFallbackViralHooks(topic, lang);
+        return sendJson(res, 200, { ok: true, source, hooks });
       }
 
       if (pathname === "/api/youtube" && method === "GET") {

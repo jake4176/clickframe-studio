@@ -9,7 +9,7 @@ const I18N = {
     navCta: "Launch Studio",
     heroBadge: "ClickFrame Vision AI · Face Identity + Expression + Multilingual Type",
     heroTitle: "Photorealistic AI covers with your exact face — generated and feed-tested in one place.",
-    heroSub: "No boxed templates or cluttered sliders. Drop your face photo or video link, describe the scene in one line, generate 3 photorealistic A/B/C covers, and battle real competitors in a live YouTube feed.",
+    heroSub: "Drop a face photo or YouTube link to generate identity-locked A/B/C covers, run Vision AI CTR diagnostics, and compare across 5 real YouTube feed contexts.",
     heroPrimaryCta: "Create AI Cover Now",
     heroSecondaryCta: "Global Pricing (-20%)",
     keyDisconnected: "Local Admin Setup · Connect AI Engine Key",
@@ -27,8 +27,8 @@ const I18N = {
     labelArtStyle: "Photoreal Art Direction",
     labelExpr: "Face Expression Morph",
     labelRatio: "Format",
-    btnGen1: "✦ Generate Real AI Cover",
-    btnGen3: "⚡ Generate A/B/C 3 Real AI Variants",
+    btnGen1: "✦ Generate Real AI Cover (1 cr)",
+    btnGen3: "⚡ Generate Same-Person A/B/C (3 cr)",
     tabOutput: "AI Output",
     tabFeedDark: "YouTube Dark Feed",
     tabFeedLight: "YouTube Light Feed",
@@ -67,7 +67,7 @@ const I18N = {
     peerMeta2: "Daily Maker · 31K views · 5 hours ago",
     peerTitle3: "Workflow Automation Tips for Small Creative Teams",
     peerMeta3: "Solo Ops · 112K views · 1 week ago",
-    btnRefine: "✨ AI Refine",
+    btnRefine: "✨ AI Refine (1 cr)",
     historyLabel: "Generated History",
     wfEyebrow: "REAL MULTIMODAL AI · ZERO TEMPLATES",
     wfTitle: "Built to Beat Generic Thumbnail Generators",
@@ -185,7 +185,57 @@ const I18N = {
     toastLoggedOut: "Signed out.",
     toastCheckoutSuccess: "Test payment complete! Your plan & credits are active.",
     toastCheckoutCanceled: "Checkout was canceled.",
-    toastRefundRequested: "14-day refund request submitted."
+    toastRefundRequested: "14-day refund request submitted.",
+    kpiCtr: "Real-Time CTR Lab",
+    kpiAbc: "3-Way Parallel Vision",
+    kpiFeeds: "YouTube Feed Sim",
+    kpiGlobal: "Global Native Type",
+    railStudio: "WORKSPACE",
+    railAssets: "ASSETS",
+    railUpgrade: "Upgrade Plan",
+    modeCreate: "AI Studio",
+    modeFeed: "Feed Battle",
+    modeHooks: "Title & Hooks",
+    modeVault: "Face & Brand Vault",
+    modeLibrary: "My Library",
+    btnSaveFace: "+ Save to Vault",
+    tabFeedSearch: "Search",
+    tabFeedSidebar: "Sidebar 120px",
+    emptyUploadLink: "Or upload an existing thumbnail to run 0–100 CTR Lab & Brush Refine →",
+    btnBrush: "🖌 Region Brush",
+    btnClearBrush: "Clear Mask",
+    maskBadge: "🖌 Mask Active",
+    ctrLabTitle: "Live CTR Diagnostic",
+    btnCtrAutoFix: "✨ Fix with AI",
+    ctrContrast: "Contrast",
+    ctrColor: "Color Pop",
+    ctrMobile: "168px Clarity",
+    ctrSafe: "Safe Zone",
+    hooksTitle: "Viral Title + Thumbnail Hook Lab",
+    hooksSub: "Generate 6 high-CTR title & short thumbnail-text pairs that complement each other without repeating.",
+    phHooksTopic: "Enter your video topic (e.g., How I built a $10k/mo solo AI app)",
+    btnGenHooks: "⚡ Generate 6 Viral Pairs",
+    btnApplyHook: "✦ Apply to Studio",
+    vaultTitle: "Face Model & Brand Style Vault",
+    vaultSub: "Save reusable face references and channel style kits for 1-click consistency.",
+    vaultFacesTitle: "🎭 Saved Face Models",
+    btnAddFaceModel: "+ Add Face",
+    vaultPresetsTitle: "🎨 Saved Channel Style Kits",
+    btnSaveCurrentStyle: "+ Save Current Style",
+    libraryTitle: "My Thumbnail Library",
+    librarySub: "Compare every generated variant and uploaded draft, re-open in Studio, or export HD PNG.",
+    pipe1Title: "Drop Face or Link",
+    pipe1Sub: "Vault portrait or YT frame",
+    pipe2Title: "3-Way Vision AI",
+    pipe2Sub: "Parallel A/B/C shoots",
+    pipe3Title: "CTR Lab & Brush",
+    pipe3Sub: "0–100 score + mask edit",
+    pipe4Title: "5-View Feed Battle",
+    pipe4Sub: "Beat rivals & export HD",
+    fictionalNote: "Without a face photo, ClickFrame generates an original fictional creator (no real-person likeness).",
+    feedTitlePlaceholder: "Enter your YouTube video title above (different from thumbnail text for higher CTR)",
+    btnClearLibrary: "Clear All",
+    toastPngSaved: "HD PNG download started!"
   },
   ko: {
     navStudio: "AI 스튜디오",
@@ -195,7 +245,7 @@ const I18N = {
     navCta: "스튜디오 열기",
     heroBadge: "ClickFrame Vision AI · 얼굴 유지 + 표정 변환 + 한글 타이포",
     heroTitle: "내 얼굴 그대로 실사 AI 썸네일을 생성하고, 실제 유튜브 피드에서 바로 검증하세요.",
-    heroSub: "투박한 네모 박스나 복잡한 슬라이더는 전부 없앴습니다. 얼굴 사진이나 영상 링크를 넣고 한 줄만 쓰면, 진짜 실사 AI 썸네일 3안을 생성해 경쟁 영상과 피드 대결까지 끝냅니다.",
+    heroSub: "얼굴 사진이나 영상 링크만 넣으면, 동일 인물 A/B/C 3안 생성부터 Vision AI CTR 진단·5종 유튜브 피드 비교까지 한 작업공간에서 끝냅니다.",
     heroPrimaryCta: "실사 AI 썸네일 만들기",
     heroSecondaryCta: "글로벌 요금 보기 (-20%)",
     keyDisconnected: "로컬 관리자 설정 · AI 엔진 키 연결",
@@ -213,11 +263,11 @@ const I18N = {
     labelArtStyle: "실사 아트 디렉션 (구도·조명)",
     labelExpr: "표정 변환",
     labelRatio: "출력 비율",
-    btnGen1: "✦ 진짜 AI 썸네일 생성 (1장)",
-    btnGen3: "⚡ 실사 AI 3안 (A/B/C) 동시 생성",
+    btnGen1: "✦ 실사 AI 썸네일 생성 (1 크레딧)",
+    btnGen3: "⚡ 동일 인물 A/B/C 3안 생성 (3 크레딧)",
     tabOutput: "AI 결과물",
-    tabFeedDark: "유튜브 다크 피드",
-    tabFeedLight: "유튜브 라이트 피드",
+    tabFeedDark: "다크 피드",
+    tabFeedLight: "라이트 피드",
     tabFeedMobile: "모바일 375px",
     btnDownload: "HD PNG 저장",
     btnTestDraft: "↑ 내 썸네일 테스트",
@@ -253,7 +303,7 @@ const I18N = {
     peerMeta2: "데일리 메이커 · 조회수 3.1만회 · 5시간 전",
     peerTitle3: "소규모 팀을 위한 콘텐츠 제작 자동화 정리",
     peerMeta3: "솔로 옵스 · 조회수 11만회 · 1주 전",
-    btnRefine: "✨ AI 수정",
+    btnRefine: "✨ AI 수정 (1 cr)",
     historyLabel: "생성 히스토리 (클릭해 비교·수정)",
     wfEyebrow: "진짜 멀티모달 AI · 템플릿 합성 탈피",
     wfTitle: "기존 썸네일 툴을 뛰어넘는 3가지 이유",
@@ -371,7 +421,57 @@ const I18N = {
     toastLoggedOut: "로그아웃되었습니다.",
     toastCheckoutSuccess: "테스트 결제가 완료되었습니다! 플랜과 크레딧이 즉시 반영되었어요.",
     toastCheckoutCanceled: "결제가 취소되었습니다.",
-    toastRefundRequested: "14일 환불 요청이 접수되었습니다."
+    toastRefundRequested: "14일 환불 요청이 접수되었습니다.",
+    kpiCtr: "0–100 실시간 CTR 진단",
+    kpiAbc: "실사 A/B/C 3안 생성",
+    kpiFeeds: "5종 유튜브 피드 검증",
+    kpiGlobal: "12개국어 네이티브 타이포",
+    railStudio: "워크스페이스",
+    railAssets: "보관함",
+    railUpgrade: "요금제 업그레이드",
+    modeCreate: "AI 스튜디오",
+    modeFeed: "피드 배틀",
+    modeHooks: "바이럴 제목·훅",
+    modeVault: "얼굴·브랜드 보관함",
+    modeLibrary: "내 라이브러리",
+    btnSaveFace: "+ 보관함 저장",
+    tabFeedSearch: "검색 결과",
+    tabFeedSidebar: "사이드바 120px",
+    emptyUploadLink: "또는 기존 썸네일을 올려 0–100 CTR 진단 & 부분 브러시 수정하기 →",
+    btnBrush: "🖌 부분 브러시",
+    btnClearBrush: "마스크 지우기",
+    maskBadge: "🖌 부분 마스크 활성",
+    ctrLabTitle: "실시간 CTR 진단 랩",
+    btnCtrAutoFix: "✨ AI로 약점 보완",
+    ctrContrast: "명암 대비",
+    ctrColor: "색감 주목도",
+    ctrMobile: "168px 가독성",
+    ctrSafe: "우하단 안전구역",
+    hooksTitle: "바이럴 유튜브 제목 + 썸네일 훅 생성기",
+    hooksSub: "영상 주제만 넣으면 제목과 겹치지 않으면서 클릭을 부르는 6가지 제목·썸네일 문구 조합을 만들어 드립니다.",
+    phHooksTopic: "영상 주제를 입력하세요 (예: 1인 AI 스타트업으로 월 1000만원 만든 방법)",
+    btnGenHooks: "⚡ 바이럴 조합 6개 생성",
+    btnApplyHook: "✦ 스튜디오에 적용",
+    vaultTitle: "얼굴 모델 & 채널 스타일 보관함",
+    vaultSub: "자주 쓰는 내 얼굴 사진과 채널 전용 스타일 프리셋을 저장해 두고 매 영상마다 1클릭으로 불러오세요.",
+    vaultFacesTitle: "🎭 저장된 얼굴 모델",
+    btnAddFaceModel: "+ 얼굴 추가",
+    vaultPresetsTitle: "🎨 저장된 채널 스타일 키트",
+    btnSaveCurrentStyle: "+ 현재 스타일 저장",
+    libraryTitle: "내 썸네일 라이브러리",
+    librarySub: "생성한 모든 AI 썸네일과 테스트 이미지를 한눈에 비교하고 다시 편집하거나 HD PNG로 저장하세요.",
+    pipe1Title: "얼굴·링크 입력",
+    pipe1Sub: "보관함 얼굴 또는 유튜브 URL",
+    pipe2Title: "Vision AI 3안 생성",
+    pipe2Sub: "A/B/C 병렬 실사 촬영",
+    pipe3Title: "CTR 진단 & 브러시",
+    pipe3Sub: "0–100 점수 + 부분 수정",
+    pipe4Title: "5종 피드 검증·저장",
+    pipe4Sub: "경쟁 대결 후 HD PNG 출력",
+    fictionalNote: "얼굴 사진을 올리지 않으면 초상권 우려 없는 가상 인물로 생성됩니다.",
+    feedTitlePlaceholder: "유튜브 영상 제목을 입력해 주세요 (썸네일 문구와 다르게 쓰면 CTR이 올라갑니다)",
+    btnClearLibrary: "전체 비우기",
+    toastPngSaved: "✅ HD PNG 저장을 시작했습니다!"
   },
   ja: {
     navStudio: "AIスタジオ",
@@ -956,6 +1056,8 @@ async function addRefFiles(fileList) {
     state.refImages = state.refImages.slice(-2);
   }
   renderRefThumbs();
+  const quickSave = $("cf-save-face-quick");
+  if (quickSave) quickSave.hidden = !state.refImages.length;
 }
 
 /* ---------- API KEY & HEALTH ---------- */
@@ -1025,7 +1127,7 @@ function setActiveOutput(item) {
   $("cf-refine-input").disabled = false;
   $("cf-refine-btn").disabled = false;
 
-  // Sync live YouTube Feed Battle card!
+  // Sync live YouTube Feed Battle card (NEVER copy thumbnail headline into video title!)
   $("cf-feed-live-img").src = item.imageDataUrl;
   $("cf-feed-live-img").hidden = false;
   $("cf-feed-empty-hint").hidden = true;
@@ -1033,19 +1135,31 @@ function setActiveOutput(item) {
   if (titleInput && !titleInput.value.trim() && item.videoTitle) {
     titleInput.value = item.videoTitle;
   }
-  syncFeedVideoTitle(item.videoTitle || item.headline || "Your Next Viral Video");
+  syncFeedVideoTitle();
 
+  clearBrushMask();
+  analyzeThumbnailCtr(item);
   renderHistory();
+  renderLibrary();
 }
 
-function syncFeedVideoTitle(fallbackTitle) {
+function syncFeedVideoTitle() {
   const input = $("cf-video-title-input");
-  const val = (input ? input.value : "").trim() || fallbackTitle || "Your Next Viral Video";
-  $("cf-feed-live-title").textContent = val;
+  const dict = I18N[state.lang] || I18N.en;
+  const raw = (input ? input.value : "").trim();
+  const titleEl = $("cf-feed-live-title");
+  if (titleEl) {
+    titleEl.textContent = raw || dict.feedTitlePlaceholder || "Enter your YouTube video title above";
+    titleEl.style.opacity = raw ? "1" : "0.55";
+  }
   const badge = $("cf-title-len-badge");
   if (!badge) return;
-  const dict = I18N[state.lang];
-  const len = val.length;
+  if (!raw) {
+    badge.className = "cf-len-badge";
+    badge.textContent = state.lang === "ko" ? "제목 미입력 · 입력 권장" : "No title yet · Add one";
+    return;
+  }
+  const len = raw.length;
   const isOk = len <= 45;
   badge.className = `cf-len-badge ${isOk ? "ok" : "warn"}`;
   badge.textContent = `${len} / 45 · ${isOk ? dict.lenSafe : dict.lenWarn}`;
@@ -1122,6 +1236,7 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
       ? [state.activeImage.imageDataUrl, ...state.refImages.slice(0, 1)]
       : state.refImages;
 
+    const maskImage = editInstruction && state.hasBrushMask ? exportMaskOverlayDataUrl() : undefined;
     const resp = await fetch("/api/ai-thumbnail", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1133,11 +1248,22 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
         expression: state.expression,
         aspectRatio: state.aspectRatio,
         referenceImages: refs,
+        maskImage,
         editInstruction,
         count
       })
     });
     const data = await resp.json();
+    if (resp.status === 402 || data.code === "OUT_OF_CREDITS") {
+      if (typeof data.credits === "number") {
+        if (state.user) state.user.credits = data.credits;
+        else state.guestCredits = data.credits;
+        renderAuthUI();
+      }
+      showToast(data.error || "크레딧이 부족합니다. 요금제를 업그레이드해 주세요.");
+      openCheckoutModal("pro");
+      return;
+    }
     if (!resp.ok || !data.ok) {
       showToast(data.error || "AI generation failed. Check API key or quota.");
       return;
@@ -1157,15 +1283,20 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
     for (const it of items) state.history.unshift(it);
     state.history = state.history.slice(0, 12);
 
-    setActiveOutput(items[0]);
-    renderAbcStrip();
-    if (typeof data.credits === "number" && state.user) {
-      state.user.credits = data.credits;
+    if (typeof data.credits === "number") {
+      if (state.user) state.user.credits = data.credits;
+      else state.guestCredits = data.credits;
       renderAuthUI();
     }
+    setActiveOutput(items[0]);
+    renderAbcStrip();
     trackEvent(editInstruction ? "ai_refine" : "ai_generate", { count, style: state.style });
-    showToast(I18N[state.lang].toastGenerated);
-    if (editInstruction) $("cf-refine-input").value = "";
+    const costNote = data.cost ? ` (-${data.cost} cr)` : "";
+    showToast(`${I18N[state.lang].toastGenerated}${costNote}`);
+    if (editInstruction) {
+      $("cf-refine-input").value = "";
+      clearBrushMask();
+    }
   } catch (err) {
     showToast(String(err?.message || err));
   } finally {
@@ -1271,9 +1402,15 @@ async function handleYouTubeExtract() {
       hooksBox.hidden = false;
       hooksBox.innerHTML = data.hooks.map((h) => `<button type="button" class="cf-mini-btn">${h}</button>`).join("");
       hooksBox.querySelectorAll("button").forEach((b) => {
-        b.addEventListener("click", () => { $("cf-headline").value = b.textContent; });
+        b.addEventListener("click", () => {
+          $("cf-headline").value = b.textContent;
+          syncHeadlineWordTip();
+        });
       });
-      if (!$("cf-headline").value.trim()) $("cf-headline").value = data.hooks[0];
+      if (!$("cf-headline").value.trim()) {
+        $("cf-headline").value = data.hooks[0];
+        syncHeadlineWordTip();
+      }
     }
 
     // Auto-populate viral remix scene prompt & feed title for instant workflow!
@@ -1314,6 +1451,8 @@ async function handleAddRival() {
       if (!img) { img = document.createElement("img"); img.className = "cf-rival-img"; thumb.prepend(img); }
       img.onerror = () => { if (rv.fallbackUrl && img.src !== rv.fallbackUrl) img.src = rv.fallbackUrl; };
       img.src = rv.frameUrl;
+      const defImg = thumb.querySelector("img.cf-default-rival");
+      if (defImg) defImg.style.display = "none";
       const lbl = thumb.querySelector(".cf-peer-label");
       if (lbl) lbl.style.display = "none";
       card.querySelector("h4").textContent = rv.title;
@@ -1462,6 +1601,7 @@ function renderAuthUI() {
 
   renderOAuthButtons();
   renderAccountModal();
+  syncSidebarStats();
   if (!$("cf-modal")?.hidden) syncCheckoutModal();
 }
 
@@ -1636,6 +1776,7 @@ async function loadSession() {
     if (!r.ok) return;
     const d = await r.json();
     state.user = d.authenticated ? d.user : null;
+    if (typeof d.guestCredits === "number") state.guestCredits = d.guestCredits;
     state.csrf = d.csrf || null;
     state.orders = Array.isArray(d.orders) ? d.orders : [];
     state.linkedLogins = Array.isArray(d.linkedLogins) ? d.linkedLogins : [];
@@ -1824,6 +1965,7 @@ function applyStarter(key) {
   $("cf-scene").value = pick.scene;
   state.style = pick.style;
   state.expression = pick.expr;
+  syncHeadlineWordTip();
   renderStyleChips();
   renderExprChips();
 }
@@ -1863,12 +2005,10 @@ function init() {
     if (txt && state.activeImage) runAiGeneration({ count: 1, editInstruction: txt });
   });
 
-  $("cf-download-active").addEventListener("click", () => {
+  $("cf-download-active").addEventListener("click", (e) => {
+    e.preventDefault();
     if (!state.activeImage) return;
-    const a = document.createElement("a");
-    a.download = `clickframe-ai-${Date.now()}.png`;
-    a.href = state.activeImage.imageDataUrl;
-    a.click();
+    downloadImageAsPng(state.activeImage.imageDataUrl, `clickframe-ai-${Date.now()}.png`);
     trackEvent("download_png");
   });
 
@@ -1930,7 +2070,7 @@ function init() {
     syncFeedVideoTitle(state.activeImage?.headline);
   });
 
-  // View tabs
+  // View tabs (5 YouTube contexts + AI Output)
   document.querySelectorAll(".cf-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       state.view = tab.dataset.view;
@@ -1942,9 +2082,11 @@ function init() {
       $("cf-view-result").hidden = !isOut;
       const feed = $("cf-view-feed");
       feed.hidden = isOut;
-      feed.classList.remove("light", "mobile");
+      feed.classList.remove("light", "mobile", "search", "sidebar");
       if (state.view === "feed-light") feed.classList.add("light");
       if (state.view === "feed-mobile") feed.classList.add("mobile");
+      if (state.view === "feed-search") feed.classList.add("search");
+      if (state.view === "feed-sidebar") feed.classList.add("sidebar");
     });
   });
 
@@ -1952,6 +2094,7 @@ function init() {
   $("cf-reset-rivals").addEventListener("click", () => {
     state.rivals = [];
     document.querySelectorAll("img.cf-rival-img").forEach((el) => el.remove());
+    document.querySelectorAll("img.cf-default-rival").forEach((el) => { el.style.display = ""; });
     document.querySelectorAll(".cf-peer-label").forEach((el) => { el.style.display = ""; });
     $("cf-reset-rivals").hidden = true;
     applyLanguage(state.lang);
@@ -2029,16 +2172,709 @@ function init() {
   });
 
   const savedLang = (() => { try { return localStorage.getItem("cf_lang"); } catch { return null; } })();
+  initStudioPro();
   applyLanguage(savedLang && I18N[savedLang] ? savedLang : "ko");
   state.history = [];
   state.activeImage = null;
   $("cf-empty-state").hidden = false;
   $("cf-active-frame").hidden = true;
   $("cf-history-wrap").hidden = true;
+  renderLibrary();
   checkHealth();
   loadSession().then(() => handleReturnQuery());
   trackEvent("visit");
   renderAdminPanel();
+}
+
+/* ============================================================================
+ * CLICKFRAME STUDIO 2.0 — THEME, WORKSPACE MODES, CTR LAB, BRUSH MASK, VAULT & HOOKS
+ * ============================================================================ */
+const FACE_VAULT_KEY = "cf_face_vault_v1";
+const STYLE_VAULT_KEY = "cf_style_vault_v1";
+state.mode = "create";
+state.guestCredits = 3;
+state.brushActive = false;
+state.hasBrushMask = false;
+state.lastCtrWeakness = "";
+
+function downloadImageAsPng(srcUrl, filename) {
+  const dict = I18N[state.lang] || I18N.en;
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth || 1280;
+      c.height = img.naturalHeight || 720;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((blob) => {
+        if (!blob) { showToast("PNG 변환에 실패했습니다."); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast(`${dict.toastPngSaved || "✅ HD PNG 저장을 시작했습니다!"} (${filename})`);
+      }, "image/png");
+    } catch {
+      showToast("이미지 저장에 실패했습니다.");
+    }
+  };
+  img.onerror = () => showToast("이미지를 불러올 수 없어 저장하지 못했습니다.");
+  img.src = srcUrl;
+}
+
+function renderDefaultRivalThumbnails() {
+  const samples = [
+    { bg1: "#1e293b", bg2: "#0f172a", accent: "#f59e0b", tag: "SETUP 2026", title: "DESK TOUR", sub: "MIC + LIGHTING" },
+    { bg1: "#14532d", bg2: "#052e16", accent: "#4ade80", tag: "7 DAYS", title: "SOLO LAUNCH", sub: "ZERO TO LIVE" },
+    { bg1: "#3b0764", bg2: "#0f172a", accent: "#c084fc", tag: "WORKFLOW", title: "10X FASTER", sub: "CREATOR OPS" }
+  ];
+  document.querySelectorAll("img.cf-default-rival").forEach((imgEl) => {
+    const idx = Number(imgEl.dataset.rivalSlot || 0);
+    const s = samples[idx] || samples[0];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+      <defs><linearGradient id="g${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${s.bg1}"/><stop offset="100%" stop-color="${s.bg2}"/></linearGradient></defs>
+      <rect width="640" height="360" fill="url(#g${idx})"/>
+      <circle cx="510" cy="175" r="118" fill="${s.accent}" opacity="0.16"/>
+      <circle cx="510" cy="175" r="76" fill="${s.accent}" opacity="0.24"/>
+      <rect x="40" y="44" width="142" height="34" rx="17" fill="${s.accent}" opacity="0.22"/>
+      <text x="111" y="67" fill="${s.accent}" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">${s.tag}</text>
+      <text x="42" y="185" fill="#ffffff" font-family="Arial,sans-serif" font-size="58" font-weight="900">${s.title}</text>
+      <text x="44" y="232" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="24" font-weight="700">${s.sub}</text>
+      <text x="44" y="328" fill="#64748b" font-family="Arial,sans-serif" font-size="15" font-weight="600">SAMPLE RIVAL #${idx + 1}</text>
+    </svg>`;
+    imgEl.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+
+function applyTheme(theme) {
+  const next = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  const ico = $("cf-theme-icon");
+  if (ico) ico.textContent = next === "dark" ? "☀️" : "🌙";
+  try { localStorage.setItem("cf_theme", next); } catch {}
+}
+
+function syncSidebarStats() {
+  const pEl = $("cf-rail-plan-name");
+  const cEl = $("cf-rail-credits-val");
+  const lEl = $("cf-lib-count");
+  if (pEl) pEl.textContent = state.user ? String(state.user.plan || "free").toUpperCase() : "FREE";
+  const curCredits = state.user ? (state.user.credits ?? 0) : (state.guestCredits ?? 3);
+  if (cEl) cEl.textContent = `${curCredits} cr`;
+  if (lEl) lEl.textContent = String(state.history.length);
+}
+
+function setWorkspaceMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll(".cf-rail-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+  const createPanel = $("cf-panel-create");
+  const hooksPanel = $("cf-panel-hooks");
+  const vaultPanel = $("cf-panel-vault");
+  const libPanel = $("cf-panel-library");
+  if (createPanel) createPanel.hidden = !(mode === "create" || mode === "feed");
+  if (hooksPanel) hooksPanel.hidden = mode !== "hooks";
+  if (vaultPanel) vaultPanel.hidden = mode !== "vault";
+  if (libPanel) libPanel.hidden = mode !== "library";
+
+  const dict = I18N[state.lang] || I18N.en;
+  const crumbMap = {
+    create: dict.modeCreate || "AI Studio",
+    feed: dict.modeFeed || "Feed Battle",
+    hooks: dict.modeHooks || "Title & Hooks",
+    vault: dict.modeVault || "Face & Brand Vault",
+    library: dict.modeLibrary || "My Library"
+  };
+  const crumb = $("cf-mode-crumb");
+  if (crumb) crumb.textContent = crumbMap[mode] || "AI Studio";
+
+  if (mode === "feed") {
+    document.querySelector('.cf-tab[data-view="feed-dark"]')?.click();
+  } else if (mode === "create") {
+    document.querySelector('.cf-tab[data-view="result"]')?.click();
+  } else if (mode === "vault") {
+    renderFaceVault();
+    renderStyleVault();
+  } else if (mode === "library") {
+    renderLibrary();
+  }
+}
+
+function syncHeadlineWordTip() {
+  const tip = $("cf-headline-word-tip");
+  const inp = $("cf-headline");
+  if (!tip || !inp) return;
+  const txt = (inp.value || "").trim();
+  const words = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
+  const chars = txt.length;
+  tip.className = "cf-word-tip";
+  if (!words) {
+    tip.textContent = state.lang === "ko" ? "0자" : "0w";
+  } else if (words <= 4 && chars <= 22) {
+    tip.classList.add("good");
+    tip.textContent = state.lang === "ko" ? `${words}단어 · ${chars}자 (CTR 최적)` : `${words}w · ${chars}c (Ideal)`;
+  } else {
+    tip.classList.add("long");
+    tip.textContent = state.lang === "ko" ? `${words}단어 · ${chars}자 (짧게 권장)` : `${words}w · ${chars}c (Trim)`;
+  }
+}
+
+/* ---------- REAL MULTIMODAL VISION AI + PIXEL FALLBACK CTR DIAGNOSTIC ---------- */
+function applyCtrUi(item, { total, metrics, tip, autofixPrompt, issues = [], source = "pixel" }) {
+  item.ctrScore = total;
+  $("cf-ctr-score").textContent = String(total);
+  const ring = $("cf-ctr-ring");
+  if (ring) {
+    ring.style.setProperty("--pct", `${total}%`);
+    const col = total >= 80 ? "#10b981" : total >= 65 ? "#f59e0b" : "#ef4444";
+    ring.style.background = `conic-gradient(${col} ${total}%, rgba(255,255,255,0.12) 0)`;
+  }
+  const grade = $("cf-ctr-grade");
+  if (grade) {
+    grade.className = `cf-ctr-grade ${total >= 80 ? "" : total >= 65 ? "warn" : "bad"}`;
+    grade.textContent = total >= 85
+      ? (state.lang === "ko" ? "최상위 클릭률 (S)" : "Top CTR (S)")
+      : total >= 76
+        ? (state.lang === "ko" ? "우수 (A)" : "Strong (A)")
+        : total >= 62
+          ? (state.lang === "ko" ? "개선 필요 (B)" : "Needs Boost (B)")
+          : (state.lang === "ko" ? "수정 필수 (C)" : "Fix Required (C)");
+  }
+  const srcEl = $("cf-ctr-source");
+  if (srcEl) {
+    srcEl.textContent = source === "vision-ai"
+      ? (state.lang === "ko" ? "Vision AI 정밀 진단" : "Vision AI Audit")
+      : source === "analyzing"
+        ? (state.lang === "ko" ? "Vision AI 분석 중..." : "Auditing image...")
+        : (state.lang === "ko" ? "기본 픽셀 진단" : "Pixel Baseline");
+  }
+  const issEl = $("cf-ctr-issues");
+  if (issEl) {
+    if (issues.length) {
+      issEl.hidden = false;
+      issEl.innerHTML = issues.map((x) => `<span class="cf-ctr-issue-pill">⚠ ${escapeHtml(x)}</span>`).join("");
+    } else {
+      issEl.hidden = true;
+      issEl.innerHTML = "";
+    }
+  }
+  const setBar = (id, val) => {
+    const b = $(`cf-bar-${id}`);
+    const v = $(`cf-val-${id}`);
+    if (b) b.style.width = `${val}%`;
+    if (v) v.textContent = String(val);
+  };
+  setBar("contrast", metrics.contrast);
+  setBar("color", metrics.color);
+  setBar("mobile", metrics.mobile);
+  setBar("safe", metrics.safe);
+
+  state.lastCtrWeakness = autofixPrompt || tip || "";
+  const tipEl = $("cf-ctr-tip");
+  if (tipEl) tipEl.textContent = tip || "";
+  renderLibrary();
+}
+
+let ctrSeq = 0;
+function analyzeThumbnailCtr(item) {
+  const panel = $("cf-ctr-panel");
+  if (!panel || !item?.imageDataUrl) return;
+  panel.hidden = false;
+  const reqId = ++ctrSeq;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    let pixelFallback = null;
+    let compressedForVision = item.imageDataUrl;
+    try {
+      const w = 160, h = 90;
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      const lums = [];
+      let satSum = 0, edgeSum = 0, brEdgeSum = 0, brCount = 0;
+      const lumGrid = new Float32Array(w * h);
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        lumGrid[p] = lum;
+        lums.push(lum);
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        satSum += mx > 0 ? (mx - mn) / mx : 0;
+      }
+      lums.sort((a, b) => a - b);
+      const p10 = lums[Math.floor(lums.length * 0.1)] || 0;
+      const p90 = lums[Math.floor(lums.length * 0.9)] || 0;
+      const contrastScore = Math.min(100, Math.max(25, Math.round(((p90 - p10) / 0.78) * 100)));
+      const avgSat = satSum / (w * h);
+      const colorScore = Math.min(100, Math.max(30, Math.round(100 - Math.abs(avgSat - 0.52) * 135)));
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const e = Math.abs(lumGrid[idx + 1] - lumGrid[idx - 1]) + Math.abs(lumGrid[idx + w] - lumGrid[idx - w]);
+          edgeSum += e;
+          if (x > w * 0.76 && y > h * 0.78) { brEdgeSum += e; brCount++; }
+        }
+      }
+      const avgEdge = edgeSum / ((w - 2) * (h - 2));
+      const mobileScore = Math.min(100, Math.max(32, Math.round(100 - Math.abs(avgEdge - 0.11) * 320)));
+      const brAvg = brCount ? brEdgeSum / brCount : 0;
+      const safeScore = Math.min(100, Math.max(35, Math.round(100 - Math.max(0, brAvg - 0.08) * 260)));
+      const total = Math.round(contrastScore * 0.34 + colorScore * 0.24 + mobileScore * 0.27 + safeScore * 0.15);
+
+      pixelFallback = {
+        total,
+        metrics: { contrast: contrastScore, color: colorScore, mobile: mobileScore, safe: safeScore },
+        tip: state.lang === "ko" ? "명암 대비와 168px 모바일 가독성을 기준으로 초기 분석했습니다." : "Baseline contrast and 168px mobile legibility check.",
+        autofixPrompt: state.lang === "ko" ? "인물과 글자가 절대 겹치지 않게 구도를 정리하고, 글자를 더 크고 선명하게 강조해 줘" : "Ensure headline text never overlaps the subject and boost contrast for 168px clarity",
+        issues: [],
+        source: state.hasGeminiKey ? "analyzing" : "pixel"
+      };
+      applyCtrUi(item, pixelFallback);
+
+      // Build lightweight JPEG (~640px) for fast real Vision AI inspection
+      const vc = document.createElement("canvas");
+      const vw = 640;
+      const vh = Math.round((img.naturalHeight || 360) * (vw / (img.naturalWidth || 640)));
+      vc.width = vw; vc.height = vh;
+      vc.getContext("2d").drawImage(img, 0, 0, vw, vh);
+      compressedForVision = vc.toDataURL("image/jpeg", 0.82);
+    } catch {}
+
+    // Real Multimodal Vision AI inspection (detects text occlusion, fake timestamps, layout flaws!)
+    fetch("/api/ctr-diagnose", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        imageDataUrl: compressedForVision,
+        headline: ($("cf-headline")?.value || item.headline || "").trim(),
+        aspectRatio: item.ratio || state.aspectRatio,
+        lang: state.lang
+      })
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (reqId !== ctrSeq) return;
+        if (d && d.ok && d.metrics) {
+          applyCtrUi(item, d);
+        } else if (pixelFallback) {
+          applyCtrUi(item, { ...pixelFallback, source: "pixel" });
+        }
+      })
+      .catch(() => {
+        if (reqId === ctrSeq && pixelFallback) applyCtrUi(item, { ...pixelFallback, source: "pixel" });
+      });
+  };
+  img.src = item.imageDataUrl;
+}
+
+/* ---------- INTERACTIVE BRUSH INPAINT MASK ---------- */
+let isDrawingMask = false;
+function resizeMaskCanvas() {
+  const canvas = $("cf-mask-canvas");
+  const img = $("cf-active-img");
+  if (!canvas || !img) return;
+  const rect = img.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    canvas.width = Math.round(rect.width);
+    canvas.height = Math.round(rect.height);
+  }
+}
+
+function clearBrushMask() {
+  const canvas = $("cf-mask-canvas");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    ctx?.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  state.hasBrushMask = false;
+  const clr = $("cf-clear-brush");
+  const badge = $("cf-mask-badge");
+  if (clr) clr.hidden = true;
+  if (badge) badge.hidden = true;
+}
+
+function exportMaskOverlayDataUrl() {
+  const canvas = $("cf-mask-canvas");
+  const img = $("cf-active-img");
+  if (!canvas || !img || !state.hasBrushMask) return undefined;
+  const out = document.createElement("canvas");
+  out.width = 960;
+  out.height = Math.round((img.naturalHeight || 540) * (960 / (img.naturalWidth || 960)));
+  const ctx = out.getContext("2d");
+  ctx.drawImage(img, 0, 0, out.width, out.height);
+  ctx.drawImage(canvas, 0, 0, out.width, out.height);
+  return out.toDataURL("image/jpeg", 0.88);
+}
+
+function initBrushCanvas() {
+  const canvas = $("cf-mask-canvas");
+  const toggleBtn = $("cf-toggle-brush");
+  const clearBtn = $("cf-clear-brush");
+  if (!canvas || !toggleBtn) return;
+
+  toggleBtn.addEventListener("click", () => {
+    state.brushActive = !state.brushActive;
+    toggleBtn.classList.toggle("active", state.brushActive);
+    toggleBtn.setAttribute("aria-pressed", String(state.brushActive));
+    canvas.hidden = !state.brushActive;
+    if (state.brushActive) {
+      resizeMaskCanvas();
+      showToast(state.lang === "ko" ? "수정할 영역을 드래그해 칠한 뒤 아래 AI 수정창에 입력해 주세요!" : "Paint over the area to edit, then type your instruction in AI Refine!");
+    }
+  });
+
+  clearBtn?.addEventListener("click", clearBrushMask);
+
+  const paintAt = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "rgba(6, 182, 212, 0.52)";
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.fill();
+    state.hasBrushMask = true;
+    if (clearBtn) clearBtn.hidden = false;
+    const badge = $("cf-mask-badge");
+    if (badge) badge.hidden = false;
+  };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    isDrawingMask = true;
+    canvas.setPointerCapture?.(e.pointerId);
+    paintAt(e);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (isDrawingMask) paintAt(e);
+  });
+  const stopDraw = () => { isDrawingMask = false; };
+  canvas.addEventListener("pointerup", stopDraw);
+  canvas.addEventListener("pointercancel", stopDraw);
+  window.addEventListener("resize", () => { if (state.brushActive) resizeMaskCanvas(); });
+}
+
+/* ---------- VIRAL TITLE & HOOK LAB ---------- */
+async function handleGenerateHooks(e) {
+  e.preventDefault();
+  const topic = ($("cf-hooks-topic")?.value || "").trim();
+  if (!topic) return;
+  const btn = $("cf-hooks-submit");
+  const grid = $("cf-hooks-grid");
+  if (btn) btn.disabled = true;
+  if (grid) grid.innerHTML = `<div class="cf-empty-box">⚡ ClickFrame AI가 고클릭 제목·훅 6종을 설계하는 중입니다...</div>`;
+
+  try {
+    const r = await fetch("/api/viral-hooks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic, lang: state.lang })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok || !Array.isArray(d.hooks)) {
+      grid.innerHTML = `<div class="cf-empty-box">${escapeHtml(d.error || "생성 실패")}</div>`;
+      return;
+    }
+    const dict = I18N[state.lang] || I18N.en;
+    grid.innerHTML = d.hooks.map((h, i) => `
+      <article class="cf-hook-card">
+        <div class="cf-hook-top">
+          <span class="cf-hook-angle">${escapeHtml(h.angle)}</span>
+          <span class="cf-hook-ctr">CTR ${escapeHtml(h.ctrBoost)}</span>
+        </div>
+        <div class="cf-hook-thumb-text">"${escapeHtml(h.thumbText)}"</div>
+        <p class="cf-hook-video-title">${escapeHtml(h.videoTitle)}</p>
+        <button type="button" class="cf-mini-btn cf-mini-gold cf-apply-hook" data-hi="${i}">${escapeHtml(dict.btnApplyHook || "✦ Apply to Studio")}</button>
+      </article>
+    `).join("");
+
+    grid.querySelectorAll(".cf-apply-hook").forEach((b) => {
+      b.addEventListener("click", () => {
+        const picked = d.hooks[Number(b.dataset.hi)];
+        if (!picked) return;
+        $("cf-headline").value = picked.thumbText;
+        syncHeadlineWordTip();
+        const vt = $("cf-video-title-input");
+        if (vt) { vt.value = picked.videoTitle; syncFeedVideoTitle(picked.videoTitle); }
+        if (!$("cf-scene").value.trim()) {
+          $("cf-scene").value = state.lang === "ko"
+            ? `"${topic.slice(0, 32)}" 주제를 강렬한 영화적 대비 조명과 시선 집중 클로즈업으로 연출`
+            : `High-contrast cinematic studio scene for "${topic.slice(0, 38)}", crisp rim light`;
+        }
+        setWorkspaceMode("create");
+        showToast(state.lang === "ko" ? "제목과 썸네일 문구를 스튜디오에 바로 적용했습니다!" : "Applied headline & video title to Studio!");
+      });
+    });
+  } catch (err) {
+    if (grid) grid.innerHTML = `<div class="cf-empty-box">${escapeHtml(String(err?.message || err))}</div>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ---------- FACE MODEL & BRAND STYLE VAULT ---------- */
+function readFaceVault() { return readStore(FACE_VAULT_KEY, []); }
+function saveFaceVault(list) { try { localStorage.setItem(FACE_VAULT_KEY, JSON.stringify(list.slice(0, 6))); } catch {} }
+function readStyleVault() { return readStore(STYLE_VAULT_KEY, []); }
+function saveStyleVault(list) { try { localStorage.setItem(STYLE_VAULT_KEY, JSON.stringify(list.slice(0, 8))); } catch {} }
+
+function renderQuickFaces() {
+  const box = $("cf-quick-faces");
+  if (!box) return;
+  const faces = readFaceVault();
+  if (!faces.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = faces.map((f, i) => `
+    <button type="button" class="cf-vault-pill" data-qf="${i}" title="클릭해 참고 얼굴 추가">
+      <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" />
+      <span>${escapeHtml(f.name)}</span>
+    </button>
+  `).join("");
+  box.querySelectorAll("[data-qf]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const f = faces[Number(b.dataset.qf)];
+      if (!f) return;
+      state.refImages.push(f.dataUrl);
+      state.refImages = state.refImages.slice(-2);
+      renderRefThumbs();
+      showToast(state.lang === "ko" ? `"${f.name}" 얼굴 모델을 적용했습니다!` : `Attached "${f.name}" face model!`);
+    });
+  });
+}
+
+function renderFaceVault() {
+  const list = $("cf-vault-faces-list");
+  if (!list) return;
+  const faces = readFaceVault();
+  if (!faces.length) {
+    list.innerHTML = `<div class="cf-empty-box">${state.lang === "ko" ? "저장된 얼굴 모델이 없습니다. 상단 '+ 얼굴 추가'로 내 사진을 저장해 두세요." : "No saved face models yet. Click '+ Add Face' to save your portrait."}</div>`;
+    return;
+  }
+  list.innerHTML = faces.map((f, i) => `
+    <div class="cf-face-model-card">
+      <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" />
+      <strong>${escapeHtml(f.name)}</strong>
+      <div class="cf-face-model-btns">
+        <button type="button" class="cf-mini-btn cf-mini-gold" data-use-face="${i}">${state.lang === "ko" ? "사용" : "Use"}</button>
+        <button type="button" class="cf-mini-btn" data-del-face="${i}">×</button>
+      </div>
+    </div>
+  `).join("");
+  list.querySelectorAll("[data-use-face]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const f = faces[Number(b.dataset.useFace)];
+      if (!f) return;
+      state.refImages.push(f.dataUrl);
+      state.refImages = state.refImages.slice(-2);
+      renderRefThumbs();
+      setWorkspaceMode("create");
+      showToast(state.lang === "ko" ? `"${f.name}" 얼굴 모델을 스튜디오에 넣었습니다!` : `Loaded "${f.name}" into Studio!`);
+    });
+  });
+  list.querySelectorAll("[data-del-face]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const next = readFaceVault();
+      next.splice(Number(b.dataset.delFace), 1);
+      saveFaceVault(next);
+      renderFaceVault();
+      renderQuickFaces();
+    });
+  });
+}
+
+function renderStyleVault() {
+  const list = $("cf-vault-presets-list");
+  if (!list) return;
+  const presets = readStyleVault();
+  if (!presets.length) {
+    list.innerHTML = `<div class="cf-empty-box">${state.lang === "ko" ? "저장된 채널 스타일이 없습니다. 스튜디오에서 스타일·표정·프롬프트를 맞춘 뒤 '+ 현재 스타일 저장'을 눌러 보세요." : "No saved channel presets yet. Click '+ Save Current Style' to store your studio direction."}</div>`;
+    return;
+  }
+  list.innerHTML = presets.map((p, i) => `
+    <div class="cf-preset-row">
+      <div>
+        <strong>${escapeHtml(p.name)}</strong>
+        <span>${escapeHtml(p.style)} · ${escapeHtml(p.expression)} · ${escapeHtml(p.ratio)}</span>
+      </div>
+      <div class="cf-lib-actions">
+        <button type="button" class="cf-mini-btn cf-mini-gold" data-use-preset="${i}">${state.lang === "ko" ? "적용" : "Apply"}</button>
+        <button type="button" class="cf-mini-btn" data-del-preset="${i}">×</button>
+      </div>
+    </div>
+  `).join("");
+  list.querySelectorAll("[data-use-preset]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const p = presets[Number(b.dataset.usePreset)];
+      if (!p) return;
+      state.style = p.style;
+      state.expression = p.expression;
+      state.aspectRatio = p.ratio || "16:9";
+      if (p.scene) $("cf-scene").value = p.scene;
+      renderStyleChips();
+      renderExprChips();
+      setWorkspaceMode("create");
+      showToast(state.lang === "ko" ? `"${p.name}" 채널 스타일을 적용했습니다!` : `Applied "${p.name}" preset!`);
+    });
+  });
+  list.querySelectorAll("[data-del-preset]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const next = readStyleVault();
+      next.splice(Number(b.dataset.delPreset), 1);
+      saveStyleVault(next);
+      renderStyleVault();
+    });
+  });
+}
+
+/* ---------- MY THUMBNAIL LIBRARY ---------- */
+function renderLibrary() {
+  syncSidebarStats();
+  const clearBtn = $("cf-lib-clear");
+  if (clearBtn) clearBtn.hidden = !state.history.length;
+  const grid = $("cf-library-grid");
+  if (!grid) return;
+  if (!state.history.length) {
+    grid.innerHTML = `<div class="cf-empty-box">${state.lang === "ko" ? "아직 생성된 썸네일이 없습니다. AI 스튜디오에서 첫 썸네일을 만들거나 기존 썸네일을 업로드해 보세요!" : "No thumbnails in your library yet. Generate your first AI cover or upload a draft in AI Studio!"}</div>`;
+    return;
+  }
+  grid.innerHTML = state.history.map((item, i) => `
+    <article class="cf-lib-card">
+      <div class="cf-lib-thumb">
+        <img src="${item.imageDataUrl}" alt="${escapeHtml(item.headline || "Thumbnail")}" data-pin-nopin="true" />
+        ${item.ctrScore ? `<span class="cf-lib-badge">CTR ${item.ctrScore}</span>` : ""}
+      </div>
+      <div class="cf-lib-body">
+        <strong>${escapeHtml(item.headline || item.badge || `Cover #${i + 1}`)}</strong>
+        <div class="cf-lib-actions">
+          <button type="button" class="cf-mini-btn cf-mini-gold" data-lib-open="${i}">${state.lang === "ko" ? "편집" : "Edit"}</button>
+          <button type="button" class="cf-mini-btn" data-lib-feed="${i}">${state.lang === "ko" ? "피드" : "Feed"}</button>
+          <button type="button" class="cf-mini-btn" data-lib-dl="${i}">PNG</button>
+          <button type="button" class="cf-mini-btn" data-lib-del="${i}">×</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  grid.querySelectorAll("[data-lib-open]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const item = state.history[Number(b.dataset.libOpen)];
+      if (!item) return;
+      setActiveOutput(item);
+      setWorkspaceMode("create");
+    });
+  });
+  grid.querySelectorAll("[data-lib-feed]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const item = state.history[Number(b.dataset.libFeed)];
+      if (!item) return;
+      setActiveOutput(item);
+      setWorkspaceMode("feed");
+    });
+  });
+  grid.querySelectorAll("[data-lib-dl]").forEach((b) => {
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      const item = state.history[Number(b.dataset.libDl)];
+      if (!item) return;
+      downloadImageAsPng(item.imageDataUrl, `clickframe-ai-${Date.now()}.png`);
+    });
+  });
+  grid.querySelectorAll("[data-lib-del]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.history.splice(Number(b.dataset.libDel), 1);
+      renderHistory();
+      renderLibrary();
+    });
+  });
+}
+
+function initStudioPro() {
+  const savedTheme = (() => { try { return localStorage.getItem("cf_theme"); } catch { return null; } })();
+  applyTheme(savedTheme || "dark");
+  $("cf-theme-toggle")?.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+
+  document.querySelectorAll(".cf-rail-btn").forEach((b) => {
+    b.addEventListener("click", () => setWorkspaceMode(b.dataset.mode || "create"));
+  });
+
+  const hlInput = $("cf-headline");
+  ["input", "change", "keyup"].forEach((ev) => hlInput?.addEventListener(ev, syncHeadlineWordTip));
+  syncHeadlineWordTip();
+  renderDefaultRivalThumbnails();
+
+  $("cf-lib-clear")?.addEventListener("click", () => {
+    state.history = [];
+    state.abcResults = [];
+    renderHistory();
+    renderLibrary();
+    showToast(state.lang === "ko" ? "라이브러리를 비웠습니다." : "Library cleared.");
+  });
+
+  $("cf-ctr-autofix")?.addEventListener("click", () => {
+    const inp = $("cf-refine-input");
+    if (!inp) return;
+    inp.value = state.lastCtrWeakness || "명암 대비와 글자 가독성을 더 강하게 높여 줘";
+    inp.focus();
+    showToast(state.lang === "ko" ? "CTR 보완 프롬프트를 입력했습니다. '✨ AI 수정'을 눌러 적용하세요!" : "CTR fix prefilled — press '✨ AI Refine' to apply!");
+  });
+
+  initBrushCanvas();
+  $("cf-hooks-form")?.addEventListener("submit", handleGenerateHooks);
+
+  $("cf-save-face-quick")?.addEventListener("click", () => {
+    if (!state.refImages.length) return;
+    const faces = readFaceVault();
+    faces.unshift({ name: `Face #${faces.length + 1}`, dataUrl: state.refImages[state.refImages.length - 1] });
+    saveFaceVault(faces);
+    renderQuickFaces();
+    renderFaceVault();
+    showToast(state.lang === "ko" ? "얼굴 보관함에 저장했습니다!" : "Saved to Face Vault!");
+  });
+
+  $("cf-vault-face-file")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    const dataUrl = await compressFileToDataUrl(file);
+    const faces = readFaceVault();
+    faces.unshift({ name: file.name.replace(/\.[^.]+$/, "").slice(0, 16) || `Face #${faces.length + 1}`, dataUrl });
+    saveFaceVault(faces);
+    renderQuickFaces();
+    renderFaceVault();
+    showToast(state.lang === "ko" ? "새 얼굴 모델을 보관함에 추가했습니다!" : "Added face model to Vault!");
+    e.target.value = "";
+  });
+
+  $("cf-save-preset-btn")?.addEventListener("click", () => {
+    const styleObj = ART_STYLES.find((s) => s.id === state.style);
+    const presets = readStyleVault();
+    presets.unshift({
+      name: `${styleObj?.name?.[state.lang] || state.style} #${presets.length + 1}`,
+      style: state.style,
+      expression: state.expression,
+      ratio: state.aspectRatio,
+      scene: ($("cf-scene")?.value || "").trim()
+    });
+    saveStyleVault(presets);
+    renderStyleVault();
+    showToast(state.lang === "ko" ? "현재 스튜디오 스타일을 보관함에 저장했습니다!" : "Saved current channel style kit!");
+  });
+
+  renderQuickFaces();
+  renderFaceVault();
+  renderStyleVault();
+  syncSidebarStats();
 }
 
 init();

@@ -420,6 +420,149 @@ try {
     fs.rmSync(depTmp, { recursive: true, force: true });
   }
 
+  // 12. Viral hooks endpoint returns 6 structured title + thumbnail hook pairs
+  r = await A.req("/api/viral-hooks", { method: "POST", json: { topic: "AI 썸네일 클릭률 2배 올리기", lang: "ko" } });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.ok, true);
+  assert.equal(r.data.hooks.length, 6);
+  assert.ok(r.data.hooks[0].videoTitle && r.data.hooks[0].thumbText);
+  r = await A.req("/api/viral-hooks", { method: "POST", json: { topic: "" } });
+  assert.equal(r.status, 400);
+  ok("viral-hooks endpoint generates 6 title+hook pairs and validates empty topic");
+
+  // 13. Credits enforcement (guests + users), 2-stage A/B/C Identity Lock, Edit prompt, & Vision AI CTR penalties
+  const aiTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-ai-"));
+  const aiCalls = [];
+  const tinyPngB64 =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const fakeAiFetch = async (url, init = {}) => {
+    const u = String(url);
+    const bodyObj = init.body ? JSON.parse(String(init.body)) : {};
+    aiCalls.push({ url: u, body: bodyObj });
+    const J = (o, status = 200) => ({ ok: status < 400, status, json: async () => o, text: async () => JSON.stringify(o) });
+    if (u.includes("gemini-2.5-flash:generateContent")) {
+      return J({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    textOccluded: true,
+                    fakeUiDetected: true,
+                    contrast: 85,
+                    color: 82,
+                    mobile: 80,
+                    safe: 75,
+                    issues: ["글자 일부가 머리에 가려짐", "가짜 시간 16:49 감지"],
+                    tip: "인물을 아래로 내리고 가짜 시간 표시를 제거하세요.",
+                    autofixPrompt: "인물을 아래로 내려 글자가 가리지 않게 하고 가짜 영상 길이 표시를 완전히 제거해 줘",
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      });
+    }
+    return J({
+      candidates: [
+        {
+          content: {
+            parts: [{ inlineData: { mimeType: "image/png", data: tinyPngB64 } }],
+          },
+        },
+      ],
+    });
+  };
+  const sAi = await startServer({
+    dir: ROOT,
+    dataDir: aiTmp,
+    env: { DB: "json", PAYMENTS: "mock", GEMINI_API_KEY: "test-fake-gemini-key-1234567890" },
+    port: 0,
+    fetch: fakeAiFetch,
+    log: () => {},
+  });
+  try {
+    const G = makeClient(sAi.url);
+    let rg = await G.req("/api/me");
+    assert.equal(rg.data.guestCredits, 3);
+    assert.ok(G.jar.get("cf_gid"));
+
+    // 1st single generation -> 3 -> 2 credits
+    rg = await G.req("/api/ai-thumbnail", {
+      method: "POST",
+      json: { headline: "테스트 문구", scenePrompt: "스튜디오", count: 1 },
+    });
+    assert.equal(rg.status, 200);
+    assert.equal(rg.data.credits, 2);
+    assert.equal(rg.data.cost, 1);
+    const firstPrompt = aiCalls[0].body.contents[0].parts.find((p) => p.text).text;
+    assert.match(firstPrompt, /STRICTLY FORBIDDEN/);
+    assert.match(firstPrompt, /Fictional Person Rule/);
+
+    // Trying 3-variant with only 2 credits left -> 402 OUT_OF_CREDITS (zero Gemini call!)
+    const callsBefore402 = aiCalls.length;
+    rg = await G.req("/api/ai-thumbnail", {
+      method: "POST",
+      json: { headline: "테스트", scenePrompt: "스튜디오", count: 3 },
+    });
+    assert.equal(rg.status, 402);
+    assert.equal(rg.data.code, "OUT_OF_CREDITS");
+    assert.equal(aiCalls.length, callsBefore402);
+
+    // Exhaust remaining 2 guest credits -> 0 -> next fails 402
+    rg = await G.req("/api/ai-thumbnail", { method: "POST", json: { headline: "2", count: 1 } });
+    assert.equal(rg.data.credits, 1);
+    rg = await G.req("/api/ai-thumbnail", {
+      method: "POST",
+      json: { headline: "3", editInstruction: "인물을 아래로 내리고 글자를 크게", referenceImages: [`data:image/png;base64,${tinyPngB64}`] },
+    });
+    assert.equal(rg.status, 200);
+    assert.equal(rg.data.credits, 0);
+    const editPrompt = aiCalls[aiCalls.length - 1].body.contents[0].parts.find((p) => p.text).text;
+    assert.match(editPrompt, /CRITICAL EDIT EXECUTION/);
+    rg = await G.req("/api/ai-thumbnail", { method: "POST", json: { headline: "4", count: 1 } });
+    assert.equal(rg.status, 402);
+    ok("guest credit deduction (3 -> 2 -> 1 -> 0) and 402 OUT_OF_CREDITS enforcement work");
+
+    // Logged-in user 2-stage A/B/C Identity Lock -> B & C receive Variant A image + SUBJECT IDENTITY LOCK, deducts 3 credits
+    const U = makeClient(sAi.url);
+    await U.req("/api/auth/signup", { method: "POST", json: { email: "abc@example.com", password: "strong password 123" } });
+    const startIdx = aiCalls.length;
+    let ru = await U.req("/api/ai-thumbnail", {
+      method: "POST",
+      json: { headline: "동일 인물 테스트", scenePrompt: "개발자 스튜디오", count: 3 },
+    });
+    assert.equal(ru.status, 200);
+    assert.equal(ru.data.results.length, 3);
+    assert.equal(ru.data.credits, 0);
+    assert.equal(ru.data.cost, 3);
+    const callB = aiCalls[startIdx + 1].body.contents[0].parts;
+    const callC = aiCalls[startIdx + 2].body.contents[0].parts;
+    assert.ok(callB.some((p) => p.inlineData?.data === tinyPngB64), "Variant B must receive Variant A identity reference");
+    assert.ok(callC.some((p) => p.inlineData?.data === tinyPngB64), "Variant C must receive Variant A identity reference");
+    assert.match(callB.find((p) => p.text).text, /SUBJECT IDENTITY LOCK/);
+    ok("2-stage A/B/C identity lock passes Variant A into B & C and deducts 3 credits");
+
+    // Vision AI CTR diagnosis strictly penalizes occluded text & fake UI
+    let rc = await U.req("/api/ctr-diagnose", {
+      method: "POST",
+      json: { imageDataUrl: `data:image/png;base64,${tinyPngB64}`, headline: "테스트", lang: "ko" },
+    });
+    assert.equal(rc.status, 200);
+    assert.equal(rc.data.ok, true);
+    assert.equal(rc.data.source, "vision-ai");
+    assert.equal(rc.data.textOccluded, true);
+    assert.equal(rc.data.fakeUiDetected, true);
+    assert.ok(rc.data.total <= 66, `Expected occluded+fakeUI score <= 66, got ${rc.data.total}`);
+    assert.ok(rc.data.issues.length >= 2);
+    ok("Vision AI CTR diagnosis penalizes occluded text & fake UI (never gives A/S to broken layouts)");
+  } finally {
+    await sAi.close();
+    fs.rmSync(aiTmp, { recursive: true, force: true });
+  }
+
   console.log(`\n${passed} passed`);
 } finally {
   await s.close();

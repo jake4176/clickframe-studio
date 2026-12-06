@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClickFrame AI — Photorealistic Video Cover Studio &amp; Feed Lab</title>
-  <meta name="description" content="Generate photorealistic 16:9 & 9:16 video covers with ClickFrame Vision AI — preserve your exact face, morph expressions, render crisp multilingual typography, and test inside live YouTube feeds." />
+  <title>ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; CTR Lab</title>
+  <meta name="description" content="Create photorealistic 16:9 & 9:16 YouTube thumbnails with ClickFrame Vision AI — preserve your exact face, paint localized brush edits, run 0–100 CTR diagnostics, and battle real competitors in 5 YouTube feed views." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ClickFrame AI — Photorealistic Video Cover Studio" />
-  <meta property="og:description" content="Upload your face or YouTube link, describe the vibe, and generate 3 photorealistic AI covers with live competitor feed testing." />
+  <meta property="og:title" content="ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; CTR Lab" />
+  <meta property="og:description" content="Upload your face or YouTube link, generate 3 photorealistic A/B/C covers, diagnose CTR 0–100, and test across 5 real YouTube contexts." />
   <meta property="og:image" content="./sample-ai.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="./sample-ai.jpg" />
@@ -16,18 +16,26 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- TOP NAV -->
+  <!-- TOP GLASSMORPHIC NAV -->
   <header id="cf-nav" class="cf-nav">
     <div class="cf-container cf-nav-inner">
-      <a href="#cf-hero" class="cf-brand" aria-label="ClickFrame AI Home">
+      <a href="#cf-hero" class="cf-brand" aria-label="ClickFrame AI Studio Home">
         <span class="cf-brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
-            <rect x="1.5" y="1.5" width="23" height="23" rx="6" fill="#1D1D1F"/>
-            <path d="M10.5 8.5L18.2 13L10.5 17.5V8.5Z" fill="#FFFFFF"/>
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <defs>
+              <linearGradient id="cfLogoGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3B82F6"/>
+                <stop offset="55%" stop-color="#6366F1"/>
+                <stop offset="100%" stop-color="#06B6D4"/>
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="25" height="25" rx="7" fill="url(#cfLogoGrad)"/>
+            <path d="M11 9.2L19.4 14L11 18.8V9.2Z" fill="#FFFFFF"/>
+            <circle cx="21.5" cy="7" r="2" fill="#FFFFFF" opacity="0.9"/>
           </svg>
         </span>
         <span class="cf-brand-name">ClickFrame</span>
-        <span class="cf-brand-tag">VISION AI</span>
+        <span class="cf-brand-tag">STUDIO 2.0</span>
       </a>
 
       <nav class="cf-nav-links" aria-label="Primary">
@@ -38,6 +46,10 @@
       </nav>
 
       <div class="cf-nav-actions">
+        <button type="button" id="cf-theme-toggle" class="cf-icon-btn" aria-label="Toggle Light/Dark Theme" title="다크 / 라이트 테마 전환">
+          <span id="cf-theme-icon" aria-hidden="true">☀️</span>
+        </button>
+
         <div class="cf-lang-wrap">
           <span class="cf-lang-globe" aria-hidden="true">🌐</span>
           <select id="cf-lang-select" class="cf-lang-select" aria-label="Language &amp; Region">
@@ -55,6 +67,7 @@
             <option value="vi">🇻🇳 Tiếng Việt</option>
           </select>
         </div>
+
         <button type="button" id="cf-nav-login" class="cf-btn cf-btn-secondary cf-btn-sm" data-i18n="navLogin">Log in</button>
         <button type="button" id="cf-nav-account" class="cf-account-pill" hidden>
           <span class="cf-plan-badge" id="cf-nav-plan-badge">FREE</span>
@@ -67,16 +80,17 @@
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- ARCHITECTURAL HERO -->
     <section id="cf-hero" class="cf-hero">
-      <div class="cf-container cf-hero-inner">
+      <div class="cf-hero-ambient" aria-hidden="true"></div>
+      <div class="cf-container cf-arch-frame cf-hero-inner">
         <div class="cf-pill-badge">
           <span class="cf-pulse-dot" aria-hidden="true"></span>
           <span data-i18n="heroBadge">ClickFrame Vision AI · Face Identity + Expression + Multilingual Type</span>
         </div>
 
-        <h1 class="cf-hero-title" data-i18n="heroTitle">
-          Photorealistic AI covers with your exact face — generated and feed-tested in one place.
+        <h1 class="cf-hero-title">
+          <span data-i18n="heroTitle">Photorealistic AI covers with your exact face — generated and feed-tested in one place.</span>
         </h1>
 
         <p class="cf-hero-sub" data-i18n="heroSub">
@@ -84,16 +98,36 @@
         </p>
 
         <div class="cf-hero-ctas">
-          <a href="#cf-studio" class="cf-btn cf-btn-primary cf-btn-lg" data-i18n="heroPrimaryCta">Create AI Cover Now</a>
-          <a href="#cf-pricing" class="cf-btn cf-btn-ghost cf-btn-lg" data-i18n="heroSecondaryCta">Global Pricing (-20%)</a>
+          <a href="#cf-studio" class="cf-btn cf-btn-glow cf-btn-lg" data-i18n="heroPrimaryCta">Create AI Cover Now</a>
+          <a href="#cf-pricing" class="cf-btn cf-btn-secondary cf-btn-lg" data-i18n="heroSecondaryCta">Global Pricing (-20%)</a>
+        </div>
+
+        <!-- PRO METRICS STRIP -->
+        <div class="cf-kpi-strip" aria-label="Platform capabilities">
+          <div class="cf-kpi-tile">
+            <strong>0–100</strong>
+            <span data-i18n="kpiCtr">Real-Time CTR Lab</span>
+          </div>
+          <div class="cf-kpi-tile">
+            <strong>A / B / C</strong>
+            <span data-i18n="kpiAbc">3-Way Parallel Vision</span>
+          </div>
+          <div class="cf-kpi-tile">
+            <strong>5 Views</strong>
+            <span data-i18n="kpiFeeds">YouTube Feed Sim</span>
+          </div>
+          <div class="cf-kpi-tile">
+            <strong>12 Langs</strong>
+            <span data-i18n="kpiGlobal">Global Native Type</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- CLICKFRAME VISION AI STUDIO -->
+    <!-- PRO AI WORKSPACE DASHBOARD (#cf-studio) -->
     <section id="cf-studio" class="cf-studio">
-      <div class="cf-container">
-        <!-- LOCAL ENGINE KEY BAR (Hidden automatically once server .env key is connected) -->
+      <div class="cf-container cf-workspace-container">
+        <!-- LOCAL ENGINE KEY BAR (Hidden automatically on public page; visible in ?admin=1) -->
         <div class="cf-key-bar" id="cf-key-bar" hidden>
           <div class="cf-key-status">
             <span class="cf-status-dot" id="cf-key-dot"></span>
@@ -105,258 +139,476 @@
           </form>
         </div>
 
-        <div class="cf-studio-grid">
-          <!-- LEFT: ULTRA-CLEAN 3-STEP AI COMPOSER -->
-          <aside class="cf-composer" aria-label="AI Thumbnail Composer">
-            <!-- 1. FACE / VIDEO REFERENCE -->
-            <div class="cf-card">
-              <div class="cf-card-head">
-                <span class="cf-step-badge">1</span>
-                <span data-i18n="step1Title">Face Photo or Video Link (Optional)</span>
-              </div>
-
-              <div class="cf-dropzone" id="cf-dropzone">
-                <label for="cf-face-input" class="cf-drop-label">
-                  <strong data-i18n="dropTitle">+ Drop Your Face / Reference Photo</strong>
-                  <span data-i18n="dropSub">Up to 2 photos · Preserves your exact identity</span>
-                  <input type="file" id="cf-face-input" accept="image/*" multiple hidden />
-                </label>
-                <div id="cf-ref-thumbs" class="cf-ref-thumbs" hidden></div>
-              </div>
-
-              <div class="cf-inline-row" style="margin-top:10px">
-                <input type="url" id="cf-yt-url" data-i18n-ph="phYtUrl" placeholder="https://youtu.be/... (Extract frame & hooks)" aria-label="YouTube URL" />
-                <button type="button" id="cf-yt-fetch" class="cf-mini-btn" data-i18n="btnExtract">Extract</button>
-              </div>
-              <div id="cf-yt-hooks" class="cf-chip-row" hidden></div>
+        <!-- APP SHELL FRAME -->
+        <div class="cf-app-shell">
+          <!-- TOP WORKSPACE CHROME -->
+          <div class="cf-app-topbar">
+            <div class="cf-app-topbar-left">
+              <div class="cf-window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="cf-engine-pill">
+                <span class="cf-live-dot"></span>
+                <span>ClickFrame Vision HD</span>
+              </span>
+              <span class="cf-topbar-divider"></span>
+              <span id="cf-mode-crumb" class="cf-mode-crumb" data-i18n="modeCreate">AI Create &amp; Refine</span>
             </div>
+            <div class="cf-app-topbar-right">
+              <label class="cf-mini-btn cf-upload-draft-btn" for="cf-draft-upload" data-i18n="btnTestDraft">↑ Test My Draft</label>
+              <input type="file" id="cf-draft-upload" accept="image/*" hidden />
+              <button type="button" id="cf-copy-prompt" class="cf-mini-btn" data-i18n="btnCopyPrompt">Copy Prompt</button>
+              <button type="button" id="cf-download-active" class="cf-btn cf-btn-primary cf-btn-sm" disabled data-i18n="btnDownload">Download HD PNG</button>
+            </div>
+          </div>
 
-            <!-- 2. PROMPT, HEADLINE, ART DIRECTION & EXPRESSION -->
-            <div class="cf-card">
-              <div class="cf-card-head cf-card-head-between">
-                <div>
-                  <span class="cf-step-badge">2</span>
-                  <span data-i18n="step2Title">Scene, Expression &amp; Headline</span>
+          <div class="cf-app-body">
+            <!-- LEFT STUDIO SIDEBAR RAIL -->
+            <aside class="cf-sidebar" aria-label="Workspace navigation">
+              <div class="cf-sidebar-group">
+                <span class="cf-sidebar-label" data-i18n="railStudio">WORKSPACE</span>
+                <button type="button" class="cf-rail-btn active" data-mode="create">
+                  <span class="cf-rail-ico" aria-hidden="true">✦</span>
+                  <span data-i18n="modeCreate">AI Studio</span>
+                </button>
+                <button type="button" class="cf-rail-btn" data-mode="feed">
+                  <span class="cf-rail-ico" aria-hidden="true">▶</span>
+                  <span data-i18n="modeFeed">Feed Battle</span>
+                  <span class="cf-rail-tag">5x</span>
+                </button>
+                <button type="button" class="cf-rail-btn" data-mode="hooks">
+                  <span class="cf-rail-ico" aria-hidden="true">⚡</span>
+                  <span data-i18n="modeHooks">Title &amp; Hooks</span>
+                </button>
+              </div>
+
+              <div class="cf-sidebar-group">
+                <span class="cf-sidebar-label" data-i18n="railAssets">ASSETS</span>
+                <button type="button" class="cf-rail-btn" data-mode="vault">
+                  <span class="cf-rail-ico" aria-hidden="true">🎭</span>
+                  <span data-i18n="modeVault">Face &amp; Brand Vault</span>
+                </button>
+                <button type="button" class="cf-rail-btn" data-mode="library">
+                  <span class="cf-rail-ico" aria-hidden="true">🗂</span>
+                  <span data-i18n="modeLibrary">My Library</span>
+                  <span id="cf-lib-count" class="cf-rail-count">0</span>
+                </button>
+              </div>
+
+              <div class="cf-sidebar-bottom">
+                <div class="cf-rail-credit-card">
+                  <div class="cf-rail-credit-top">
+                    <span id="cf-rail-plan-name">FREE</span>
+                    <strong id="cf-rail-credits-val">3 cr</strong>
+                  </div>
+                  <a href="#cf-pricing" class="cf-btn cf-btn-secondary cf-btn-sm cf-btn-full" data-i18n="railUpgrade">Upgrade Plan</a>
                 </div>
-                <button type="button" id="cf-sample-prompt" class="cf-mini-btn" data-i18n="btnSampleIdea">✦ Idea</button>
               </div>
+            </aside>
 
-              <label class="cf-field">
-                <span data-i18n="labelHeadline">Text Inside Thumbnail (EN / KO / JA / ES)</span>
-                <input type="text" id="cf-headline" maxlength="44" data-i18n-ph="phHeadline" placeholder="8년 만에 완성한 AI" />
-              </label>
+            <!-- MAIN WORKSPACE PANEL CONTAINER -->
+            <div class="cf-workspace-main">
+              <!-- ==================== MODE 1: AI CREATE & REFINE ==================== -->
+              <div id="cf-panel-create" class="cf-mode-panel">
+                <div class="cf-studio-grid">
+                  <!-- LEFT: PRO COMPOSER -->
+                  <aside class="cf-composer" aria-label="AI Thumbnail Composer">
+                    <!-- 1. FACE / VIDEO REFERENCE + QUICK VAULT -->
+                    <div class="cf-card">
+                      <div class="cf-card-head cf-card-head-between">
+                        <div>
+                          <span class="cf-step-badge">1</span>
+                          <span data-i18n="step1Title">Face Photo or Video Link (Optional)</span>
+                        </div>
+                        <button type="button" id="cf-save-face-quick" class="cf-link-btn" hidden data-i18n="btnSaveFace">+ Save to Vault</button>
+                      </div>
 
-              <label class="cf-field">
-                <span data-i18n="labelScene">Scene &amp; Lighting Prompt</span>
-                <textarea id="cf-scene" rows="2" data-i18n-ph="phScene" placeholder="Dark neon developer desk at midnight, glowing code monitors, dramatic amber rim light"></textarea>
-              </label>
+                      <div class="cf-dropzone" id="cf-dropzone">
+                        <label for="cf-face-input" class="cf-drop-label">
+                          <strong data-i18n="dropTitle">+ Drop Your Face / Reference Photo</strong>
+                          <span data-i18n="dropSub">Up to 2 photos · Preserves your exact identity</span>
+                          <input type="file" id="cf-face-input" accept="image/*" multiple hidden />
+                        </label>
+                        <div id="cf-ref-thumbs" class="cf-ref-thumbs" hidden></div>
+                      </div>
+                      <p class="cf-fictional-note" data-i18n="fictionalNote">Without a face photo, ClickFrame generates an original fictional creator (no real-person likeness).</p>
 
-              <div class="cf-field">
-                <span data-i18n="labelArtStyle">Photoreal Art Direction</span>
-                <div class="cf-style-grid" id="cf-style-grid" role="radiogroup"></div>
-              </div>
+                      <!-- Quick Saved Face Models bar -->
+                      <div id="cf-quick-faces" class="cf-quick-vault" hidden></div>
 
-              <div class="cf-field">
-                <span data-i18n="labelExpr">Face Expression Morph</span>
-                <div class="cf-chip-row" id="cf-expr-row" role="radiogroup"></div>
-              </div>
+                      <div class="cf-inline-row" style="margin-top:10px">
+                        <input type="url" id="cf-yt-url" data-i18n-ph="phYtUrl" placeholder="https://youtu.be/... (Extract frame & hooks)" aria-label="YouTube URL" />
+                        <button type="button" id="cf-yt-fetch" class="cf-mini-btn" data-i18n="btnExtract">Extract</button>
+                      </div>
+                      <div id="cf-yt-hooks" class="cf-chip-row" hidden></div>
+                    </div>
 
-              <div class="cf-ratio-row">
-                <span data-i18n="labelRatio">Format</span>
-                <div class="cf-seg" role="group">
-                  <button type="button" class="cf-seg-btn active" data-ratio="16:9">16:9 YouTube</button>
-                  <button type="button" class="cf-seg-btn" data-ratio="9:16">9:16 Shorts</button>
+                    <!-- 2. PROMPT, HEADLINE, ART DIRECTION & EXPRESSION -->
+                    <div class="cf-card">
+                      <div class="cf-card-head cf-card-head-between">
+                        <div>
+                          <span class="cf-step-badge">2</span>
+                          <span data-i18n="step2Title">Scene, Expression &amp; Headline</span>
+                        </div>
+                        <button type="button" id="cf-sample-prompt" class="cf-mini-btn" data-i18n="btnSampleIdea">✦ Idea</button>
+                      </div>
+
+                      <label class="cf-field">
+                        <div class="cf-field-label-row">
+                          <span data-i18n="labelHeadline">Text Inside Thumbnail (12 Languages)</span>
+                          <span id="cf-headline-word-tip" class="cf-word-tip">0w</span>
+                        </div>
+                        <input type="text" id="cf-headline" maxlength="44" data-i18n-ph="phHeadline" placeholder="8년 만에 완성한 AI" />
+                      </label>
+
+                      <label class="cf-field">
+                        <span data-i18n="labelScene">Scene &amp; Lighting Prompt</span>
+                        <textarea id="cf-scene" rows="2" data-i18n-ph="phScene" placeholder="Dark neon developer desk at midnight, glowing code monitors, dramatic amber rim light"></textarea>
+                      </label>
+
+                      <div class="cf-field">
+                        <span data-i18n="labelArtStyle">Photoreal Art Direction</span>
+                        <div class="cf-style-grid" id="cf-style-grid" role="radiogroup"></div>
+                      </div>
+
+                      <div class="cf-field">
+                        <span data-i18n="labelExpr">Face Expression Morph</span>
+                        <div class="cf-chip-row" id="cf-expr-row" role="radiogroup"></div>
+                      </div>
+
+                      <div class="cf-ratio-row">
+                        <span data-i18n="labelRatio">Format</span>
+                        <div class="cf-seg" role="group">
+                          <button type="button" class="cf-seg-btn active" data-ratio="16:9">16:9 YouTube</button>
+                          <button type="button" class="cf-seg-btn" data-ratio="9:16">9:16 Shorts</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 3. GENERATE ACTIONS -->
+                    <div class="cf-card cf-gen-card">
+                      <button type="button" id="cf-gen-1" class="cf-btn cf-btn-glow cf-btn-full cf-btn-lg" data-i18n="btnGen1">✦ Generate Real AI Cover</button>
+                      <button type="button" id="cf-gen-3" class="cf-btn cf-btn-secondary cf-btn-full" data-i18n="btnGen3">⚡ Generate A/B/C 3 Real AI Variants</button>
+                    </div>
+                  </aside>
+
+                  <!-- RIGHT: CINEMA STAGE + BRUSH INPAINT + LIVE CTR LAB -->
+                  <div class="cf-stage">
+                    <div class="cf-stage-bar">
+                      <div class="cf-tabs" role="tablist">
+                        <button type="button" class="cf-tab active" data-view="result" role="tab" aria-selected="true" data-i18n="tabOutput">AI Output</button>
+                        <button type="button" class="cf-tab" data-view="feed-dark" role="tab" aria-selected="false" data-i18n="tabFeedDark">YouTube Dark</button>
+                        <button type="button" class="cf-tab" data-view="feed-light" role="tab" aria-selected="false" data-i18n="tabFeedLight">YouTube Light</button>
+                        <button type="button" class="cf-tab" data-view="feed-search" role="tab" aria-selected="false" data-i18n="tabFeedSearch">Search</button>
+                        <button type="button" class="cf-tab" data-view="feed-sidebar" role="tab" aria-selected="false" data-i18n="tabFeedSidebar">Sidebar 120px</button>
+                        <button type="button" class="cf-tab" data-view="feed-mobile" role="tab" aria-selected="false" data-i18n="tabFeedMobile">Mobile 375px</button>
+                      </div>
+                    </div>
+
+                    <!-- MAIN VIEWPORT -->
+                    <div class="cf-viewport" id="cf-viewport">
+                      <!-- OUTPUT VIEW -->
+                      <div id="cf-view-result" class="cf-output-view">
+                        <!-- Loading overlay -->
+                        <div id="cf-loading" class="cf-loading" hidden>
+                          <div class="cf-spinner"></div>
+                          <strong id="cf-loading-text" data-i18n="loadingMsg">ClickFrame Vision AI is shooting your photorealistic cover...</strong>
+                          <span data-i18n="loadingSub">Usually takes 5–12 seconds</span>
+                        </div>
+
+                        <!-- Clean Empty State -->
+                        <div id="cf-empty-state" class="cf-empty-state">
+                          <div class="cf-empty-icon-ring">✦</div>
+                          <h3 data-i18n="emptyTitle">Real Photorealistic AI Generation</h3>
+                          <p data-i18n="emptySub">Drop a face photo or video link, describe your scene in one line, and click Generate to create true studio-grade covers with zero boxy templates.</p>
+                          <div class="cf-starter-chips">
+                            <button type="button" class="cf-starter-btn" data-starter="founder" data-i18n="starter1">🎬 Founder Documentary Cover</button>
+                            <button type="button" class="cf-starter-btn" data-starter="tech" data-i18n="starter2">📱 Flagship Tech Review</button>
+                            <button type="button" class="cf-starter-btn" data-starter="shock" data-i18n="starter3">⚡ Viral High-Contrast Shock</button>
+                          </div>
+                          <div class="cf-empty-or">
+                            <label for="cf-draft-upload" class="cf-empty-upload-link" data-i18n="emptyUploadLink">Or upload an existing thumbnail to run 0–100 CTR Lab &amp; Brush Refine →</label>
+                          </div>
+                        </div>
+
+                        <!-- Active generated image + Brush Mask + Inspect Bar -->
+                        <div id="cf-active-frame" class="cf-active-frame" hidden>
+                          <div class="cf-inspect-bar">
+                            <div class="cf-inspect-group">
+                              <button type="button" id="cf-toggle-brush" class="cf-dark-pill" aria-pressed="false" data-i18n="btnBrush">🖌 Region Brush</button>
+                              <button type="button" id="cf-clear-brush" class="cf-dark-pill" hidden data-i18n="btnClearBrush">Clear Mask</button>
+                              <button type="button" id="cf-toggle-safezone" class="cf-dark-pill" aria-pressed="false" data-i18n="btnSafeZone">⏱ Safe-Zone</button>
+                              <button type="button" id="cf-toggle-squint" class="cf-dark-pill" aria-pressed="false" data-i18n="btnSquint168">👁 168px Check</button>
+                            </div>
+                            <span class="cf-inspect-hint" id="cf-active-meta-right">ClickFrame Vision HD · 16:9</span>
+                          </div>
+
+                          <div class="cf-canvas-stage" id="cf-canvas-stage">
+                            <div class="cf-img-wrap" id="cf-img-wrap">
+                              <img id="cf-active-img" alt="Generated AI thumbnail" data-pin-nopin="true" />
+                              <!-- Interactive Brush Inpaint Mask Canvas -->
+                              <canvas id="cf-mask-canvas" class="cf-mask-canvas" hidden></canvas>
+                              <!-- Safe-Zone Overlay -->
+                              <div id="cf-safezone-overlay" class="cf-safezone-overlay" hidden>
+                                <div class="cf-sz-shorts-top">SHORTS TOP UI</div>
+                                <div class="cf-sz-yt-time">12:48</div>
+                                <div class="cf-sz-shorts-bottom">CAPTION &amp; BUTTONS SAFE ZONE</div>
+                              </div>
+                            </div>
+
+                            <!-- 168px Real Mobile Legibility Preview -->
+                            <div id="cf-squint-panel" class="cf-squint-panel" hidden>
+                              <span class="cf-squint-label" data-i18n="squintLabel">True 168px Mobile Feed Scale</span>
+                              <div class="cf-squint-thumb">
+                                <img id="cf-squint-img" alt="168px mobile scale check" />
+                                <span class="cf-yt-dur">11:48</span>
+                              </div>
+                              <p class="cf-squint-tip" data-i18n="squintTip">Can you read the text and emotion in 0.5 seconds at this size?</p>
+                            </div>
+                          </div>
+
+                          <!-- REAL-TIME 0–100 CTR DIAGNOSTIC LAB -->
+                          <div id="cf-ctr-panel" class="cf-ctr-panel" hidden>
+                            <div class="cf-ctr-score-wrap">
+                              <div id="cf-ctr-ring" class="cf-ctr-ring">
+                                <strong id="cf-ctr-score">--</strong>
+                                <span>CTR</span>
+                              </div>
+                              <div class="cf-ctr-summary">
+                                <div class="cf-ctr-title-row">
+                                  <strong data-i18n="ctrLabTitle">Live CTR Diagnostic</strong>
+                                  <span id="cf-ctr-grade" class="cf-ctr-grade">Analyzing...</span>
+                                  <span id="cf-ctr-source" class="cf-ctr-source">Vision AI</span>
+                                </div>
+                                <div id="cf-ctr-issues" class="cf-ctr-issues" hidden></div>
+                                <p id="cf-ctr-tip" class="cf-ctr-tip"></p>
+                              </div>
+                              <button type="button" id="cf-ctr-autofix" class="cf-mini-btn cf-mini-gold" data-i18n="btnCtrAutoFix">✨ Fix with AI</button>
+                            </div>
+                            <div class="cf-ctr-bars">
+                              <div class="cf-ctr-metric">
+                                <span data-i18n="ctrContrast">Contrast</span>
+                                <div class="cf-bar-track"><div id="cf-bar-contrast" class="cf-bar-fill"></div></div>
+                                <em id="cf-val-contrast">0</em>
+                              </div>
+                              <div class="cf-ctr-metric">
+                                <span data-i18n="ctrColor">Color Pop</span>
+                                <div class="cf-bar-track"><div id="cf-bar-color" class="cf-bar-fill"></div></div>
+                                <em id="cf-val-color">0</em>
+                              </div>
+                              <div class="cf-ctr-metric">
+                                <span data-i18n="ctrMobile">168px Clarity</span>
+                                <div class="cf-bar-track"><div id="cf-bar-mobile" class="cf-bar-fill"></div></div>
+                                <em id="cf-val-mobile">0</em>
+                              </div>
+                              <div class="cf-ctr-metric">
+                                <span data-i18n="ctrSafe">Safe Zone</span>
+                                <div class="cf-bar-track"><div id="cf-bar-safe" class="cf-bar-fill"></div></div>
+                                <em id="cf-val-safe">0</em>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- 3-Variant A/B/C Gallery strip -->
+                        <div id="cf-abc-strip" class="cf-abc-strip" hidden></div>
+                      </div>
+
+                      <!-- LIVE YOUTUBE 5-CONTEXT FEED + REAL COMPETITOR BATTLE -->
+                      <div id="cf-view-feed" class="cf-feed-sim" hidden>
+                        <div class="cf-feed-header">
+                          <span class="cf-feed-logo">▶ Home Feed Battle</span>
+                          <span class="cf-feed-note" data-i18n="feedSimNote">See if your AI cover beats real rival videos</span>
+                        </div>
+                        <div class="cf-title-pair-bar">
+                          <div class="cf-title-pair-top">
+                            <label for="cf-video-title-input" data-i18n="labelVideoTitle">Video Title + Thumbnail Synergy Test</label>
+                            <span id="cf-title-len-badge" class="cf-len-badge ok">18 / 45 · Safe</span>
+                          </div>
+                          <input type="text" id="cf-video-title-input" maxlength="100" data-i18n-ph="phVideoTitle" placeholder="Type your YouTube video title to test mobile truncation..." />
+                        </div>
+                        <div class="cf-rival-bar">
+                          <input type="url" id="cf-rival-url" data-i18n-ph="phRivalUrl" placeholder="Paste competitor YouTube URL..." aria-label="Competitor YouTube URL" />
+                          <button type="button" id="cf-add-rival" class="cf-mini-btn cf-mini-gold" data-i18n="btnAddRival">⚔ Add Rival</button>
+                          <button type="button" id="cf-reset-rivals" class="cf-mini-btn" hidden data-i18n="btnResetRivals">Reset</button>
+                        </div>
+                        <div class="cf-feed-grid" id="cf-feed-grid">
+                          <article class="cf-yt-card">
+                            <div class="cf-yt-thumb cf-peer-1">
+                              <img class="cf-default-rival" data-rival-slot="0" alt="Sample rival thumbnail 1" />
+                              <span class="cf-yt-dur">14:22</span>
+                            </div>
+                            <div class="cf-yt-info">
+                              <div class="cf-yt-avatar av1">CL</div>
+                              <div class="cf-yt-meta-col">
+                                <h4 data-i18n="peerTitle1">Studio Desk Setup Tour &amp; Audio Breakdown</h4>
+                                <p data-i18n="peerMeta1">Creator Lab · 84K views · 2 days ago</p>
+                              </div>
+                            </div>
+                          </article>
+
+                          <article class="cf-yt-card cf-yt-card-mine">
+                            <div class="cf-yt-thumb">
+                              <img id="cf-feed-live-img" alt="Your AI cover in live feed" data-pin-nopin="true" hidden />
+                              <span id="cf-feed-empty-hint" class="cf-peer-label" data-i18n="feedEmptyHint">Generate an AI cover first</span>
+                              <span class="cf-yt-dur">11:48</span>
+                            </div>
+                            <div class="cf-yt-info">
+                              <div class="cf-yt-avatar av-mine">CF</div>
+                              <div class="cf-yt-meta-col">
+                                <div class="cf-mine-meta-row">
+                                  <span class="cf-mine-tag-inline" data-i18n="yourCoverTag">YOUR AI COVER</span>
+                                </div>
+                                <h4 id="cf-feed-live-title" data-i18n="feedTitlePlaceholder">Enter your YouTube video title above</h4>
+                                <p data-i18n="yourChannelMeta">Your Channel · Just now · Live Preview</p>
+                              </div>
+                            </div>
+                          </article>
+
+                          <article class="cf-yt-card">
+                            <div class="cf-yt-thumb cf-peer-2">
+                              <img class="cf-default-rival" data-rival-slot="1" alt="Sample rival thumbnail 2" />
+                              <span class="cf-yt-dur">9:15</span>
+                            </div>
+                            <div class="cf-yt-info">
+                              <div class="cf-yt-avatar av2">DM</div>
+                              <div class="cf-yt-meta-col">
+                                <h4 data-i18n="peerTitle2">A Quiet Week Building My Next Digital Product</h4>
+                                <p data-i18n="peerMeta2">Daily Maker · 31K views · 5 hours ago</p>
+                              </div>
+                            </div>
+                          </article>
+
+                          <article class="cf-yt-card">
+                            <div class="cf-yt-thumb cf-peer-3">
+                              <img class="cf-default-rival" data-rival-slot="2" alt="Sample rival thumbnail 3" />
+                              <span class="cf-yt-dur">18:04</span>
+                            </div>
+                            <div class="cf-yt-info">
+                              <div class="cf-yt-avatar av3">SO</div>
+                              <div class="cf-yt-meta-col">
+                                <h4 data-i18n="peerTitle3">Workflow Automation Tips for Small Creative Teams</h4>
+                                <p data-i18n="peerMeta3">Solo Ops · 112K views · 1 week ago</p>
+                              </div>
+                            </div>
+                          </article>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- CONVERSATIONAL AI REFINE BAR -->
+                    <form id="cf-refine-bar" class="cf-refine-bar">
+                      <span id="cf-mask-badge" class="cf-mask-active-pill" hidden data-i18n="maskBadge">🖌 Mask Active</span>
+                      <input type="text" id="cf-refine-input" data-i18n-ph="phRefine" placeholder="Refine with AI: e.g. 'Make lighting moodier, bigger yellow text, more shocked expression'" disabled />
+                      <button type="submit" id="cf-refine-btn" class="cf-btn cf-btn-primary cf-btn-sm" disabled data-i18n="btnRefine">✨ AI Refine</button>
+                    </form>
+
+                    <!-- SESSION HISTORY STRIP -->
+                    <div id="cf-history-wrap" class="cf-history-wrap" hidden>
+                      <span class="cf-history-label" data-i18n="historyLabel">Generated History</span>
+                      <div id="cf-history-strip" class="cf-history-strip"></div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- 3. GENERATE ACTIONS -->
-            <div class="cf-card cf-gen-card">
-              <button type="button" id="cf-gen-1" class="cf-btn cf-btn-primary cf-btn-full cf-btn-lg" data-i18n="btnGen1">✦ Generate Real AI Cover</button>
-              <button type="button" id="cf-gen-3" class="cf-btn cf-btn-secondary cf-btn-full" data-i18n="btnGen3">⚡ Generate A/B/C 3 Real AI Variants</button>
-            </div>
-          </aside>
-
-          <!-- RIGHT: PHOTOREAL AI OUTPUT STAGE + CONVERSATIONAL REFINE + FEED BATTLE -->
-          <div class="cf-stage">
-            <div class="cf-stage-bar">
-              <div class="cf-tabs" role="tablist">
-                <button type="button" class="cf-tab active" data-view="result" role="tab" aria-selected="true" data-i18n="tabOutput">AI Output</button>
-                <button type="button" class="cf-tab" data-view="feed-dark" role="tab" aria-selected="false" data-i18n="tabFeedDark">YouTube Dark Feed</button>
-                <button type="button" class="cf-tab" data-view="feed-light" role="tab" aria-selected="false" data-i18n="tabFeedLight">YouTube Light Feed</button>
-                <button type="button" class="cf-tab" data-view="feed-mobile" role="tab" aria-selected="false" data-i18n="tabFeedMobile">Mobile 375px</button>
-              </div>
-              <div class="cf-stage-actions">
-                <label class="cf-mini-btn cf-upload-draft-btn" for="cf-draft-upload" data-i18n="btnTestDraft">↑ Test My Draft</label>
-                <input type="file" id="cf-draft-upload" accept="image/*" hidden />
-                <button type="button" id="cf-copy-prompt" class="cf-mini-btn" data-i18n="btnCopyPrompt">Copy Prompt</button>
-                <button type="button" id="cf-download-active" class="cf-btn cf-btn-primary cf-btn-sm" disabled data-i18n="btnDownload">Download HD PNG</button>
-              </div>
-            </div>
-
-            <!-- MAIN VIEWPORT -->
-            <div class="cf-viewport" id="cf-viewport">
-              <!-- OUTPUT VIEW -->
-              <div id="cf-view-result" class="cf-output-view">
-                <!-- Loading overlay -->
-                <div id="cf-loading" class="cf-loading" hidden>
-                  <div class="cf-spinner"></div>
-                  <strong id="cf-loading-text" data-i18n="loadingMsg">ClickFrame Vision AI is shooting your photorealistic cover...</strong>
-                  <span data-i18n="loadingSub">Usually takes 5–12 seconds</span>
+              <!-- ==================== MODE 3: VIRAL TITLE & HOOK LAB ==================== -->
+              <div id="cf-panel-hooks" class="cf-mode-panel" hidden>
+                <div class="cf-subpanel-head">
+                  <div>
+                    <span class="cf-eyebrow">AI CTR COPYWRITER</span>
+                    <h3 data-i18n="hooksTitle">Viral Title + Thumbnail Hook Lab</h3>
+                    <p data-i18n="hooksSub">Generate 6 high-CTR title &amp; short thumbnail-text pairs that complement each other without repeating.</p>
+                  </div>
                 </div>
+                <form id="cf-hooks-form" class="cf-hooks-form">
+                  <input type="text" id="cf-hooks-topic" data-i18n-ph="phHooksTopic" placeholder="Enter your video topic (e.g., 1인 AI 스타트업 월 1000만원 만든 방법)" required />
+                  <button type="submit" id="cf-hooks-submit" class="cf-btn cf-btn-glow" data-i18n="btnGenHooks">⚡ Generate 6 Viral Pairs</button>
+                </form>
+                <div id="cf-hooks-grid" class="cf-hooks-grid"></div>
+              </div>
 
-                <!-- Empty state before first generation -->
-                <div id="cf-empty-state" class="cf-empty-state">
-                  <div class="cf-empty-icon">✦</div>
-                  <h3 data-i18n="emptyTitle">Real Photorealistic AI Generation</h3>
-                  <p data-i18n="emptySub">Drop a face photo or video link, describe your scene in one line, and click Generate to create true studio-grade covers with zero boxy templates.</p>
-                  <div class="cf-starter-chips">
-                    <button type="button" class="cf-starter-btn" data-starter="founder" data-i18n="starter1">🎬 Founder Documentary Cover</button>
-                    <button type="button" class="cf-starter-btn" data-starter="tech" data-i18n="starter2">📱 Flagship Tech Review</button>
-                    <button type="button" class="cf-starter-btn" data-starter="shock" data-i18n="starter3">⚡ Viral High-Contrast Shock</button>
+              <!-- ==================== MODE 4: FACE & BRAND VAULT ==================== -->
+              <div id="cf-panel-vault" class="cf-mode-panel" hidden>
+                <div class="cf-subpanel-head">
+                  <div>
+                    <span class="cf-eyebrow">CONSISTENT CHANNEL IDENTITY</span>
+                    <h3 data-i18n="vaultTitle">Face Model &amp; Brand Style Vault</h3>
+                    <p data-i18n="vaultSub">Save your reusable face references and channel art-direction presets for 1-click consistency across every upload.</p>
                   </div>
                 </div>
 
-                <!-- Active generated image -->
-                <div id="cf-active-frame" class="cf-active-frame" hidden>
-                  <div class="cf-inspect-bar">
-                    <div class="cf-inspect-group">
-                      <button type="button" id="cf-toggle-safezone" class="cf-dark-pill" aria-pressed="false" data-i18n="btnSafeZone">⏱ Safe-Zone</button>
-                      <button type="button" id="cf-toggle-squint" class="cf-dark-pill" aria-pressed="false" data-i18n="btnSquint168">👁 168px Mobile Check</button>
+                <div class="cf-vault-grid">
+                  <div class="cf-card">
+                    <div class="cf-card-head cf-card-head-between">
+                      <span data-i18n="vaultFacesTitle">🎭 Saved Face Models</span>
+                      <label for="cf-vault-face-file" class="cf-mini-btn cf-mini-gold" style="cursor:pointer" data-i18n="btnAddFaceModel">+ Add Face</label>
+                      <input type="file" id="cf-vault-face-file" accept="image/*" hidden />
                     </div>
-                    <span class="cf-inspect-hint" id="cf-active-meta-right">ClickFrame Vision HD · 16:9</span>
+                    <div id="cf-vault-faces-list" class="cf-vault-faces-list"></div>
                   </div>
 
-                  <div class="cf-canvas-stage" id="cf-canvas-stage">
-                    <div class="cf-img-wrap" id="cf-img-wrap">
-                      <img id="cf-active-img" alt="Generated AI thumbnail" data-pin-nopin="true" />
-                      <!-- Safe-Zone Overlay (16:9 YouTube timestamp / 9:16 Shorts HUD) -->
-                      <div id="cf-safezone-overlay" class="cf-safezone-overlay" hidden>
-                        <div class="cf-sz-shorts-top">SHORTS TOP UI</div>
-                        <div class="cf-sz-yt-time">12:48</div>
-                        <div class="cf-sz-shorts-bottom">CAPTION &amp; BUTTONS SAFE ZONE</div>
-                      </div>
+                  <div class="cf-card">
+                    <div class="cf-card-head cf-card-head-between">
+                      <span data-i18n="vaultPresetsTitle">🎨 Saved Channel Style Kits</span>
+                      <button type="button" id="cf-save-preset-btn" class="cf-mini-btn cf-mini-gold" data-i18n="btnSaveCurrentStyle">+ Save Current Style</button>
                     </div>
-
-                    <!-- 168px Real Mobile Legibility Preview -->
-                    <div id="cf-squint-panel" class="cf-squint-panel" hidden>
-                      <span class="cf-squint-label" data-i18n="squintLabel">True 168px Mobile Feed Scale</span>
-                      <div class="cf-squint-thumb">
-                        <img id="cf-squint-img" alt="168px mobile scale check" />
-                        <span class="cf-yt-dur">11:48</span>
-                      </div>
-                      <p class="cf-squint-tip" data-i18n="squintTip">Can you read the text and emotion in 0.5 seconds at this size?</p>
-                    </div>
+                    <div id="cf-vault-presets-list" class="cf-vault-presets-list"></div>
                   </div>
                 </div>
-
-                <!-- 3-Variant A/B/C Gallery strip (when 3 variants generated) -->
-                <div id="cf-abc-strip" class="cf-abc-strip" hidden></div>
               </div>
 
-              <!-- LIVE YOUTUBE FEED + REAL COMPETITOR BATTLE -->
-              <div id="cf-view-feed" class="cf-feed-sim" hidden>
-                <div class="cf-feed-header">
-                  <span class="cf-feed-logo">▶ Home Feed Battle</span>
-                  <span class="cf-feed-note" data-i18n="feedSimNote">See if your AI cover beats real rival videos</span>
-                </div>
-                <div class="cf-title-pair-bar">
-                  <div class="cf-title-pair-top">
-                    <label for="cf-video-title-input" data-i18n="labelVideoTitle">Video Title + Thumbnail Synergy Test</label>
-                    <span id="cf-title-len-badge" class="cf-len-badge ok">18 / 45 · Safe</span>
+              <!-- ==================== MODE 5: MY LIBRARY ==================== -->
+              <div id="cf-panel-library" class="cf-mode-panel" hidden>
+                <div class="cf-subpanel-head cf-subpanel-head-row">
+                  <div>
+                    <span class="cf-eyebrow">SESSION &amp; DRAFT GALLERY</span>
+                    <h3 data-i18n="libraryTitle">My Thumbnail Library</h3>
+                    <p data-i18n="librarySub">Compare every generated variant and uploaded draft, re-open in Studio, or export HD PNG.</p>
                   </div>
-                  <input type="text" id="cf-video-title-input" maxlength="100" data-i18n-ph="phVideoTitle" placeholder="Type your YouTube video title to test mobile truncation..." />
+                  <button type="button" id="cf-lib-clear" class="cf-mini-btn" hidden data-i18n="btnClearLibrary">Clear All</button>
                 </div>
-                <div class="cf-rival-bar">
-                  <input type="url" id="cf-rival-url" data-i18n-ph="phRivalUrl" placeholder="Paste competitor YouTube URL..." aria-label="Competitor YouTube URL" />
-                  <button type="button" id="cf-add-rival" class="cf-mini-btn cf-mini-gold" data-i18n="btnAddRival">⚔ Add Rival</button>
-                  <button type="button" id="cf-reset-rivals" class="cf-mini-btn" hidden data-i18n="btnResetRivals">Reset</button>
-                </div>
-                <div class="cf-feed-grid" id="cf-feed-grid">
-                  <article class="cf-yt-card">
-                    <div class="cf-yt-thumb cf-peer-1">
-                      <span class="cf-peer-label">RIVAL SLOT #1</span>
-                      <span class="cf-yt-dur">14:22</span>
-                    </div>
-                    <div class="cf-yt-info">
-                      <div class="cf-yt-avatar av1"></div>
-                      <div>
-                        <h4 data-i18n="peerTitle1">Studio Desk Setup Tour &amp; Audio Breakdown</h4>
-                        <p data-i18n="peerMeta1">Creator Lab · 84K views · 2 days ago</p>
-                      </div>
-                    </div>
-                  </article>
-
-                  <article class="cf-yt-card cf-yt-card-mine">
-                    <div class="cf-yt-thumb">
-                      <img id="cf-feed-live-img" alt="Your AI cover in live feed" data-pin-nopin="true" hidden />
-                      <span id="cf-feed-empty-hint" class="cf-peer-label" data-i18n="feedEmptyHint">Generate an AI cover first</span>
-                      <span class="cf-yt-dur">11:48</span>
-                      <span class="cf-mine-tag" data-i18n="yourCoverTag">YOUR AI COVER</span>
-                    </div>
-                    <div class="cf-yt-info">
-                      <div class="cf-yt-avatar av-mine">CF</div>
-                      <div>
-                        <h4 id="cf-feed-live-title">Your Next Viral Video</h4>
-                        <p data-i18n="yourChannelMeta">Your Channel · Just now · Live Preview</p>
-                      </div>
-                    </div>
-                  </article>
-
-                  <article class="cf-yt-card">
-                    <div class="cf-yt-thumb cf-peer-2">
-                      <span class="cf-peer-label">RIVAL SLOT #2</span>
-                      <span class="cf-yt-dur">9:15</span>
-                    </div>
-                    <div class="cf-yt-info">
-                      <div class="cf-yt-avatar av2"></div>
-                      <div>
-                        <h4 data-i18n="peerTitle2">A Quiet Week Building My Next Digital Product</h4>
-                        <p data-i18n="peerMeta2">Daily Maker · 31K views · 5 hours ago</p>
-                      </div>
-                    </div>
-                  </article>
-
-                  <article class="cf-yt-card">
-                    <div class="cf-yt-thumb cf-peer-3">
-                      <span class="cf-peer-label">RIVAL SLOT #3</span>
-                      <span class="cf-yt-dur">18:04</span>
-                    </div>
-                    <div class="cf-yt-info">
-                      <div class="cf-yt-avatar av3"></div>
-                      <div>
-                        <h4 data-i18n="peerTitle3">Workflow Automation Tips for Small Creative Teams</h4>
-                        <p data-i18n="peerMeta3">Solo Ops · 112K views · 1 week ago</p>
-                      </div>
-                    </div>
-                  </article>
-                </div>
+                <div id="cf-library-grid" class="cf-library-grid"></div>
               </div>
-            </div>
-
-            <!-- CONVERSATIONAL AI REFINE BAR -->
-            <form id="cf-refine-bar" class="cf-refine-bar">
-              <input type="text" id="cf-refine-input" data-i18n-ph="phRefine" placeholder="Refine with AI: e.g. 'Make lighting moodier, bigger yellow text, more shocked expression'" disabled />
-              <button type="submit" id="cf-refine-btn" class="cf-btn cf-btn-accent cf-btn-sm" disabled data-i18n="btnRefine">✨ AI Refine</button>
-            </form>
-
-            <!-- SESSION HISTORY STRIP -->
-            <div id="cf-history-wrap" class="cf-history-wrap" hidden>
-              <span class="cf-history-label" data-i18n="historyLabel">Generated History</span>
-              <div id="cf-history-strip" class="cf-history-strip"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WHY CLICKFRAME -->
+    <!-- ARCHITECTURAL WORKFLOW PIPELINE & CORE STRENGTHS -->
     <section id="cf-workflow" class="cf-workflow">
-      <div class="cf-container">
+      <div class="cf-container cf-arch-frame">
         <div class="cf-section-head">
           <span class="cf-eyebrow" data-i18n="wfEyebrow">REAL MULTIMODAL AI · ZERO TEMPLATES</span>
           <h2 data-i18n="wfTitle">Built to Beat Generic Thumbnail Generators</h2>
         </div>
+
+        <!-- 4-NODE PIPELINE DIAGRAM -->
+        <div class="cf-pipeline" aria-label="4-step creation workflow">
+          <div class="cf-pipe-node">
+            <span class="cf-pipe-num">01</span>
+            <strong data-i18n="pipe1Title">Drop Face or Link</strong>
+            <span data-i18n="pipe1Sub">Vault portrait or YT frame</span>
+          </div>
+          <span class="cf-pipe-arrow" aria-hidden="true">→</span>
+          <div class="cf-pipe-node">
+            <span class="cf-pipe-num">02</span>
+            <strong data-i18n="pipe2Title">3-Way Vision AI</strong>
+            <span data-i18n="pipe2Sub">Parallel A/B/C shoots</span>
+          </div>
+          <span class="cf-pipe-arrow" aria-hidden="true">→</span>
+          <div class="cf-pipe-node">
+            <span class="cf-pipe-num">03</span>
+            <strong data-i18n="pipe3Title">CTR Lab &amp; Brush</strong>
+            <span data-i18n="pipe3Sub">0–100 score + mask edit</span>
+          </div>
+          <span class="cf-pipe-arrow" aria-hidden="true">→</span>
+          <div class="cf-pipe-node cf-pipe-node-accent">
+            <span class="cf-pipe-num">04</span>
+            <strong data-i18n="pipe4Title">5-View Feed Battle</strong>
+            <span data-i18n="pipe4Sub">Beat rivals &amp; export HD</span>
+          </div>
+        </div>
+
         <div class="cf-cards-3">
           <article class="cf-feature-card">
             <span class="cf-card-index">01</span>
@@ -366,12 +618,12 @@
           <article class="cf-feature-card">
             <span class="cf-card-index">02</span>
             <h3 data-i18n="wf2Title">Native Korean &amp; Global Type</h3>
-            <p data-i18n="wf2Desc">Render clean, high-impact Korean, English, Japanese, and Spanish titles directly inside the scene — no pasted boxes or sliders.</p>
+            <p data-i18n="wf2Desc">Render clean, high-impact typography across 12 languages directly inside the scene — no pasted boxes or sliders.</p>
           </article>
           <article class="cf-feature-card">
             <span class="cf-card-index">03</span>
             <h3 data-i18n="wf3Title">3-Way A/B/C + Rival Feed Battle</h3>
-            <p data-i18n="wf3Desc">Generate 3 distinct AI art directions in parallel, refine by chat, and test them live next to real competing YouTube videos.</p>
+            <p data-i18n="wf3Desc">Generate 3 distinct AI art directions in parallel, refine by brush or chat, and test them live next to real competing YouTube videos.</p>
           </article>
         </div>
       </div>
@@ -379,12 +631,12 @@
 
     <!-- PRICING (-20% GLOBAL ANCHOR) -->
     <section id="cf-pricing" class="cf-pricing">
-      <div class="cf-container">
+      <div class="cf-container cf-arch-frame">
         <div class="cf-section-head cf-pricing-head">
           <div>
             <span class="cf-eyebrow" data-i18n="priceEyebrow">TRANSPARENT GLOBAL PRICING</span>
             <h2 data-i18n="priceTitle">20% Lower Entry Pricing. Clear 14-Day Refund.</h2>
-            <p class="cf-section-sub" data-i18n="priceSub">Start free risk-free, then scale with transparent monthly or annual plans.</p>
+            <p class="cf-section-sub" data-i18n="priceSub">Start free risk-free, then scale with transparent monthly or annual plans. (1 Credit = 1 Photoreal AI Cover)</p>
           </div>
           <div class="cf-pricing-controls">
             <div class="cf-billing-toggle" role="group" aria-label="Billing interval">
@@ -426,7 +678,7 @@
               <li data-i18n="freeF3">Live competitor YouTube feed battle</li>
               <li data-i18n="freeF4">Conversational AI refine loop</li>
             </ul>
-            <a href="#cf-studio" class="cf-btn cf-btn-ghost cf-btn-full" data-i18n="ctaFree">Use Studio Now</a>
+            <a href="#cf-studio" class="cf-btn cf-btn-secondary cf-btn-full" data-i18n="ctaFree">Use Studio Now</a>
           </article>
 
           <article class="cf-plan-card">
@@ -462,10 +714,10 @@
             <ul class="cf-plan-list">
               <li data-i18n="proF1">150 photorealistic AI covers / month</li>
               <li data-i18n="proF2">Parallel A/B/C 3-variant generation</li>
-              <li data-i18n="proF3">Conversational AI iterative refine</li>
-              <li data-i18n="proF4">EN / KO / JA / ES multilingual studio</li>
+              <li data-i18n="proF3">Brush mask + conversational AI refine</li>
+              <li data-i18n="proF4">12-language global studio &amp; local currencies</li>
             </ul>
-            <button type="button" class="cf-btn cf-btn-primary cf-btn-full cf-open-checkout" data-tier="pro" data-i18n="ctaPro">Upgrade to Pro</button>
+            <button type="button" class="cf-btn cf-btn-glow cf-btn-full cf-open-checkout" data-tier="pro" data-i18n="ctaPro">Upgrade to Pro</button>
           </article>
 
           <article class="cf-plan-card">
@@ -508,7 +760,7 @@
           </details>
           <details>
             <summary data-i18n="faq3Q">Can I refine a generated thumbnail instead of starting over?</summary>
-            <p data-i18n="faq3A">Yes. Use the AI Refine bar right below your generated image to ask for darker lighting, a stronger expression, or larger text while keeping the rest of the shot intact.</p>
+            <p data-i18n="faq3A">Yes. Toggle the Region Brush to paint over any area or use the AI Refine bar right below your generated image to adjust lighting, text, or expression while keeping the rest intact.</p>
           </details>
         </div>
       </div>
@@ -519,7 +771,7 @@
   <footer id="cf-footer" class="cf-footer">
     <div class="cf-container cf-footer-inner">
       <div>
-        <div class="cf-brand"><span class="cf-brand-name">ClickFrame</span></div>
+        <div class="cf-brand"><span class="cf-brand-name">ClickFrame</span><span class="cf-brand-tag">STUDIO 2.0</span></div>
         <p class="cf-footer-copy" data-i18n="footerTagline">Photorealistic Vision AI cover studio with live competitor feed battles.</p>
       </div>
       <div class="cf-footer-links">
@@ -548,7 +800,7 @@
       <div id="cf-checkout-auth-gate" class="cf-auth-gate" hidden>
         <p data-i18n="checkoutLoginPrompt">Sign in or create a free account to complete test checkout and save your plan credits.</p>
         <div class="cf-auth-gate-btns">
-          <button type="button" id="cf-checkout-go-signup" class="cf-btn cf-btn-primary cf-btn-full" data-i18n="checkoutSignupCta">Create Account &amp; Continue</button>
+          <button type="button" id="cf-checkout-go-signup" class="cf-btn cf-btn-glow cf-btn-full" data-i18n="checkoutSignupCta">Create Account &amp; Continue</button>
           <button type="button" id="cf-checkout-go-login" class="cf-btn cf-btn-secondary cf-btn-full" data-i18n="checkoutLoginCta">Already have an account? Log in</button>
         </div>
       </div>
@@ -564,7 +816,7 @@
         </div>
         <div id="cf-checkout-error" class="cf-form-error" role="alert" hidden></div>
         <p class="cf-modal-note" id="cf-modal-note" data-i18n="modalNote">Server-verified test pricing. 14-day refund guarantee.</p>
-        <button type="submit" class="cf-btn cf-btn-primary cf-btn-full" id="cf-modal-confirm" data-i18n="modalConfirm">Continue to Test Checkout</button>
+        <button type="submit" class="cf-btn cf-btn-glow cf-btn-full" id="cf-modal-confirm" data-i18n="modalConfirm">Continue to Test Checkout</button>
       </form>
     </div>
   </div>
@@ -591,7 +843,7 @@
           <small class="cf-field-hint" id="cf-auth-pw-hint" data-i18n="authPasswordHint">At least 10 characters (scrypt-hashed, HttpOnly session)</small>
         </label>
         <div id="cf-auth-error" class="cf-form-error" role="alert" hidden></div>
-        <button type="submit" class="cf-btn cf-btn-primary cf-btn-full" id="cf-auth-submit" data-i18n="authTabLogin">Log in</button>
+        <button type="submit" class="cf-btn cf-btn-glow cf-btn-full" id="cf-auth-submit" data-i18n="authTabLogin">Log in</button>
       </form>
     </div>
   </div>
