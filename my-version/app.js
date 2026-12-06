@@ -22,7 +22,7 @@ const I18N = {
     btnExtract: "Extract",
     step2Title: "Scene, Expression & Headline",
     btnSampleIdea: "✦ Idea",
-    labelHeadline: "Text Inside Thumbnail (EN / KO / JA / ES)",
+    labelHeadline: "Text Inside Thumbnail (12 Languages)",
     labelScene: "Scene & Lighting Prompt",
     labelArtStyle: "Photoreal Art Direction",
     labelExpr: "Face Expression Morph",
@@ -105,7 +105,7 @@ const I18N = {
     proF1: "150 photorealistic AI covers / month",
     proF2: "Parallel A/B/C 3-variant generation",
     proF3: "Conversational AI iterative refine",
-    proF4: "EN / KO / JA / ES multilingual studio",
+    proF4: "12-language global studio & local currencies",
     ctaPro: "Upgrade to Pro",
     planTeamName: "Team",
     planTeamDesc: "For studios, agencies & MCN teams",
@@ -208,7 +208,7 @@ const I18N = {
     btnExtract: "추출",
     step2Title: "장면 · 표정 · 썸네일 문구",
     btnSampleIdea: "✦ 예시 채우기",
-    labelHeadline: "썸네일 안에 들어갈 문구 (한글/영문/일본어/스페인어)",
+    labelHeadline: "썸네일 안에 들어갈 문구 (12개국어 지원)",
     labelScene: "원하는 장면·조명 한 줄 설명",
     labelArtStyle: "실사 아트 디렉션 (구도·조명)",
     labelExpr: "표정 변환",
@@ -291,7 +291,7 @@ const I18N = {
     proF1: "월 150장 실사 AI 썸네일 생성",
     proF2: "A/B/C 실사 3안 동시 생성",
     proF3: "대화형 AI 반복 수정",
-    proF4: "4개국어(EN/KO/JA/ES) 글로벌 UI",
+    proF4: "12개국어 글로벌 UI & 현지 통화 지원",
     ctaPro: "Pro 업그레이드",
     planTeamName: "Team",
     planTeamDesc: "스튜디오 · 에이전시 · 다채널 팀",
@@ -477,7 +477,7 @@ const I18N = {
     proF1: "月150枚 実写AI生成",
     proF2: "A/B/C 3案同時生成",
     proF3: "チャットAIリファイン",
-    proF4: "4言語UI対応",
+    proF4: "12言語UI＆現地通貨対応",
     ctaPro: "Proへアップグレード",
     planTeamName: "Team",
     planTeamDesc: "スタジオ・複数チャンネル向け",
@@ -654,7 +654,7 @@ const I18N = {
     proF1: "150 portadas AI / mes",
     proF2: "Generación paralela A/B/C",
     proF3: "Refinamiento iterativo AI",
-    proF4: "Interfaz en 4 idiomas",
+    proF4: "Interfaz en 12 idiomas y monedas locales",
     ctaPro: "Subir a Pro",
     planTeamName: "Team",
     planTeamDesc: "Para estudios y agencias",
@@ -729,6 +729,13 @@ const I18N = {
   }
 };
 
+// Merge additional 8 global language packs (zh, zh-TW, pt, fr, de, hi, id, vi) with English fallback
+if (window.CLICKFRAME_I18N_EXTRA) {
+  for (const [code, dict] of Object.entries(window.CLICKFRAME_I18N_EXTRA)) {
+    I18N[code] = { ...I18N.en, ...dict };
+  }
+}
+
 const ART_STYLES = [
   { id: "cinema", icon: "🎬", name: { en: "Netflix Doc", ko: "넷플릭스 다큐", ja: "シネマ記録", es: "Cine Doc" } },
   { id: "viral", icon: "⚡", name: { en: "Viral Shock", ko: "바이럴 고대비", ja: "バイラル衝撃", es: "Viral Impacto" } },
@@ -737,6 +744,11 @@ const ART_STYLES = [
   { id: "breaking", icon: "🔥", name: { en: "Breaking Cover", ko: "단독 속보 표지", ja: "速報カバー", es: "Portada News" } },
   { id: "vlog", icon: "🌅", name: { en: "Film Vlog", ko: "감성 필름 브이로그", ja: "フィルムVlog", es: "Vlog Film" } }
 ];
+if (window.CLICKFRAME_STYLES_EXTRA) {
+  ART_STYLES.forEach((s) => {
+    if (window.CLICKFRAME_STYLES_EXTRA[s.id]) Object.assign(s.name, window.CLICKFRAME_STYLES_EXTRA[s.id]);
+  });
+}
 
 const EXPRESSIONS = [
   { id: "keep", name: { en: "Original", ko: "원본 표정", ja: "そのまま", es: "Original" } },
@@ -745,6 +757,11 @@ const EXPRESSIONS = [
   { id: "intense", name: { en: "🔥 Intense", ko: "🔥 진지·집중", ja: "🔥 真剣", es: "🔥 Intenso" } },
   { id: "worried", name: { en: "😰 Tense", ko: "😰 긴장·위기", ja: "😰 危機感", es: "😰 Tensión" } }
 ];
+if (window.CLICKFRAME_EXPRS_EXTRA) {
+  EXPRESSIONS.forEach((e) => {
+    if (window.CLICKFRAME_EXPRS_EXTRA[e.id]) Object.assign(e.name, window.CLICKFRAME_EXPRS_EXTRA[e.id]);
+  });
+}
 
 const STARTERS = {
   founder: {
@@ -765,7 +782,27 @@ const CURRENCIES = {
   USD: { symbol: "$", rate: 1 },
   KRW: { symbol: "₩", rate: 1380 },
   JPY: { symbol: "¥", rate: 152 },
-  EUR: { symbol: "€", rate: 0.92 }
+  EUR: { symbol: "€", rate: 0.92 },
+  CNY: { symbol: "¥", rate: 7.25 },
+  TWD: { symbol: "NT$", rate: 32 },
+  BRL: { symbol: "R$", rate: 5.7 },
+  INR: { symbol: "₹", rate: 84 },
+  IDR: { symbol: "Rp", rate: 15800 },
+  VND: { symbol: "₫", rate: 25400 }
+};
+const LANG_CURRENCY = {
+  ko: "KRW",
+  en: "USD",
+  ja: "JPY",
+  zh: "CNY",
+  "zh-TW": "TWD",
+  es: "EUR",
+  pt: "BRL",
+  fr: "EUR",
+  de: "EUR",
+  hi: "INR",
+  id: "IDR",
+  vi: "VND"
 };
 const PLAN_MONTHLY_USD = { free: 0, starter: 19, pro: 39, team: 79 };
 
@@ -1294,6 +1331,9 @@ async function handleAddRival() {
 function formatPrice(usd) {
   const cur = CURRENCIES[state.currency] || CURRENCIES.USD;
   const val = Math.round(usd * cur.rate);
+  if (state.currency === "IDR" || state.currency === "VND") {
+    return `${cur.symbol}${(val >= 10000 ? Math.round(val / 1000) * 1000 : val).toLocaleString()}`;
+  }
   if (state.currency === "KRW" || state.currency === "JPY") {
     return `${cur.symbol}${(val >= 1000 ? Math.round(val / 100) * 100 : val).toLocaleString()}`;
   }
@@ -1319,8 +1359,10 @@ function applyLanguage(lang) {
   if (!I18N[lang]) return;
   state.lang = lang;
   document.documentElement.lang = lang;
-  state.currency = lang === "ko" ? "KRW" : lang === "ja" ? "JPY" : lang === "es" ? "EUR" : "USD";
-  $("cf-currency").value = state.currency;
+  try { localStorage.setItem("cf_lang", lang); } catch {}
+  state.currency = LANG_CURRENCY[lang] || "USD";
+  if ($("cf-currency")) $("cf-currency").value = state.currency;
+  if ($("cf-lang-select")) $("cf-lang-select").value = lang;
 
   const dict = I18N[lang];
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -1331,7 +1373,6 @@ function applyLanguage(lang) {
     const k = el.dataset.i18nPh;
     if (dict[k]) el.setAttribute("placeholder", dict[k]);
   });
-  document.querySelectorAll(".cf-lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
 
   updateKeyUI();
   renderStyleChips();
@@ -1792,7 +1833,7 @@ function init() {
   captureUtm();
   if (new URLSearchParams(location.search).get("admin") === "1") $("cf-admin-drawer").hidden = false;
 
-  document.querySelectorAll(".cf-lang-btn").forEach((b) => b.addEventListener("click", () => applyLanguage(b.dataset.lang)));
+  $("cf-lang-select")?.addEventListener("change", (e) => applyLanguage(e.target.value));
   $("cf-key-form").addEventListener("submit", handleSaveKey);
 
   // Dropzone & file upload
@@ -1987,7 +2028,8 @@ function init() {
     a.click();
   });
 
-  applyLanguage("ko");
+  const savedLang = (() => { try { return localStorage.getItem("cf_lang"); } catch { return null; } })();
+  applyLanguage(savedLang && I18N[savedLang] ? savedLang : "ko");
   state.history = [];
   state.activeImage = null;
   $("cf-empty-state").hidden = false;

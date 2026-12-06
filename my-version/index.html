@@ -38,11 +38,22 @@
       </nav>
 
       <div class="cf-nav-actions">
-        <div class="cf-lang-switch" role="group" aria-label="Language selector">
-          <button type="button" class="cf-lang-btn active" data-lang="en">EN</button>
-          <button type="button" class="cf-lang-btn" data-lang="ko">KO</button>
-          <button type="button" class="cf-lang-btn" data-lang="ja">JA</button>
-          <button type="button" class="cf-lang-btn" data-lang="es">ES</button>
+        <div class="cf-lang-wrap">
+          <span class="cf-lang-globe" aria-hidden="true">🌐</span>
+          <select id="cf-lang-select" class="cf-lang-select" aria-label="Language &amp; Region">
+            <option value="ko">🇰🇷 한국어</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="zh">🇨🇳 中文 (简体)</option>
+            <option value="zh-TW">🇹🇼 繁體中文</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="pt">🇧🇷 Português</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+            <option value="id">🇮🇩 Indonesia</option>
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+          </select>
         </div>
         <button type="button" id="cf-nav-login" class="cf-btn cf-btn-secondary cf-btn-sm" data-i18n="navLogin">Log in</button>
         <button type="button" id="cf-nav-account" class="cf-account-pill" hidden>
@@ -384,10 +395,16 @@
               </button>
             </div>
             <select id="cf-currency" class="cf-currency-select" aria-label="Currency">
-              <option value="USD">USD ($)</option>
-              <option value="KRW">KRW (₩)</option>
-              <option value="JPY">JPY (¥)</option>
-              <option value="EUR">EUR (€)</option>
+              <option value="USD">🇺🇸 USD ($)</option>
+              <option value="KRW">🇰🇷 KRW (₩)</option>
+              <option value="JPY">🇯🇵 JPY (¥)</option>
+              <option value="EUR">🇪🇺 EUR (€)</option>
+              <option value="CNY">🇨🇳 CNY (¥)</option>
+              <option value="TWD">🇹🇼 TWD (NT$)</option>
+              <option value="BRL">🇧🇷 BRL (R$)</option>
+              <option value="INR">🇮🇳 INR (₹)</option>
+              <option value="IDR">🇮🇩 IDR (Rp)</option>
+              <option value="VND">🇻🇳 VND (₫)</option>
             </select>
           </div>
         </div>
@@ -639,6 +656,7 @@
   <div id="cf-toast" class="cf-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./config.js"></script>
+  <script src="./i18n-extra.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

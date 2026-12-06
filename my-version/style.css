@@ -71,15 +71,19 @@ button, input, select, textarea { font-family: inherit; }
 .cf-nav-links a:hover { color: var(--ink); }
 .cf-nav-actions { display: flex; align-items: center; gap: 10px; }
 
-.cf-lang-switch {
-  display: inline-flex; background: var(--parchment); border: 1px solid var(--divider);
-  border-radius: var(--radius-pill); padding: 3px;
+.cf-lang-wrap {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--parchment); border: 1px solid var(--divider);
+  border-radius: var(--radius-pill); padding: 4px 10px 4px 11px;
+  transition: border-color 0.14s ease, background 0.14s ease;
 }
-.cf-lang-btn {
-  border: 0; background: transparent; color: var(--ink-muted);
-  font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: var(--radius-pill); cursor: pointer;
+.cf-lang-wrap:hover, .cf-lang-wrap:focus-within { border-color: var(--hairline); background: var(--canvas); }
+.cf-lang-globe { font-size: 14px; line-height: 1; }
+.cf-lang-select {
+  border: 0; background: transparent; color: var(--ink);
+  font-size: 13.5px; font-weight: 600; cursor: pointer; outline: none;
+  padding: 2px 4px 2px 0;
 }
-.cf-lang-btn.active { background: var(--canvas); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 
 /* APPLE PILL BUTTONS */
 .cf-btn {
@@ -577,7 +581,8 @@ button, input, select, textarea { font-family: inherit; }
   .cf-nav-links, .cf-brand-tag, .cf-nav-launch, .cf-account-email { display: none; }
   .cf-nav-inner { gap: 8px; }
   .cf-brand-name { font-size: 17px; }
-  .cf-lang-btn { padding: 4px 7px; font-size: 12px; }
+  .cf-lang-wrap { padding: 3px 8px 3px 9px; }
+  .cf-lang-select { font-size: 12.5px; max-width: 112px; }
   .cf-account-pill { padding: 4px 10px 4px 6px; gap: 5px; font-size: 12.5px; }
   .cf-hero { padding: 48px 0 36px; }
   .cf-cards-3, .cf-pricing-grid, .cf-feed-grid, .cf-abc-strip, .cf-account-summary { grid-template-columns: 1fr; }

@@ -52,10 +52,8 @@ const sha = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
 
 function formatMoney(amount, currency) {
   const c = String(currency || "KRW").toUpperCase();
-  if (c === "KRW") return `₩${Number(amount).toLocaleString("ko-KR")}`;
-  if (c === "JPY") return `¥${Number(amount).toLocaleString("ja-JP")}`;
-  if (c === "EUR") return `€${Number(amount).toLocaleString("en-US")}`;
-  return `$${Number(amount).toLocaleString("en-US")}`;
+  const sym = { KRW: "₩", JPY: "¥", EUR: "€", CNY: "¥", TWD: "NT$", BRL: "R$", INR: "₹", IDR: "Rp", VND: "₫", USD: "$" }[c] || "$";
+  return `${sym}${Number(amount).toLocaleString("en-US")}`;
 }
 
 function parseYouTubeId(input) {
@@ -130,7 +128,7 @@ function buildThumbnailPrompt({ headline, scenePrompt, style, expression, aspect
       ? `Subject Identity & Expression: Feature the exact person from the reference image as the dominant focal subject (large, crisp, well-lit, seamless integration into the scene — NEVER trapped in a rectangular box or pasted sticker). ${exprDesc}`
       : `Subject: Feature a compelling, photorealistic focal subject matching the story with dramatic rim lighting and clean composition.`,
     headline
-      ? `Typography: Render the exact text "${headline}" directly into the composition in bold, ultra-legible, high-contrast YouTube thumbnail typography (thick clean readability, balanced scale so it reads effortlessly at 168px mobile width, accurate spelling for Korean/English/Japanese/Spanish characters).`
+      ? `Typography: Render the exact text "${headline}" directly into the composition in bold, ultra-legible, high-contrast YouTube thumbnail typography (thick clean readability, balanced scale so it reads effortlessly at 168px mobile width, accurate native script spelling for Korean/English/Japanese/Chinese/Spanish/Portuguese/French/German/Hindi/Indonesian/Vietnamese).`
       : "No text needed — pure visual storytelling.",
     "Rules: Full-bleed edge-to-edge photography. No rectangular inset frames, no watermarks, no YouTube UI icons or timestamps.",
   ].join("\n");
