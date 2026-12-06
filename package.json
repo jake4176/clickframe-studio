@@ -1,0 +1,14 @@
+{
+  "name": "clickframe-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ClickFrame AI — Photorealistic Video Cover Studio & Feed Lab with Auth, DB, and Test Payments",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

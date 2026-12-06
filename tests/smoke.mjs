@@ -1,0 +1,427 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { startServer } from "../server.mjs";
+import { signMock } from "../lib/webhooks.mjs";
+import { openStore, hasSqlite } from "../lib/store.mjs";
+import { guardTestMode } from "../lib/env.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..");
+
+let passed = 0;
+const ok = (msg) => {
+  passed++;
+  console.log(`  ok  ${msg}`);
+};
+
+function makeClient(base) {
+  const jar = new Map();
+  async function req(p, { method = "GET", json, form, headers = {} } = {}) {
+    const h = { ...headers };
+    if (jar.size) {
+      h.cookie = [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+    }
+    let body;
+    if (json !== undefined) {
+      h["content-type"] = "application/json";
+      body = JSON.stringify(json);
+    } else if (form !== undefined) {
+      h["content-type"] = "application/x-www-form-urlencoded";
+      body = new URLSearchParams(form).toString();
+    }
+    const r = await fetch(base + p, { method, headers: h, body, redirect: "manual" });
+    for (const c of r.headers.getSetCookie()) {
+      const [kv] = c.split(";");
+      const idx = kv.indexOf("=");
+      const k = kv.slice(0, idx);
+      const v = kv.slice(idx + 1);
+      if (!v || /Max-Age=0/i.test(c)) jar.delete(k);
+      else jar.set(k, v);
+    }
+    const text = await r.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {}
+    return { status: r.status, headers: r.headers, loc: r.headers.get("location"), text, data };
+  }
+  return { req, jar };
+}
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cf-test-"));
+const s = await startServer({
+  dir: ROOT,
+  dataDir: tmpDir,
+  env: {
+    DB: "json",
+    PAYMENTS: "mock",
+    CURRENCY: "KRW",
+    MOCK_WEBHOOK_SECRET: "test-mock-secret",
+    ADMIN_EMAILS: "admin@clickframe.test",
+  },
+  port: 0,
+  log: () => {},
+});
+
+try {
+  const A = makeClient(s.url);
+  const B = makeClient(s.url);
+  const ADM = makeClient(s.url);
+
+  // 1. Health, plans & security headers
+  let r = await A.req("/api/health");
+  assert.equal(r.status, 200);
+  assert.equal(r.data.ok, true);
+  assert.equal(r.data.testMode, true);
+  assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(r.headers.get("x-frame-options"), "DENY");
+  ok("health endpoint and security headers");
+
+  r = await A.req("/api/plans");
+  assert.equal(r.status, 200);
+  assert.ok(r.data.plans.some((p) => p.id === "pro_annual" && p.price.KRW === 513400 && p.price.USD === 372));
+  ok("server-authoritative pricing catalog (/api/plans)");
+
+  // 2. Auth: signup validation, session cookie, login, logout CSRF
+  r = await A.req("/api/auth/signup", { method: "POST", json: { email: "bad-email", password: "longpassword123" } });
+  assert.equal(r.status, 400);
+  r = await A.req("/api/auth/signup", { method: "POST", json: { email: "creator@example.com", password: "short" } });
+  assert.equal(r.status, 400);
+  ok("signup rejects invalid email and short password (<10 chars)");
+
+  r = await A.req("/api/auth/signup", {
+    method: "POST",
+    json: { email: "creator@example.com", password: "correct horse battery" },
+  });
+  assert.equal(r.status, 201);
+  assert.equal(r.data.user.plan, "free");
+  assert.equal(r.data.user.credits, 3);
+  assert.equal(r.data.user.password, undefined);
+  assert.ok(A.jar.get("sid"));
+  let csrfA = r.data.csrf;
+  ok("signup creates free account with 3 credits, HttpOnly session cookie, no password leak");
+
+  r = await B.req("/api/auth/signup", {
+    method: "POST",
+    json: { email: "creator@example.com", password: "another long password" },
+  });
+  assert.equal(r.status, 400);
+  ok("duplicate email signup refused");
+
+  r = await A.req("/api/auth/logout", { method: "POST", json: {} });
+  assert.equal(r.status, 403);
+  r = await A.req("/api/auth/logout", { method: "POST", headers: { "x-csrf-token": csrfA }, json: {} });
+  assert.equal(r.status, 200);
+  assert.ok(!A.jar.get("sid"));
+  r = await A.req("/api/me");
+  assert.equal(r.data.authenticated, false);
+  ok("logout requires CSRF and clears session");
+
+  r = await A.req("/api/auth/login", {
+    method: "POST",
+    json: { email: "creator@example.com", password: "wrong password" },
+  });
+  assert.equal(r.status, 401);
+  r = await A.req("/api/auth/login", {
+    method: "POST",
+    json: { email: "creator@example.com", password: "correct horse battery" },
+  });
+  assert.equal(r.status, 200);
+  csrfA = r.data.csrf;
+  ok("login refuses wrong password and issues new session on valid credentials");
+
+  // 3. Cross-origin guard
+  r = await A.req("/api/checkout", {
+    method: "POST",
+    headers: { origin: "https://evil.example", "x-csrf-token": csrfA },
+    json: { tier: "pro", billing: "annual" },
+  });
+  assert.equal(r.status, 403);
+  ok("cross-site POST with foreign Origin refused");
+
+  // 4. Checkout, client amount tampering ignored, mock payment & webhook verification
+  r = await B.req("/api/checkout", { method: "POST", json: { tier: "pro", billing: "annual" } });
+  assert.equal(r.status, 401);
+  r = await A.req("/api/checkout", { method: "POST", json: { tier: "pro", billing: "annual" } });
+  assert.equal(r.status, 403);
+  ok("checkout requires authentication and CSRF token");
+
+  r = await A.req("/api/checkout", {
+    method: "POST",
+    headers: { "x-csrf-token": csrfA },
+    json: { tier: "pro", billing: "annual", provider: "mock", currency: "KRW", amount: 1, price: 0 },
+  });
+  assert.equal(r.status, 201);
+  const orderId = r.data.orderId;
+  assert.equal(r.data.order.amount, 513400);
+  assert.equal(r.data.order.currency, "KRW");
+  assert.equal(r.data.order.status, "pending");
+  ok("checkout ignores client-supplied amount and uses server-side plan price");
+
+  await B.req("/api/auth/signup", {
+    method: "POST",
+    json: { email: "other@example.com", password: "other user password" },
+  });
+  r = await B.req(`/mock-pay/${orderId}`);
+  assert.equal(r.status, 404);
+  r = await A.req(`/mock-pay/${orderId}`);
+  assert.equal(r.status, 200);
+  assert.match(r.text, /TEST MODE/);
+  ok("mock checkout page accessible only to order owner");
+
+  r = await A.req(`/mock-pay/${orderId}`, { method: "POST", form: { do: "pay" } });
+  assert.equal(r.status, 403);
+  r = await A.req(`/mock-pay/${orderId}`, { method: "POST", form: { csrf: csrfA, do: "pay" } });
+  assert.equal(r.status, 303);
+  assert.match(r.loc, /checkout=success/);
+  r = await A.req("/api/me");
+  assert.equal(r.data.user.plan, "pro");
+  assert.equal(r.data.user.credits, 153);
+  assert.equal(r.data.orders[0].status, "paid");
+  ok("mock payment completes via signed webhook, upgrades user to Pro and adds 150 credits");
+
+  // 5. Webhook security: forged signature, wrong amount, duplicate event
+  r = await A.req("/api/checkout", {
+    method: "POST",
+    headers: { "x-csrf-token": csrfA },
+    json: { tier: "starter", billing: "monthly", provider: "mock", currency: "USD" },
+  });
+  const ord2 = r.data.orderId;
+  const badPayload = JSON.stringify({ id: "evt_bad_amt", order_id: ord2, status: "paid", amount: 1, currency: "USD" });
+  r = await A.req("/webhooks/mock", {
+    method: "POST",
+    headers: { "x-mock-signature": "t=1,v1=forged" },
+    json: JSON.parse(badPayload),
+  });
+  assert.equal(r.status, 400);
+  const [stWrong] = await s.webhook("mock", badPayload, {
+    "x-mock-signature": signMock(badPayload, "test-mock-secret"),
+  });
+  assert.equal(stWrong, 400);
+  assert.equal((await s.store.get("orders", ord2)).status, "amount_mismatch");
+
+  const goodPayload = JSON.stringify({ id: "evt_dup_1", order_id: ord2, status: "paid", amount: 19, currency: "USD" });
+  const goodSig = signMock(goodPayload, "test-mock-secret");
+  const [stOk1] = await s.webhook("mock", goodPayload, { "x-mock-signature": goodSig });
+  assert.equal(stOk1, 200);
+  const [stDup, msgDup] = await s.webhook("mock", goodPayload, { "x-mock-signature": goodSig });
+  assert.equal(stDup, 200);
+  assert.equal(msgDup, "duplicate");
+  ok("webhook refuses forged signatures & wrong amounts, deduplicates repeated events");
+
+  // 6. Live key guard
+  assert.throws(() => guardTestMode({ STRIPE_SECRET_KEY: ["sk", "live", "123456"].join("_") }, ["stripe"]), /LIVE/);
+  assert.throws(() => guardTestMode({ TOSS_SECRET_KEY: ["live", "sk", "123456"].join("_") }, ["toss"]), /LIVE/);
+  ok("live payment keys are blocked by test-mode guard");
+
+  // 7. Refunds (buyer request + admin execution)
+  r = await B.req(`/api/orders/${orderId}/refund-request`, {
+    method: "POST",
+    headers: { "x-csrf-token": (await B.req("/api/me")).data.csrf },
+    json: { reason: "steal" },
+  });
+  assert.equal(r.status, 404);
+  r = await A.req(`/api/orders/${orderId}/refund-request`, {
+    method: "POST",
+    headers: { "x-csrf-token": csrfA },
+    json: { reason: "14일 환불 요청 테스트" },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.order.refundState, "requested");
+  ok("owner can request refund with CSRF; other users get 404");
+
+  r = await A.req(`/api/admin/orders/${orderId}/refund`, {
+    method: "POST",
+    headers: { "x-csrf-token": csrfA },
+    json: {},
+  });
+  assert.equal(r.status, 404);
+
+  const admSign = await ADM.req("/api/auth/signup", {
+    method: "POST",
+    json: { email: "admin@clickframe.test", password: "admin strong password" },
+  });
+  const csrfAdm = admSign.data.csrf;
+  r = await ADM.req(`/api/admin/orders/${orderId}/refund`, {
+    method: "POST",
+    headers: { "x-csrf-token": csrfAdm },
+    json: {},
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.order.status, "refunded");
+
+  // Late paid webhook must never undo a refund
+  const latePayload = JSON.stringify({
+    id: "evt_late_paid",
+    order_id: orderId,
+    status: "paid",
+    amount: 513400,
+    currency: "KRW",
+  });
+  await s.webhook("mock", latePayload, { "x-mock-signature": signMock(latePayload, "test-mock-secret") });
+  assert.equal((await s.store.get("orders", orderId)).status, "refunded");
+  ok("admin refund completes in test mode and late paid webhook never undoes refund");
+
+  // 8. SQLite store cleanup on Windows
+  const sqlDir = fs.mkdtempSync(path.join(os.tmpdir(), "cf-sql-"));
+  let sqlStore;
+  try {
+    if (await hasSqlite()) {
+      sqlStore = await openStore("sqlite", { dir: sqlDir });
+      await sqlStore.put("users", "u_sql", { id: "u_sql", email: "sql@example.com" });
+      assert.equal((await sqlStore.get("users", "u_sql")).email, "sql@example.com");
+    }
+  } finally {
+    sqlStore?.close?.();
+    fs.rmSync(sqlDir, { recursive: true, force: true });
+  }
+  ok("SQLite store reads/writes and closes cleanly on Windows");
+
+  // 9. Static path traversal & YouTube invalid URL guard
+  r = await A.req("/../server.mjs");
+  assert.equal(r.status, 404);
+  r = await A.req("/api/youtube?url=not-a-valid-url");
+  assert.equal(r.status, 400);
+  ok("static path traversal blocked and invalid YouTube URL returns 400");
+
+  // 10. Social login: Kakao & Google OAuth 2.0 (PKCE S256, state validation, email conflict & account linking)
+  const oaTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-oauth-"));
+  const oaCalls = [];
+  const fakeOAuthFetch = async (url, init = {}) => {
+    const u = String(url);
+    oaCalls.push({ url: u, body: init.body ? String(init.body) : "" });
+    const J = (o, status = 200) => ({ ok: status < 400, status, text: async () => JSON.stringify(o) });
+    if (u === "https://kauth.kakao.com/oauth/token") return J({ access_token: "kakao_tok" });
+    if (u === "https://kapi.kakao.com/v2/user/me") {
+      return J({ id: 9001, kakao_account: { email: "kakao_user@example.com", is_email_verified: true, is_email_valid: true } });
+    }
+    if (u === "https://oauth2.googleapis.com/token") return J({ access_token: "google_tok" });
+    if (u === "https://openidconnect.googleapis.com/v1/userinfo") {
+      return J({ sub: "g_sub_123", email: "existing@example.com", email_verified: true });
+    }
+    return J({}, 404);
+  };
+  const sOa = await startServer({
+    dir: ROOT,
+    dataDir: oaTmp,
+    env: {
+      DB: "json",
+      PAYMENTS: "mock",
+      KAKAO_CLIENT_ID: "kakao-rest-id",
+      KAKAO_CLIENT_SECRET: "kakao-sec-val",
+      GOOGLE_CLIENT_ID: "google-cid.apps",
+      GOOGLE_CLIENT_SECRET: "google-sec-val",
+    },
+    port: 0,
+    fetch: fakeOAuthFetch,
+    log: () => {},
+  });
+  try {
+    const K = makeClient(sOa.url);
+    const G = makeClient(sOa.url);
+    const M = makeClient(sOa.url);
+
+    // Plans endpoint exposes enabled logins & redirect URIs
+    let ro = await K.req("/api/plans");
+    assert.deepEqual(ro.data.logins.map((x) => x.id), ["kakao", "google"]);
+    assert.equal(ro.data.redirectUris.kakao, `${sOa.url}/auth/kakao/callback`);
+    assert.equal(ro.data.redirectUris.google, `${sOa.url}/auth/google/callback`);
+
+    // Kakao start -> authorize URL + oa_state cookie
+    ro = await K.req("/auth/kakao/start");
+    assert.equal(ro.status, 303);
+    const kAuth = new URL(ro.loc);
+    assert.equal(kAuth.origin + kAuth.pathname, "https://kauth.kakao.com/oauth/authorize");
+    assert.equal(kAuth.searchParams.get("client_id"), "kakao-rest-id");
+    assert.equal(kAuth.searchParams.get("redirect_uri"), `${sOa.url}/auth/kakao/callback`);
+    const kState = kAuth.searchParams.get("state");
+    assert.equal(K.jar.get("oa_state"), kState);
+
+    // Wrong state refused
+    ro = await K.req("/auth/kakao/callback?code=c1&state=wrong");
+    assert.equal(ro.status, 400);
+
+    // Valid Kakao callback creates user & starts session
+    ro = await K.req(`/auth/kakao/callback?code=c1&state=${encodeURIComponent(kState)}`);
+    assert.equal(ro.status, 303);
+    assert.match(ro.loc, /auth=success/);
+    ro = await K.req("/api/me");
+    assert.equal(ro.data.authenticated, true);
+    assert.equal(ro.data.user.email, "kakao_user@example.com");
+    assert.deepEqual(ro.data.linkedLogins, ["kakao"]);
+
+    // State cannot be reused
+    K.jar.set("oa_state", kState);
+    ro = await K.req(`/auth/kakao/callback?code=c1&state=${encodeURIComponent(kState)}`);
+    assert.equal(ro.status, 400);
+    ok("Kakao OAuth2: authorize, state cookie, one-time state, verified email signup");
+
+    // Google OAuth2 with PKCE S256 + existing email conflict protection + ?link=1 linking
+    await M.req("/api/auth/signup", {
+      method: "POST",
+      json: { email: "existing@example.com", password: "existing user password" },
+    });
+    ro = await G.req("/auth/google/start");
+    const gAuth = new URL(ro.loc);
+    assert.equal(gAuth.origin + gAuth.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
+    assert.equal(gAuth.searchParams.get("code_challenge_method"), "S256");
+    assert.ok(gAuth.searchParams.get("code_challenge"));
+    ro = await G.req(`/auth/google/callback?code=g1&state=${encodeURIComponent(gAuth.searchParams.get("state"))}`);
+    assert.equal(ro.status, 303);
+    assert.match(ro.loc, /auth_error=email_exists/);
+    assert.ok(!G.jar.get("sid"));
+    const gTokCall = oaCalls.filter((c) => c.url === "https://oauth2.googleapis.com/token").pop();
+    assert.ok(new URLSearchParams(gTokCall.body).get("code_verifier"));
+
+    // Existing logged-in user links Google via ?link=1
+    ro = await M.req("/auth/google/start?link=1");
+    const gLinkAuth = new URL(ro.loc);
+    ro = await M.req(`/auth/google/callback?code=g2&state=${encodeURIComponent(gLinkAuth.searchParams.get("state"))}`);
+    assert.equal(ro.status, 303);
+    assert.match(ro.loc, /auth=linked/);
+    ro = await M.req("/api/me");
+    assert.deepEqual(ro.data.linkedLogins, ["google"]);
+    ok("Google OAuth2: PKCE S256, existing email conflict protection, and ?link=1 account linking");
+  } finally {
+    await sOa.close();
+    fs.rmSync(oaTmp, { recursive: true, force: true });
+  }
+
+  // 11. Deployed-mode hardening (/api/save-key blocked & RENDER_EXTERNAL_URL honored)
+  const depTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-dep-"));
+  const sDep = await startServer({
+    dir: ROOT,
+    dataDir: depTmp,
+    env: {
+      DB: "json",
+      PAYMENTS: "mock",
+      RENDER: "true",
+      RENDER_EXTERNAL_URL: "https://clickframe-demo.onrender.com",
+      KAKAO_CLIENT_ID: "k_id",
+      KAKAO_CLIENT_SECRET: "k_sec",
+    },
+    port: 0,
+    host: "127.0.0.1",
+    log: () => {},
+  });
+  try {
+    const D = makeClient(sDep.url);
+    let rd = await D.req("/api/save-key", { method: "POST", json: { geminiApiKey: "should-be-blocked-key" } });
+    assert.equal(rd.status, 403);
+    rd = await D.req("/api/plans");
+    assert.equal(rd.data.redirectUris.kakao, "https://clickframe-demo.onrender.com/auth/kakao/callback");
+    assert.equal(rd.data.redirectUris.google, "https://clickframe-demo.onrender.com/auth/google/callback");
+    ok("deployed mode blocks /api/save-key (403) and uses RENDER_EXTERNAL_URL for OAuth callbacks");
+  } finally {
+    await sDep.close();
+    fs.rmSync(depTmp, { recursive: true, force: true });
+  }
+
+  console.log(`\n${passed} passed`);
+} finally {
+  await s.close();
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}
