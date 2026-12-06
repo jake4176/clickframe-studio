@@ -2,6 +2,7 @@ services:
   - type: web
     name: clickframe-studio
     runtime: node
+    branch: fullstack-backend
     plan: free
     buildCommand: ""
     startCommand: npm start
