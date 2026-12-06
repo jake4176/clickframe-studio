@@ -207,17 +207,17 @@
                 <button type="button" class="cf-rail-btn" data-mode="seo">
                   <span class="cf-rail-ico" aria-hidden="true">📈</span>
                   <span>유튜브 SEO 생성</span>
-                  <span class="cf-rail-tag cf-rail-tag-free">0 cr</span>
+                  <span class="cf-rail-tag cf-rail-tag-free">무료</span>
                 </button>
                 <button type="button" class="cf-rail-btn" data-mode="repurpose">
                   <span class="cf-rail-ico" aria-hidden="true">♻️</span>
                   <span>동영상 재활용</span>
-                  <span class="cf-rail-tag cf-rail-tag-free">5종</span>
+                  <span class="cf-rail-tag cf-rail-tag-free">무료</span>
                 </button>
                 <button type="button" class="cf-rail-btn" data-mode="clips">
                   <span class="cf-rail-ico" aria-hidden="true">✂️</span>
                   <span>AI 쇼츠 클립</span>
-                  <span class="cf-rail-tag cf-rail-tag-free">0 cr</span>
+                  <span class="cf-rail-tag cf-rail-tag-free">무료</span>
                 </button>
                 <button type="button" class="cf-rail-btn" data-mode="hooks">
                   <span class="cf-rail-ico" aria-hidden="true">⚡</span>
@@ -713,7 +713,7 @@
                   <div>
                     <span class="cf-eyebrow">CLICKFRAME STUDIO 3.0 · CREATOR COMMAND CENTER</span>
                     <h3>무엇부터 시작할까요?</h3>
-                    <p>경로 선택과 분석·SEO·리퍼포징은 무료(0 cr)이며, AI 썸네일 이미지 생성 시에만 크레딧이 사용됩니다.</p>
+                    <p>경로 선택과 분석·SEO·리퍼포징은 무료이며, AI 썸네일 이미지 생성 시에만 크레딧이 사용됩니다.</p>
                   </div>
                 </div>
 
@@ -753,13 +753,13 @@
                     <span class="cf-launch-ico">📈</span>
                     <strong>유튜브 SEO 제목·설명·챕터·태그 생성</strong>
                     <p>유튜브 링크나 주제만 넣으면 모바일 최적화 제목 5개, 설명문, 챕터, 검색 태그를 즉시 작성합니다.</p>
-                    <span class="cf-launch-meta">0 cr · 무료 무제한</span>
+                    <span class="cf-launch-meta">무료 · 제한 없음</span>
                   </button>
                   <button type="button" class="cf-launch-card" data-goto-mode="repurpose">
                     <span class="cf-launch-ico">♻️</span>
                     <strong>동영상 원소스 멀티유즈 (5개 채널)</strong>
                     <p>영상 1개를 블로그 글, 뉴스레터, 스레드/X/인스타, 카드뉴스, 60초 쇼츠 대본으로 즉시 변환합니다.</p>
-                    <span class="cf-launch-meta">0 cr · 5가지 포맷 지원</span>
+                    <span class="cf-launch-meta">무료 · 5가지 포맷 지원</span>
                   </button>
                 </div>
               </div>
@@ -822,6 +822,7 @@
                       <form id="cf-ed-form" class="cf-ed-form">
                         <textarea id="cf-ed-prompt" rows="3" placeholder="원하는 수정 내용을 자유롭게 적어 주세요 (예: 인물을 오른쪽 아래로 살짝 내리고, 배경에 은은한 시안 조명을 넣어 줘)"></textarea>
                         <button type="submit" id="cf-ed-run" class="cf-btn cf-btn-glow cf-btn-full">🪄 AI 정밀 편집 적용 (1 크레딧)</button>
+                        <button type="button" id="cf-ed-topup-cta" class="cf-credit-topup-cta" hidden>⚡ 크레딧이 모두 소진되었습니다 · 요금제 업그레이드</button>
                       </form>
                     </div>
                   </div>
@@ -900,6 +901,7 @@
                         <textarea id="cf-mk-direction" rows="3" placeholder="Vision AI 진단 약점을 보완한 개선 방향이 자동 입력됩니다..."></textarea>
                       </label>
                       <button type="button" id="cf-mk-gen-btn" class="cf-btn cf-btn-glow cf-btn-full">⚡ CTR 개선안 실사 생성 (1 크레딧)</button>
+                      <button type="button" id="cf-mk-topup-cta" class="cf-credit-topup-cta" hidden>⚡ 크레딧이 모두 소진되었습니다 · 요금제 업그레이드</button>
                       <div id="cf-mk-after-actions" class="cf-ed-bottom-bar" hidden>
                         <button type="button" id="cf-mk-open-feed" class="cf-mini-btn cf-mini-gold">▶ 5종 피드 배틀 비교</button>
                         <button type="button" id="cf-mk-download" class="cf-mini-btn">⬇ 개선안 PNG 저장</button>
@@ -913,7 +915,7 @@
               <div id="cf-panel-formula" class="cf-mode-panel" hidden>
                 <div class="cf-subpanel-head">
                   <div>
-                    <span class="cf-eyebrow">VISION AI REVERSE-ENGINEERING · 0 CR FREE</span>
+                    <span class="cf-eyebrow">VISION AI REVERSE-ENGINEERING · FREE</span>
                     <h3>채널 성공 공식 · 스타일 DNA 추출기</h3>
                     <p>잘 터진 유튜브 영상 링크나 참고 썸네일 이미지를 넣으면 색감·조명·구도·타이포·CTR 비결을 무료로 해부해 나만의 스타일 공식으로 저장합니다.</p>
                   </div>
@@ -935,9 +937,9 @@
               <div id="cf-panel-seo" class="cf-mode-panel" hidden>
                 <div class="cf-subpanel-head">
                   <div>
-                    <span class="cf-eyebrow">YOUTUBE SEO &amp; CTR PACKAGE · 0 CR FREE</span>
-                    <h3>유튜브 SEO 제목 · 설명 · 챕터 · 태그 생성기</h3>
-                    <p>유튜브 영상 링크나 주제만 넣으면 모바일 잘림 없는 클릭률 최적화 제목 5개, 설명문, 타임스탬프 챕터, 검색 태그를 무료로 완성합니다.</p>
+                    <span class="cf-eyebrow">YOUTUBE SEO &amp; CTR PACKAGE · FREE</span>
+                    <h3>유튜브 SEO 제목 · 설명 · 구성 · 태그 생성기</h3>
+                    <p>유튜브 영상 링크나 주제만 넣으면 모바일 잘림 없는 클릭률 최적화 제목 5개, 설명문, 챕터 구성 템플릿, 검색 태그를 무료로 완성합니다.</p>
                   </div>
                 </div>
 
@@ -950,20 +952,20 @@
                     <div class="cf-seg" id="cf-seo-mode" role="group">
                       <button type="button" class="cf-seg-btn active" data-seo-mode="both">제목 + 설명 전체</button>
                       <button type="button" class="cf-seg-btn" data-seo-mode="titles">제목 집중</button>
-                      <button type="button" class="cf-seg-btn" data-seo-mode="description">설명·챕터·태그</button>
+                      <button type="button" class="cf-seg-btn" data-seo-mode="description">설명·구성·태그</button>
                     </div>
-                    <button type="submit" id="cf-seo-submit" class="cf-btn cf-btn-glow">📈 SEO 패키지 생성 (무료 · 0 cr)</button>
+                    <button type="submit" id="cf-seo-submit" class="cf-btn cf-btn-glow">📈 SEO 패키지 생성 (무료)</button>
                   </div>
                 </form>
 
                 <div id="cf-seo-output" class="cf-seo-output" hidden></div>
               </div>
 
-              <!-- ==================== MODE 12: VIDEO REPURPOSING STUDIO (5 FORMATS, 0 CR) ==================== -->
+              <!-- ==================== MODE 12: VIDEO REPURPOSING STUDIO (5 FORMATS, FREE) ==================== -->
               <div id="cf-panel-repurpose" class="cf-mode-panel" hidden>
                 <div class="cf-subpanel-head">
                   <div>
-                    <span class="cf-eyebrow">ONE VIDEO → 5 CHANNELS · 0 CR FREE</span>
+                    <span class="cf-eyebrow">ONE VIDEO → 5 CHANNELS · FREE</span>
                     <h3>동영상 원소스 멀티유즈 스튜디오</h3>
                     <p>영상 링크나 주제 하나로 블로그 글, 이메일 뉴스레터, 스레드·X·인스타, 카드뉴스 5장, 60초 쇼츠 대본을 무료로 바로 발행 가능하게 변환합니다.</p>
                   </div>
@@ -982,17 +984,17 @@
                     <button type="button" class="cf-rp-card" data-rp-format="infographic"><strong>📊 카드뉴스 5장</strong><span>슬라이드별 카피·연출 · 무료</span></button>
                     <button type="button" class="cf-rp-card" data-rp-format="shorts_script"><strong>🎬 60초 쇼츠 대본</strong><span>3초 훅·타임코드 · 무료</span></button>
                   </div>
-                  <button type="submit" id="cf-rp-submit" class="cf-btn cf-btn-glow">♻️ 선택한 포맷으로 즉시 변환 (무료 · 0 cr)</button>
+                  <button type="submit" id="cf-rp-submit" class="cf-btn cf-btn-glow">♻️ 선택한 포맷으로 즉시 변환 (무료)</button>
                 </form>
 
                 <div id="cf-rp-output" class="cf-rp-output" hidden></div>
               </div>
 
-              <!-- ==================== MODE 13: AI VIRAL CLIP RADAR (0 CR FREE) ==================== -->
+              <!-- ==================== MODE 13: AI VIRAL CLIP RADAR (FREE) ==================== -->
               <div id="cf-panel-clips" class="cf-mode-panel" hidden>
                 <div class="cf-subpanel-head">
                   <div>
-                    <span class="cf-eyebrow">SHORTS · REELS · TIKTOK RADAR · 0 CR FREE</span>
+                    <span class="cf-eyebrow">SHORTS · REELS · TIKTOK RADAR · FREE</span>
                     <h3>AI 바이럴 쇼츠 클립 기획 레이더</h3>
                     <p>긴 영상 링크나 주제를 넣으면 가장 터질 4개의 9:16 숏폼 클립 훅·자막 스타일·화면 연출을 설계하고, 1클릭으로 9:16 쇼츠 커버까지 바로 연결합니다.</p>
                   </div>
@@ -1003,7 +1005,7 @@
                     <input type="url" id="cf-clips-url" placeholder="긴 유튜브 영상 URL 붙여넣기 (선택)" />
                     <input type="text" id="cf-clips-topic" placeholder="영상 주제 또는 핵심 대본 메모 입력..." />
                   </div>
-                  <button type="submit" id="cf-clips-submit" class="cf-btn cf-btn-glow">✂️ 바이럴 클립 4개 발굴 (무료 · 0 cr)</button>
+                  <button type="submit" id="cf-clips-submit" class="cf-btn cf-btn-glow">✂️ 바이럴 클립 4개 발굴 (무료)</button>
                 </form>
 
                 <div id="cf-clips-grid" class="cf-clips-grid"></div>

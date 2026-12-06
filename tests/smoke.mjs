@@ -642,11 +642,13 @@ try {
     assert.equal(rForm.data.formula.palette.length, 4);
     ok("Studio 3.0 Brand Kits (with SSRF guard) and Style DNA CRUD + extractor work");
 
-    // Growth Suite (0 cr FREE): SEO, Repurpose (5 formats), Clip Radar
+    // Growth Suite (무료): SEO (no fabricated timestamps!), Repurpose (5 formats), Clip Radar
     let rSeo = await U.req("/api/seo-generate", { method: "POST", json: { topic: "AI 썸네일 클릭률 올리기", lang: "ko" } });
     assert.equal(rSeo.status, 200);
     assert.equal(rSeo.data.ok, true);
     assert.ok(rSeo.data.seo.titles.length >= 3 && rSeo.data.seo.tags.length >= 5);
+    assert.ok(rSeo.data.seo.chapters[0].startsWith("[00:00]"));
+    assert.ok(rSeo.data.seo.chapters.slice(1).every((c) => c.startsWith("[MM:SS]")), "Chapters must use [MM:SS] placeholders, never fabricated timestamps");
     for (const fmt of ["blog", "newsletter", "social", "infographic", "shorts_script"]) {
       const rRp = await U.req("/api/repurpose", { method: "POST", json: { topic: "AI 썸네일 전략", format: fmt, lang: "ko" } });
       assert.equal(rRp.status, 200);
@@ -687,8 +689,35 @@ try {
     assert.match(p4, /Applied Visual Formula/);
     assert.ok(csrf4);
     ok("Studio 3.0 4-variant generation injects Product + Brand Kit + Style DNA and deducts 4 credits");
-  } finally {
+
+    // 15. Full server restart persistence test (library metadata + image files survive complete process restart!)
+    const savedBeforeRestart = (await U4.req("/api/library")).data.items;
+    assert.equal(savedBeforeRestart.length, 4);
+    const u4SidCookie = U4.jar.get("sid");
     await sAi.close();
+
+    const sAiRestarted = await startServer({
+      dir: ROOT,
+      dataDir: aiTmp,
+      env: { DB: "json", PAYMENTS: "mock", GEMINI_API_KEY: "test-fake-gemini-key-1234567890" },
+      port: 0,
+      fetch: fakeAiFetch,
+      log: () => {},
+    });
+    try {
+      const U4After = makeClient(sAiRestarted.url);
+      U4After.jar.set("sid", u4SidCookie);
+      const libAfterRestart = await U4After.req("/api/library");
+      assert.equal(libAfterRestart.status, 200);
+      assert.equal(libAfterRestart.data.items.length, 4);
+      const imgAfterRestart = await U4After.req(libAfterRestart.data.items[0].imageUrl);
+      assert.equal(imgAfterRestart.status, 200);
+      ok("server library & images survive a complete server shutdown and restart");
+    } finally {
+      await sAiRestarted.close();
+    }
+  } finally {
+    try { await sAi.close(); } catch {}
     fs.rmSync(aiTmp, { recursive: true, force: true });
   }
 

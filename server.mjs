@@ -257,31 +257,31 @@ function buildFallbackViralHooks(topic, lang = "ko") {
   const short = clean.split(/\s+/).slice(0, 3).join(" ");
   if (lang === "ko") {
     return [
-      { angle: "호기심 갭", videoTitle: `${clean}, 알고 보니 99%가 놓치고 있던 단 한 가지`, thumbText: "딱 1가지 차이", ctrBoost: "+34%" },
-      { angle: "숫자 · 증명", videoTitle: `${clean} 30일 직접 해보고 얻은 충격적인 결과 공개`, thumbText: "30일 실전 결과", ctrBoost: "+41%" },
-      { angle: "경고 · 반전", videoTitle: `아직도 ${clean} 이렇게 하세요? 지금 당장 멈춰야 하는 이유`, thumbText: "제발 멈추세요", ctrBoost: "+38%" },
-      { angle: "다큐 · 스토리", videoTitle: `바닥에서 시작해 ${clean} 하나로 인생이 바뀐 기록`, thumbText: "인생 역전 기록", ctrBoost: "+29%" },
-      { angle: "비교 · 대결", videoTitle: `${clean} 프로 vs 초보, 클릭률이 10배 차이나는 결정적 이유`, thumbText: "10배 차이 비결", ctrBoost: "+46%" },
-      { angle: "완벽 요약", videoTitle: `2026년 ${clean} 이거 하나로 끝냅니다 (핵심 압축판)`, thumbText: `${short.slice(0, 10)} 종결`, ctrBoost: "+31%" },
+      { angle: "호기심 갭", videoTitle: `${clean}, 알고 보니 99%가 놓치고 있던 단 한 가지`, thumbText: "딱 1가지 차이", ctrBoost: "호기심 자극" },
+      { angle: "숫자 · 증명", videoTitle: `${clean} 30일 직접 해보고 얻은 충격적인 결과 공개`, thumbText: "30일 실전 결과", ctrBoost: "경험·증명" },
+      { angle: "경고 · 반전", videoTitle: `아직도 ${clean} 이렇게 하세요? 지금 당장 멈춰야 하는 이유`, thumbText: "제발 멈추세요", ctrBoost: "손실 회피" },
+      { angle: "다큐 · 스토리", videoTitle: `바닥에서 시작해 ${clean} 하나로 인생이 바뀐 기록`, thumbText: "인생 역전 기록", ctrBoost: "스토리 몰입" },
+      { angle: "비교 · 대결", videoTitle: `${clean} 프로 vs 초보, 결과가 갈리는 결정적 이유`, thumbText: "프로의 차이", ctrBoost: "대비·비교" },
+      { angle: "완벽 요약", videoTitle: `2026년 ${clean} 이거 하나로 끝냅니다 (핵심 압축판)`, thumbText: `${short.slice(0, 10)} 종결`, ctrBoost: "핵심 압축" },
     ];
   }
   if (lang === "ja") {
     return [
-      { angle: "好奇心ギャップ", videoTitle: `${clean}で99%が見落としているたった1つの本質`, thumbText: "たった1つの差", ctrBoost: "+34%" },
-      { angle: "数字・実証", videoTitle: `${clean}を30日間ガチ検証した結果が衝撃すぎた`, thumbText: "30日間の真実", ctrBoost: "+41%" },
-      { angle: "警告・逆転", videoTitle: `まだ${clean}をこうやってる？今すぐやめるべき理由`, thumbText: "今すぐやめて", ctrBoost: "+38%" },
-      { angle: "ストーリー", videoTitle: `ゼロから${clean}だけで結果を出した全記録`, thumbText: "全記録を公開", ctrBoost: "+29%" },
-      { angle: "プロ比較", videoTitle: `${clean}プロと初心者の決定的な違いを徹底比較`, thumbText: "10倍の差", ctrBoost: "+46%" },
-      { angle: "完全まとめ", videoTitle: `【2026年最新】${clean}はこれ1本で完全攻略`, thumbText: "完全攻略", ctrBoost: "+31%" },
+      { angle: "好奇心ギャップ", videoTitle: `${clean}で99%が見落としているたった1つの本質`, thumbText: "たった1つの差", ctrBoost: "好奇心フック" },
+      { angle: "数字・実証", videoTitle: `${clean}を30日間ガチ検証した結果が衝撃すぎた`, thumbText: "30日間の真実", ctrBoost: "実測ベース" },
+      { angle: "警告・逆転", videoTitle: `まだ${clean}をこうやってる？今すぐやめるべき理由`, thumbText: "今すぐやめて", ctrBoost: "損失回避" },
+      { angle: "ストーリー", videoTitle: `ゼロから${clean}だけで結果を出した全記録`, thumbText: "全記録を公開", ctrBoost: "物語構成" },
+      { angle: "プロ比較", videoTitle: `${clean}プロと初心者の決定的な違いを徹底比較`, thumbText: "プロの差", ctrBoost: "対比構造" },
+      { angle: "完全まとめ", videoTitle: `【2026年最新】${clean}はこれ1本で完全攻略`, thumbText: "完全攻略", ctrBoost: "要点圧縮" },
     ];
   }
   return [
-    { angle: "Curiosity Gap", videoTitle: `The 1 Secret About ${clean} That 99% of Creators Miss`, thumbText: "THE 1% SECRET", ctrBoost: "+34%" },
-    { angle: "Proof & Numbers", videoTitle: `I Tested ${clean} for 30 Days — Here's What Actually Happened`, thumbText: "30-DAY PROOF", ctrBoost: "+41%" },
-    { angle: "Warning / Contrarian", videoTitle: `Stop Doing ${clean} Wrong (Do This Instead)`, thumbText: "STOP DOING THIS", ctrBoost: "+38%" },
-    { angle: "Founder Story", videoTitle: `How ${clean} Completely Changed My Channel From Zero`, thumbText: "ZERO TO PRO", ctrBoost: "+29%" },
-    { angle: "Pro vs Beginner", videoTitle: `${clean}: Beginner vs Pro (Why One Gets 10X More Clicks)`, thumbText: "10X MORE CLICKS", ctrBoost: "+46%" },
-    { angle: "Ultimate Guide", videoTitle: `${clean} Explained in One Video (2026 Playbook)`, thumbText: `${short.slice(0, 14).toUpperCase()}`, ctrBoost: "+31%" },
+    { angle: "Curiosity Gap", videoTitle: `The 1 Secret About ${clean} That 99% of Creators Miss`, thumbText: "THE 1% SECRET", ctrBoost: "Curiosity" },
+    { angle: "Proof & Numbers", videoTitle: `I Tested ${clean} for 30 Days — Here's What Actually Happened`, thumbText: "30-DAY PROOF", ctrBoost: "Proof-Led" },
+    { angle: "Warning / Contrarian", videoTitle: `Stop Doing ${clean} Wrong (Do This Instead)`, thumbText: "STOP DOING THIS", ctrBoost: "Contrarian" },
+    { angle: "Founder Story", videoTitle: `How ${clean} Completely Changed My Channel From Zero`, thumbText: "ZERO TO PRO", ctrBoost: "Narrative" },
+    { angle: "Pro vs Beginner", videoTitle: `${clean}: Beginner vs Pro (The Crucial Difference)`, thumbText: "PRO VS ROOKIE", ctrBoost: "Contrast" },
+    { angle: "Ultimate Guide", videoTitle: `${clean} Explained in One Video (2026 Playbook)`, thumbText: `${short.slice(0, 14).toUpperCase()}`, ctrBoost: "Playbook" },
   ];
 }
 
@@ -293,7 +293,7 @@ async function callGeminiViralHooks({ apiKey, topic, lang, fetchFn = globalThis.
     `Rules:`,
     `- "thumbText" MUST be 2-4 punchy words (under 18 characters) that complement the videoTitle without repeating it verbatim.`,
     `- "videoTitle" MUST be under 52 characters so it doesn't truncate on mobile.`,
-    `- Return ONLY valid JSON array of 6 objects with keys: angle, videoTitle, thumbText, ctrBoost (e.g. "+38%").`,
+    `- Return ONLY valid JSON array of 6 objects with keys: angle, videoTitle, thumbText, ctrBoost (a short honest psychology tag like "호기심 자극" or "Curiosity" — NEVER invent unverified percentage claims like "+38%").`,
   ].join("\n");
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -315,7 +315,7 @@ async function callGeminiViralHooks({ apiKey, topic, lang, fetchFn = globalThis.
     angle: String(x.angle || "Hook").slice(0, 28),
     videoTitle: String(x.videoTitle || topic).slice(0, 90),
     thumbText: String(x.thumbText || "").slice(0, 28),
-    ctrBoost: String(x.ctrBoost || "+32%").slice(0, 10),
+    ctrBoost: String(x.ctrBoost || "추천 전략").replace(/[+\-]?\d+%/g, "추천 전략").slice(0, 16),
   }));
 }
 

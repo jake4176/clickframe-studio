@@ -1145,6 +1145,7 @@ function syncActionButtons(isLoading = false) {
       ? (state.lang === "ko" ? "⚡ 크레딧이 모두 소진되었습니다 · 요금제 업그레이드" : "⚡ Out of credits · Upgrade plan")
       : (state.lang === "ko" ? `⚡ 남은 ${avail} cr · A/B/C 3안 생성을 위해 크레딧 충전하기` : `⚡ ${avail} cr left · Upgrade for A/B/C 3-variant`);
   }
+  window.CF3?.syncVariantPicker?.(isLoading);
 }
 
 function setLoading(isLoading, msgKey = "loadingMsg") {
@@ -2412,9 +2413,9 @@ function setWorkspaceMode(mode) {
     feed: dict.modeFeed || "Feed Battle",
     makeover: state.lang === "ko" ? "비포·애프터 채널 개선" : "Channel Makeover",
     formula: state.lang === "ko" ? "채널 성공 공식 · 스타일 DNA" : "Channel Style DNA",
-    seo: state.lang === "ko" ? "유튜브 SEO 생성기 (0 cr)" : "YouTube SEO Generator",
-    repurpose: state.lang === "ko" ? "동영상 원소스 멀티유즈 (5종)" : "Content Repurposing",
-    clips: state.lang === "ko" ? "AI 바이럴 쇼츠 클립 레이더" : "AI Shorts Clip Radar",
+    seo: state.lang === "ko" ? "유튜브 SEO 생성기 (무료)" : "YouTube SEO Generator",
+    repurpose: state.lang === "ko" ? "동영상 원소스 멀티유즈 (5종 · 무료)" : "Content Repurposing",
+    clips: state.lang === "ko" ? "AI 바이럴 쇼츠 클립 레이더 (무료)" : "AI Shorts Clip Radar",
     hooks: dict.modeHooks || "Title & Hooks",
     vault: dict.modeVault || "Face, Brand & Style Vault",
     library: dict.modeLibrary || "My Library & Collections",
@@ -2438,6 +2439,16 @@ function setWorkspaceMode(mode) {
     window.CF3?.syncHomeStats?.();
   } else if (mode === "settings") {
     window.CF3?.syncSettingsUI?.();
+  }
+
+  // Keep the newly opened panel's header & inputs cleanly visible below the sticky nav
+  // (prevents tall->short panel switches from stranding the user below the form in empty space)
+  const shell = document.querySelector(".cf-app-shell");
+  if (shell) {
+    const rect = shell.getBoundingClientRect();
+    if (rect.top < 74) {
+      window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 78), behavior: "instant" });
+    }
   }
 }
 
@@ -2731,7 +2742,7 @@ async function handleGenerateHooks(e) {
       <article class="cf-hook-card">
         <div class="cf-hook-top">
           <span class="cf-hook-angle">${escapeHtml(h.angle)}</span>
-          <span class="cf-hook-ctr">CTR ${escapeHtml(h.ctrBoost)}</span>
+          <span class="cf-hook-ctr">${escapeHtml(h.ctrBoost)}</span>
         </div>
         <div class="cf-hook-thumb-text">"${escapeHtml(h.thumbText)}"</div>
         <p class="cf-hook-video-title">${escapeHtml(h.videoTitle)}</p>

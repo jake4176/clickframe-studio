@@ -29,24 +29,24 @@
   ];
 
   const BLUEPRINTS_18 = [
-    { id: "bp1", cat: "doc", title: "미드나잇 창업자 다큐", tag: "CTR +42%", style: "cinema", expr: "intense", headline: "8년 만에 완성한 AI", scene: "어두운 밤 하이테크 개발실, 모니터 불빛과 따뜻한 골드 림라이트가 비추는 창업자 클로즈업, 35mm 다큐 포스터 구도", bg1: "#0f172a", bg2: "#1e1b4b", acc: "#f59e0b" },
-    { id: "bp2", cat: "tech", title: "플래그십 기기 언박싱 키노트", tag: "CTR +38%", style: "tech", expr: "confident", headline: "제조사가 숨긴 기능", scene: "매트 블랙 미니멀 스튜디오, 차가운 시안 림라이트, 손에 최신 디바이스를 들고 정면을 응시하는 선명한 클로즈업", bg1: "#090d16", bg2: "#164e63", acc: "#38bdf8" },
-    { id: "bp3", cat: "viral", title: "시안·골드 보색 충격 리액션", tag: "CTR +51%", style: "viral", expr: "shock", headline: "조회수 10배 비결", scene: "강렬한 일렉트릭 시안과 따뜻한 골드 보색 스튜디오 조명, 깊은 보케 배경, 놀란 표정의 초근접 인물 샷", bg1: "#082f49", bg2: "#451a03", acc: "#fbbf24" },
-    { id: "bp4", cat: "business", title: "월 매출 돌파 골드 에디토리얼", tag: "CTR +44%", style: "wealth", expr: "confident", headline: "혼자 월 1000만원", scene: "딥 에메랄드와 럭셔리 골드 조명 오피스, 부드러운 빛망울 배경, 자신감 있는 미소의 1인 창업가", bg1: "#022c22", bg2: "#14532d", acc: "#facc15" },
-    { id: "bp5", cat: "tech", title: "AI vs 인간 정면 대결 분할", tag: "CTR +47%", style: "viral", expr: "intense", headline: "AI가 이겼다", scene: "좌우 푸른 네온과 붉은 오렌지 조명이 대조되는 드라마틱 스튜디오, 중앙을 바라보는 강렬한 눈빛 클로즈업", bg1: "#172554", bg2: "#450a0a", acc: "#fb7185" },
-    { id: "bp6", cat: "doc", title: "단독 속보 매거진 커버", tag: "CTR +39%", style: "breaking", expr: "worried", headline: "지금 당장 멈추세요", scene: "강렬한 핀 스포트라이트와 크림슨 레드 포인트 조명, 진지하고 긴장감 넘치는 다큐멘터리 표지 톤", bg1: "#18181b", bg2: "#450a0a", acc: "#ef4444" },
-    { id: "bp7", cat: "vlog", title: "골든아워 감성 필름 브이로그", tag: "CTR +33%", style: "vlog", expr: "keep", headline: "혼자 떠난 7일", scene: "해 질 녘 따뜻한 황금빛 자연광, 35mm 필름 질감의 크리미한 보케 배경, 진정성 있는 미소", bg1: "#431407", bg2: "#1c1917", acc: "#fb923c" },
-    { id: "bp8", cat: "business", title: "실패 극복 반전 스토리", tag: "CTR +45%", style: "cinema", expr: "worried", headline: "전부 잃고 깨달았다", scene: "비 오는 밤 창가 옆 블루 톤 조명과 따뜻한 실내 램프 대비, 깊이 있는 표정의 인물 포트레이트", bg1: "#0c1524", bg2: "#1e293b", acc: "#60a5fa" },
-    { id: "bp9", cat: "tech", title: "데스크 셋업 프로 워크스페이스", tag: "CTR +36%", style: "tech", expr: "confident", headline: "생산성 5배 셋업", scene: "정돈된 미니멀 다크 데스크, 울트라와이드 모니터와 은은한 간접 조명, 고화질 광각 스튜디오 샷", bg1: "#111827", bg2: "#1f2937", acc: "#22d3ee" },
-    { id: "bp10", cat: "viral", title: "극적인 비포·애프터 증명", tag: "CTR +49%", style: "viral", expr: "shock", headline: "딱 1개 바꿨더니", scene: "왼쪽 어둡고 칙칙한 톤에서 오른쪽 눈부신 스튜디오 라이트로 극적 전환되는 배경, 놀라는 크리에이터", bg1: "#1e1b4b", bg2: "#064e3b", acc: "#34d399" },
-    { id: "bp11", cat: "business", title: "투자·경제 핵심 브리핑", tag: "CTR +41%", style: "wealth", expr: "intense", headline: "2026년 돈의 흐름", scene: "고급 야경 빌딩 스카이라인 아웃포커싱, 깔끔한 수트 차림과 골드 림라이트, 신뢰감 높은 구도", bg1: "#0f172a", bg2: "#1e3a8a", acc: "#eab308" },
-    { id: "bp12", cat: "doc", title: "심층 인터뷰 스튜디오", tag: "CTR +35%", style: "cinema", expr: "keep", headline: "아무도 몰랐던 진실", scene: "방송용 콘덴서 마이크와 따뜻한 텅스텐 백라이트, 깊이 있는 명암 대비의 영화적 인터뷰 샷", bg1: "#18181b", bg2: "#292524", acc: "#f59e0b" },
-    { id: "bp13", cat: "tech", title: "코딩·자동화 10분 종결", tag: "CTR +40%", style: "tech", expr: "confident", headline: "10분 만에 자동화", scene: "다크 모드 코드 에디터 빛이 얼굴에 은은히 반사되는 하이테크 작업실, 깔끔한 시안 포인트", bg1: "#090d16", bg2: "#1e1b4b", acc: "#818cf8" },
-    { id: "bp14", cat: "viral", title: "99%가 모르는 숨겨진 팁", tag: "CTR +46%", style: "viral", expr: "confident", headline: "99%가 모르는 비밀", scene: "어두운 배경 속 강렬한 퍼플·시안 네온 림라이트, 비밀을 알려주는 듯한 카리스마 있는 클로즈업", bg1: "#2e1065", bg2: "#0f172a", acc: "#c084fc" },
-    { id: "bp15", cat: "vlog", title: "도심 카페 1인 작업 루틴", tag: "CTR +32%", style: "vlog", expr: "keep", headline: "새벽 5시 루틴", scene: "아침 햇살이 쏟아지는 모던 카페 창가, 노트북과 커피, 따뜻하고 선명한 필름 색감", bg1: "#451a03", bg2: "#1f2937", acc: "#fcd34d" },
-    { id: "bp16", cat: "vlog", title: "숨은 여행지 시네마틱 가이드", tag: "CTR +37%", style: "vlog", expr: "shock", headline: "여긴 꼭 가야 합니다", scene: "장엄한 산과 바다가 펼쳐진 황금빛 파노라마 배경, 선명한 자연광 속 감탄하는 여행자 클로즈업", bg1: "#064e3b", bg2: "#0c4a6e", acc: "#2dd4bf" },
-    { id: "bp17", cat: "business", title: "초보 vs 프로 결정적 차이", tag: "CTR +48%", style: "breaking", expr: "intense", headline: "프로는 다르게 한다", scene: "극적인 고대비 스튜디오 키라이트, 날카로운 눈빛과 선명한 여백 구성의 에디토리얼 커버", bg1: "#111827", bg2: "#312e81", acc: "#60a5fa" },
-    { id: "bp18", cat: "doc", title: "30일 챌린지 완주 기록", tag: "CTR +43%", style: "cinema", expr: "confident", headline: "30일 직접 해봤다", scene: "땀과 성취감이 느껴지는 따뜻한 시네마 조명, 드라마틱한 얕은 심도와 강렬한 대비", bg1: "#1c1917", bg2: "#3f1d0b", acc: "#fb923c" },
+    { id: "bp1", cat: "doc", title: "미드나잇 창업자 다큐", tag: "고대비 림라이트", style: "cinema", expr: "intense", headline: "8년 만에 완성한 AI", scene: "어두운 밤 하이테크 개발실, 모니터 불빛과 따뜻한 골드 림라이트가 비추는 창업자 클로즈업, 35mm 다큐 포스터 구도", bg1: "#0f172a", bg2: "#1e1b4b", acc: "#f59e0b" },
+    { id: "bp2", cat: "tech", title: "플래그십 기기 언박싱 키노트", tag: "제품 포커스", style: "tech", expr: "confident", headline: "제조사가 숨긴 기능", scene: "매트 블랙 미니멀 스튜디오, 차가운 시안 림라이트, 손에 최신 디바이스를 들고 정면을 응시하는 선명한 클로즈업", bg1: "#090d16", bg2: "#164e63", acc: "#38bdf8" },
+    { id: "bp3", cat: "viral", title: "시안·골드 보색 충격 리액션", tag: "보색 대비", style: "viral", expr: "shock", headline: "조회수 10배 비결", scene: "강렬한 일렉트릭 시안과 따뜻한 골드 보색 스튜디오 조명, 깊은 보케 배경, 놀란 표정의 초근접 인물 샷", bg1: "#082f49", bg2: "#451a03", acc: "#fbbf24" },
+    { id: "bp4", cat: "business", title: "월 매출 돌파 골드 에디토리얼", tag: "골드 포인트", style: "wealth", expr: "confident", headline: "혼자 월 1000만원", scene: "딥 에메랄드와 럭셔리 골드 조명 오피스, 부드러운 빛망울 배경, 자신감 있는 미소의 1인 창업가", bg1: "#022c22", bg2: "#14532d", acc: "#facc15" },
+    { id: "bp5", cat: "tech", title: "AI vs 인간 정면 대결 분할", tag: "좌우 대결 구도", style: "viral", expr: "intense", headline: "AI가 이겼다", scene: "좌우 푸른 네온과 붉은 오렌지 조명이 대조되는 드라마틱 스튜디오, 중앙을 바라보는 강렬한 눈빛 클로즈업", bg1: "#172554", bg2: "#450a0a", acc: "#fb7185" },
+    { id: "bp6", cat: "doc", title: "단독 속보 매거진 커버", tag: "매거진 속보", style: "breaking", expr: "worried", headline: "지금 당장 멈추세요", scene: "강렬한 핀 스포트라이트와 크림슨 레드 포인트 조명, 진지하고 긴장감 넘치는 다큐멘터리 표지 톤", bg1: "#18181b", bg2: "#450a0a", acc: "#ef4444" },
+    { id: "bp7", cat: "vlog", title: "골든아워 감성 필름 브이로그", tag: "자연광 필름", style: "vlog", expr: "keep", headline: "혼자 떠난 7일", scene: "해 질 녘 따뜻한 황금빛 자연광, 35mm 필름 질감의 크리미한 보케 배경, 진정성 있는 미소", bg1: "#431407", bg2: "#1c1917", acc: "#fb923c" },
+    { id: "bp8", cat: "business", title: "실패 극복 반전 스토리", tag: "감정 클로즈업", style: "cinema", expr: "worried", headline: "전부 잃고 깨달았다", scene: "비 오는 밤 창가 옆 블루 톤 조명과 따뜻한 실내 램프 대비, 깊이 있는 표정의 인물 포트레이트", bg1: "#0c1524", bg2: "#1e293b", acc: "#60a5fa" },
+    { id: "bp9", cat: "tech", title: "데스크 셋업 프로 워크스페이스", tag: "데스크 광각", style: "tech", expr: "confident", headline: "생산성 5배 셋업", scene: "정돈된 미니멀 다크 데스크, 울트라와이드 모니터와 은은한 간접 조명, 고화질 광각 스튜디오 샷", bg1: "#111827", bg2: "#1f2937", acc: "#22d3ee" },
+    { id: "bp10", cat: "viral", title: "극적인 비포·애프터 증명", tag: "전후 대비 구도", style: "viral", expr: "shock", headline: "딱 1개 바꿨더니", scene: "왼쪽 어둡고 칙칙한 톤에서 오른쪽 눈부신 스튜디오 라이트로 극적 전환되는 배경, 놀라는 크리에이터", bg1: "#1e1b4b", bg2: "#064e3b", acc: "#34d399" },
+    { id: "bp11", cat: "business", title: "투자·경제 핵심 브리핑", tag: "비즈니스 브리핑", style: "wealth", expr: "intense", headline: "2026년 돈의 흐름", scene: "고급 야경 빌딩 스카이라인 아웃포커싱, 깔끔한 수트 차림과 골드 림라이트, 신뢰감 높은 구도", bg1: "#0f172a", bg2: "#1e3a8a", acc: "#eab308" },
+    { id: "bp12", cat: "doc", title: "심층 인터뷰 스튜디오", tag: "인터뷰 조명", style: "cinema", expr: "keep", headline: "아무도 몰랐던 진실", scene: "방송용 콘덴서 마이크와 따뜻한 텅스텐 백라이트, 깊이 있는 명암 대비의 영화적 인터뷰 샷", bg1: "#18181b", bg2: "#292524", acc: "#f59e0b" },
+    { id: "bp13", cat: "tech", title: "코딩·자동화 10분 종결", tag: "코드 네온", style: "tech", expr: "confident", headline: "10분 만에 자동화", scene: "다크 모드 코드 에디터 빛이 얼굴에 은은히 반사되는 하이테크 작업실, 깔끔한 시안 포인트", bg1: "#090d16", bg2: "#1e1b4b", acc: "#818cf8" },
+    { id: "bp14", cat: "viral", title: "99%가 모르는 숨겨진 팁", tag: "네온 림라이트", style: "viral", expr: "confident", headline: "99%가 모르는 비밀", scene: "어두운 배경 속 강렬한 퍼플·시안 네온 림라이트, 비밀을 알려주는 듯한 카리스마 있는 클로즈업", bg1: "#2e1065", bg2: "#0f172a", acc: "#c084fc" },
+    { id: "bp15", cat: "vlog", title: "도심 카페 1인 작업 루틴", tag: "모닝 자연광", style: "vlog", expr: "keep", headline: "새벽 5시 루틴", scene: "아침 햇살이 쏟아지는 모던 카페 창가, 노트북과 커피, 따뜻하고 선명한 필름 색감", bg1: "#451a03", bg2: "#1f2937", acc: "#fcd34d" },
+    { id: "bp16", cat: "vlog", title: "숨은 여행지 시네마틱 가이드", tag: "파노라마 자연광", style: "vlog", expr: "shock", headline: "여긴 꼭 가야 합니다", scene: "장엄한 산과 바다가 펼쳐진 황금빛 파노라마 배경, 선명한 자연광 속 감탄하는 여행자 클로즈업", bg1: "#064e3b", bg2: "#0c4a6e", acc: "#2dd4bf" },
+    { id: "bp17", cat: "business", title: "초보 vs 프로 결정적 차이", tag: "강조 스포트라이트", style: "breaking", expr: "intense", headline: "프로는 다르게 한다", scene: "극적인 고대비 스튜디오 키라이트, 날카로운 눈빛과 선명한 여백 구성의 에디토리얼 커버", bg1: "#111827", bg2: "#312e81", acc: "#60a5fa" },
+    { id: "bp18", cat: "doc", title: "30일 챌린지 완주 기록", tag: "다큐 35mm", style: "cinema", expr: "confident", headline: "30일 직접 해봤다", scene: "땀과 성취감이 느껴지는 따뜻한 시네마 조명, 드라마틱한 얕은 심도와 강렬한 대비", bg1: "#1c1917", bg2: "#3f1d0b", acc: "#fb923c" },
   ];
 
   let bpCat = "all";
@@ -131,8 +131,8 @@
     });
   }
 
-  /* ---------- COMPOSER UPGRADES: VARIANT COUNT (1/2/3/4) + PRODUCT PHOTO ---------- */
-  function syncVariantPicker() {
+  /* ---------- COMPOSER UPGRADES: VARIANT COUNT (1/2/3/4) + PRODUCT PHOTO + UNIFIED CREDIT GATING ---------- */
+  function syncVariantPicker(isLoading = false) {
     const avail = C.getAvailableCredits();
     const g1 = $("cf-gen-1");
     document.querySelectorAll(".cf-var-btn").forEach((b) => {
@@ -144,8 +144,28 @@
       g1.textContent = n === 1
         ? (state.lang === "ko" ? "✦ 실사 AI 썸네일 생성 (1 크레딧)" : "✦ Generate Real AI Cover (1 cr)")
         : (state.lang === "ko" ? `✦ 동일 인물 ${n}안 실사 생성 (${n} 크레딧)` : `✦ Generate ${n} Same-Person Variants (${n} cr)`);
-      g1.disabled = avail < n;
+      g1.disabled = isLoading || avail < n;
+      g1.title = avail < n ? `크레딧이 부족합니다 (남은 ${avail} cr / 필요 ${n} cr)` : "";
     }
+
+    // Unify 0-credit disabled state across AI Image Editor & Channel Makeover too!
+    const edRun = $("cf-ed-run");
+    const edTopup = $("cf-ed-topup-cta");
+    if (edRun) {
+      edRun.disabled = isLoading || avail < 1;
+      edRun.textContent = avail < 1 ? "🪄 AI 정밀 편집 적용 (크레딧 부족 · 0 cr)" : "🪄 AI 정밀 편집 적용 (1 크레딧)";
+      edRun.title = avail < 1 ? "크레딧이 부족합니다 (남은 0 cr / 필요 1 cr)" : "";
+    }
+    if (edTopup) edTopup.hidden = avail >= 1;
+
+    const mkGen = $("cf-mk-gen-btn");
+    const mkTopup = $("cf-mk-topup-cta");
+    if (mkGen) {
+      mkGen.disabled = isLoading || avail < 1;
+      mkGen.textContent = avail < 1 ? "⚡ CTR 개선안 실사 생성 (크레딧 부족 · 0 cr)" : "⚡ CTR 개선안 실사 생성 (1 크레딧)";
+      mkGen.title = avail < 1 ? "크레딧이 부족합니다 (남은 0 cr / 필요 1 cr)" : "";
+    }
+    if (mkTopup) mkTopup.hidden = avail >= 1;
   }
 
   function initComposerUpgrades() {
@@ -336,6 +356,7 @@
       } finally {
         btn.disabled = false;
         btn.textContent = origTxt;
+        syncVariantPicker(false);
       }
     });
 
@@ -348,6 +369,9 @@
         C.setWorkspaceMode("create");
       }
     });
+
+    $("cf-ed-topup-cta")?.addEventListener("click", () => C.openCheckoutModal("pro"));
+    $("cf-mk-topup-cta")?.addEventListener("click", () => C.openCheckoutModal("pro"));
 
     $("cf-ed-download")?.addEventListener("click", (e) => {
       e.preventDefault();
@@ -494,6 +518,7 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "⚡ CTR 개선안 실사 생성 (1 크레딧)";
+        syncVariantPicker(false);
       }
     });
 
@@ -520,7 +545,7 @@
     box.innerHTML = `
       <div class="cf-formula-card">
         <div>
-          <span class="cf-eyebrow">${data.source === "vision-ai" ? "VISION AI 스타일 해부 완료 · 0 CR" : "인스턴트 공식 분석 · 0 CR"}</span>
+          <span class="cf-eyebrow">${data.source === "vision-ai" ? "VISION AI 스타일 해부 완료 · 무료" : "인스턴트 공식 분석 · 무료"}</span>
           <h4 style="margin:6px 0 8px;font-size:18px">${escapeHtml(f.formulaName)}</h4>
           ${data.previewUrl ? `<img src="${escapeHtml(data.previewUrl)}" alt="Reference" style="width:100%;border-radius:10px;aspect-ratio:16/9;object-fit:cover;margin-bottom:8px" />` : ""}
           <div class="cf-formula-swatches">
@@ -578,7 +603,7 @@
         const d = await r.json();
         if (!r.ok || !d.ok) { showToast(d.error || "스타일 분석에 실패했습니다."); return; }
         renderFormulaResult(d);
-        showToast("채널 성공 공식 해부 완료! (무료 · 0 cr)");
+        showToast("채널 성공 공식 해부 완료! (무료)");
       } catch (err) {
         showToast(String(err?.message || err));
       } finally {
@@ -639,7 +664,7 @@
           <div class="cf-seo-block cf-seo-block-full">
             <div class="cf-card-head cf-card-head-between">
               <span>🎯 고클릭 유튜브 제목 후보 5선</span>
-              <span class="cf-rail-tag cf-rail-tag-free">0 cr 무료</span>
+              <span class="cf-rail-tag cf-rail-tag-free">무료</span>
             </div>
             ${(s.titles || []).map((t, i) => `
               <div class="cf-seo-title-row">
@@ -660,9 +685,10 @@
           </div>
           <div class="cf-seo-block">
             <div class="cf-card-head cf-card-head-between">
-              <span>⏱ 타임스탬프 챕터 &amp; 고정 댓글</span>
-              <button type="button" class="cf-mini-btn" id="cf-copy-seo-chap">챕터 복사</button>
+              <span>⏱ 추천 영상 구성 · 챕터 템플릿 (예시)</span>
+              <button type="button" class="cf-mini-btn" id="cf-copy-seo-chap">구성 복사</button>
             </div>
+            <p class="cf-fictional-note" style="margin:0">실제 영상 길이에 맞게 [MM:SS] 부분을 본인 영상 타임코드로 수정해 사용하세요.</p>
             <pre class="cf-seo-pre">${escapeHtml((s.chapters || []).join("\n"))}</pre>
             <div class="cf-seo-pre" style="font-size:12.5px"><strong>📌 추천 고정 댓글:</strong>\n${escapeHtml(s.pinnedComment || "")}</div>
           </div>
@@ -689,12 +715,12 @@
         $("cf-copy-seo-desc")?.addEventListener("click", () => copyText(s.description || "", "설명문을 복사했습니다!"));
         $("cf-copy-seo-chap")?.addEventListener("click", () => copyText((s.chapters || []).join("\n"), "챕터를 복사했습니다!"));
         $("cf-copy-seo-tags")?.addEventListener("click", () => copyText((s.tags || []).join(", "), "검색 태그를 복사했습니다!"));
-        showToast("유튜브 SEO 패키지 생성 완료! (0 cr 무료)");
+        showToast("유튜브 SEO 패키지 생성 완료! (무료)");
       } catch (err) {
         showToast(String(err?.message || err));
       } finally {
         btn.disabled = false;
-        btn.textContent = "📈 SEO 패키지 생성 (무료 · 0 cr)";
+        btn.textContent = "📈 SEO 패키지 생성 (무료)";
       }
     });
   }
@@ -741,12 +767,12 @@
           <pre class="cf-seo-pre">${escapeHtml(res.content || "")}</pre>
         `;
         $("cf-rp-copy-all")?.addEventListener("click", () => copyText(`${res.headline}\n\n${res.content}`, "변환된 콘텐츠 전체를 복사했습니다!"));
-        showToast("콘텐츠 원소스 멀티유즈 완료! (0 cr 무료)");
+        showToast("콘텐츠 원소스 멀티유즈 완료! (무료)");
       } catch (err) {
         showToast(String(err?.message || err));
       } finally {
         btn.disabled = false;
-        btn.textContent = "♻️ 선택한 포맷으로 즉시 변환 (무료 · 0 cr)";
+        btn.textContent = "♻️ 선택한 포맷으로 즉시 변환 (무료)";
       }
     });
   }
@@ -812,12 +838,12 @@
             if (clip) copyText(`${clip.title}\n훅: ${clip.hookLine}\n연출: ${clip.visualCue}`, "클립 기획을 복사했습니다!");
           });
         });
-        showToast("바이럴 쇼츠 클립 4개 발굴 완료! (0 cr 무료)");
+        showToast("바이럴 쇼츠 클립 4개 발굴 완료! (무료)");
       } catch (err) {
         grid.innerHTML = `<div class="cf-empty-box">${escapeHtml(String(err?.message || err))}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "✂️ 바이럴 클립 4개 발굴 (무료 · 0 cr)";
+        btn.textContent = "✂️ 바이럴 클립 4개 발굴 (무료)";
       }
     });
   }
