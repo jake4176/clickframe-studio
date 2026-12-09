@@ -769,11 +769,25 @@ export async function startServer({
   const rateBuckets = new Map();
   const guestIpFreeCap = Math.max(1, Number(env.GUEST_IP_FREE_CAP || 3));
   const freeAiRateLimitPerMin = Math.max(5, Number(env.FREE_AI_RPM || 30));
+  const trustProxy = env.TRUST_PROXY === "1" || env.TRUST_PROXY === "true" || (deployed && env.TRUST_PROXY !== "0");
+  const trustProxyHops = Math.max(1, Number(env.TRUST_PROXY_HOPS || 1));
 
   function getClientIp(req) {
-    const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-    const raw = xff || String(req.socket?.remoteAddress || "127.0.0.1").trim();
-    return raw.replace(/^::ffff:/i, "");
+    const socketIp = String(req.socket?.remoteAddress || "127.0.0.1").trim().replace(/^::ffff:/i, "");
+    if (!trustProxy) return socketIp;
+    const singleProxyIp = String(
+      req.headers["cf-connecting-ip"] || req.headers["true-client-ip"] || req.headers["fly-client-ip"] || ""
+    ).trim();
+    if (singleProxyIp) return singleProxyIp.replace(/^::ffff:/i, "");
+    const xffParts = String(req.headers["x-forwarded-for"] || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (xffParts.length) {
+      const idx = Math.max(0, xffParts.length - trustProxyHops);
+      return xffParts[idx].replace(/^::ffff:/i, "");
+    }
+    return socketIp;
   }
 
   function checkIpRateLimit(ipKey, bucket, limitPerMin = freeAiRateLimitPerMin) {

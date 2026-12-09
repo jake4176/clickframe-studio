@@ -29,30 +29,32 @@
   ];
 
   const BLUEPRINTS_18 = [
-    { id: "bp1", cat: "doc", title: "미드나잇 창업자 다큐", tag: "고대비 림라이트", style: "cinema", expr: "intense", headline: "8년 만에 완성한 AI", scene: "어두운 밤 하이테크 개발실, 모니터 불빛과 따뜻한 골드 림라이트가 비추는 창업자 클로즈업, 35mm 다큐 포스터 구도", bg1: "#0f172a", bg2: "#1e1b4b", acc: "#f59e0b" },
-    { id: "bp2", cat: "tech", title: "플래그십 기기 언박싱 키노트", tag: "제품 포커스", style: "tech", expr: "confident", headline: "제조사가 숨긴 기능", scene: "매트 블랙 미니멀 스튜디오, 차가운 시안 림라이트, 손에 최신 디바이스를 들고 정면을 응시하는 선명한 클로즈업", bg1: "#090d16", bg2: "#164e63", acc: "#38bdf8" },
-    { id: "bp3", cat: "viral", title: "시안·골드 보색 충격 리액션", tag: "보색 대비", style: "viral", expr: "shock", headline: "조회수 10배 비결", scene: "강렬한 일렉트릭 시안과 따뜻한 골드 보색 스튜디오 조명, 깊은 보케 배경, 놀란 표정의 초근접 인물 샷", bg1: "#082f49", bg2: "#451a03", acc: "#fbbf24" },
-    { id: "bp4", cat: "business", title: "월 매출 돌파 골드 에디토리얼", tag: "골드 포인트", style: "wealth", expr: "confident", headline: "혼자 월 1000만원", scene: "딥 에메랄드와 럭셔리 골드 조명 오피스, 부드러운 빛망울 배경, 자신감 있는 미소의 1인 창업가", bg1: "#022c22", bg2: "#14532d", acc: "#facc15" },
-    { id: "bp5", cat: "tech", title: "AI vs 인간 정면 대결 분할", tag: "좌우 대결 구도", style: "viral", expr: "intense", headline: "AI가 이겼다", scene: "좌우 푸른 네온과 붉은 오렌지 조명이 대조되는 드라마틱 스튜디오, 중앙을 바라보는 강렬한 눈빛 클로즈업", bg1: "#172554", bg2: "#450a0a", acc: "#fb7185" },
-    { id: "bp6", cat: "doc", title: "단독 속보 매거진 커버", tag: "매거진 속보", style: "breaking", expr: "worried", headline: "지금 당장 멈추세요", scene: "강렬한 핀 스포트라이트와 크림슨 레드 포인트 조명, 진지하고 긴장감 넘치는 다큐멘터리 표지 톤", bg1: "#18181b", bg2: "#450a0a", acc: "#ef4444" },
-    { id: "bp7", cat: "vlog", title: "골든아워 감성 필름 브이로그", tag: "자연광 필름", style: "vlog", expr: "keep", headline: "혼자 떠난 7일", scene: "해 질 녘 따뜻한 황금빛 자연광, 35mm 필름 질감의 크리미한 보케 배경, 진정성 있는 미소", bg1: "#431407", bg2: "#1c1917", acc: "#fb923c" },
-    { id: "bp8", cat: "business", title: "실패 극복 반전 스토리", tag: "감정 클로즈업", style: "cinema", expr: "worried", headline: "전부 잃고 깨달았다", scene: "비 오는 밤 창가 옆 블루 톤 조명과 따뜻한 실내 램프 대비, 깊이 있는 표정의 인물 포트레이트", bg1: "#0c1524", bg2: "#1e293b", acc: "#60a5fa" },
-    { id: "bp9", cat: "tech", title: "데스크 셋업 프로 워크스페이스", tag: "데스크 광각", style: "tech", expr: "confident", headline: "생산성 5배 셋업", scene: "정돈된 미니멀 다크 데스크, 울트라와이드 모니터와 은은한 간접 조명, 고화질 광각 스튜디오 샷", bg1: "#111827", bg2: "#1f2937", acc: "#22d3ee" },
-    { id: "bp10", cat: "viral", title: "극적인 비포·애프터 증명", tag: "전후 대비 구도", style: "viral", expr: "shock", headline: "딱 1개 바꿨더니", scene: "왼쪽 어둡고 칙칙한 톤에서 오른쪽 눈부신 스튜디오 라이트로 극적 전환되는 배경, 놀라는 크리에이터", bg1: "#1e1b4b", bg2: "#064e3b", acc: "#34d399" },
-    { id: "bp11", cat: "business", title: "투자·경제 핵심 브리핑", tag: "비즈니스 브리핑", style: "wealth", expr: "intense", headline: "2026년 돈의 흐름", scene: "고급 야경 빌딩 스카이라인 아웃포커싱, 깔끔한 수트 차림과 골드 림라이트, 신뢰감 높은 구도", bg1: "#0f172a", bg2: "#1e3a8a", acc: "#eab308" },
-    { id: "bp12", cat: "doc", title: "심층 인터뷰 스튜디오", tag: "인터뷰 조명", style: "cinema", expr: "keep", headline: "아무도 몰랐던 진실", scene: "방송용 콘덴서 마이크와 따뜻한 텅스텐 백라이트, 깊이 있는 명암 대비의 영화적 인터뷰 샷", bg1: "#18181b", bg2: "#292524", acc: "#f59e0b" },
-    { id: "bp13", cat: "tech", title: "코딩·자동화 10분 종결", tag: "코드 네온", style: "tech", expr: "confident", headline: "10분 만에 자동화", scene: "다크 모드 코드 에디터 빛이 얼굴에 은은히 반사되는 하이테크 작업실, 깔끔한 시안 포인트", bg1: "#090d16", bg2: "#1e1b4b", acc: "#818cf8" },
-    { id: "bp14", cat: "viral", title: "99%가 모르는 숨겨진 팁", tag: "네온 림라이트", style: "viral", expr: "confident", headline: "99%가 모르는 비밀", scene: "어두운 배경 속 강렬한 퍼플·시안 네온 림라이트, 비밀을 알려주는 듯한 카리스마 있는 클로즈업", bg1: "#2e1065", bg2: "#0f172a", acc: "#c084fc" },
-    { id: "bp15", cat: "vlog", title: "도심 카페 1인 작업 루틴", tag: "모닝 자연광", style: "vlog", expr: "keep", headline: "새벽 5시 루틴", scene: "아침 햇살이 쏟아지는 모던 카페 창가, 노트북과 커피, 따뜻하고 선명한 필름 색감", bg1: "#451a03", bg2: "#1f2937", acc: "#fcd34d" },
-    { id: "bp16", cat: "vlog", title: "숨은 여행지 시네마틱 가이드", tag: "파노라마 자연광", style: "vlog", expr: "shock", headline: "여긴 꼭 가야 합니다", scene: "장엄한 산과 바다가 펼쳐진 황금빛 파노라마 배경, 선명한 자연광 속 감탄하는 여행자 클로즈업", bg1: "#064e3b", bg2: "#0c4a6e", acc: "#2dd4bf" },
-    { id: "bp17", cat: "business", title: "초보 vs 프로 결정적 차이", tag: "강조 스포트라이트", style: "breaking", expr: "intense", headline: "프로는 다르게 한다", scene: "극적인 고대비 스튜디오 키라이트, 날카로운 눈빛과 선명한 여백 구성의 에디토리얼 커버", bg1: "#111827", bg2: "#312e81", acc: "#60a5fa" },
-    { id: "bp18", cat: "doc", title: "30일 챌린지 완주 기록", tag: "다큐 35mm", style: "cinema", expr: "confident", headline: "30일 직접 해봤다", scene: "땀과 성취감이 느껴지는 따뜻한 시네마 조명, 드라마틱한 얕은 심도와 강렬한 대비", bg1: "#1c1917", bg2: "#3f1d0b", acc: "#fb923c" },
+    { id: "bp1", cat: "doc", title: "미드나잇 창업자 다큐", titleEn: "Midnight Founder Doc", tag: "고대비 림라이트", tagEn: "High-Contrast Rim", style: "cinema", expr: "intense", headline: "8년 만에 완성한 AI", headlineEn: "BUILT IN 8 YEARS", scene: "어두운 밤 하이테크 개발실, 모니터 불빛과 따뜻한 골드 림라이트가 비추는 창업자 클로즈업, 35mm 다큐 포스터 구도", sceneEn: "Midnight developer studio lit by glowing monitors and warm gold rim light, shallow 35mm documentary close-up", bg1: "#0f172a", bg2: "#1e1b4b", acc: "#f59e0b" },
+    { id: "bp2", cat: "tech", title: "플래그십 기기 언박싱 키노트", titleEn: "Flagship Tech Keynote", tag: "제품 포커스", tagEn: "Product Focus", style: "tech", expr: "confident", headline: "제조사가 숨긴 기능", headlineEn: "HIDDEN UPGRADE", scene: "매트 블랙 미니멀 스튜디오, 차가운 시안 림라이트, 손에 최신 디바이스를 들고 정면을 응시하는 선명한 클로즈업", sceneEn: "Matte obsidian tech studio, crisp cyan rim light, holding flagship hardware with direct eye contact", bg1: "#090d16", bg2: "#164e63", acc: "#38bdf8" },
+    { id: "bp3", cat: "viral", title: "시안·골드 보색 충격 리액션", titleEn: "Cyan-Gold Shock Reaction", tag: "보색 대비", tagEn: "Color Contrast", style: "viral", expr: "shock", headline: "조회수 10배 비결", headlineEn: "10X RESULTS", scene: "강렬한 일렉트릭 시안과 따뜻한 골드 보색 스튜디오 조명, 깊은 보케 배경, 놀란 표정의 초근접 인물 샷", sceneEn: "Electric cyan and warm gold complementary studio lighting, deep bokeh, expressive wide-eyed close-up", bg1: "#082f49", bg2: "#451a03", acc: "#fbbf24" },
+    { id: "bp4", cat: "business", title: "월 매출 돌파 골드 에디토리얼", titleEn: "Gold Revenue Editorial", tag: "골드 포인트", tagEn: "Gold Accent", style: "wealth", expr: "confident", headline: "혼자 월 1000만원", headlineEn: "$10K SOLO APP", scene: "딥 에메랄드와 럭셔리 골드 조명 오피스, 부드러운 빛망울 배경, 자신감 있는 미소의 1인 창업가", sceneEn: "Deep emerald and warm gold studio office lighting, soft background bokeh, confident solo founder portrait", bg1: "#022c22", bg2: "#14532d", acc: "#facc15" },
+    { id: "bp5", cat: "tech", title: "AI vs 인간 정면 대결 분할", titleEn: "AI vs Human Split Frame", tag: "좌우 대결 구도", tagEn: "Split Duel", style: "viral", expr: "intense", headline: "AI가 이겼다", headlineEn: "AI WON THIS", scene: "좌우 푸른 네온과 붉은 오렌지 조명이 대조되는 드라마틱 스튜디오, 중앙을 바라보는 강렬한 눈빛 클로즈업", sceneEn: "Split cool blue and fiery amber studio key lighting, intense centered gaze with dramatic contrast", bg1: "#172554", bg2: "#450a0a", acc: "#fb7185" },
+    { id: "bp6", cat: "doc", title: "단독 속보 매거진 커버", titleEn: "Breaking Magazine Cover", tag: "매거진 속보", tagEn: "Editorial Cover", style: "breaking", expr: "worried", headline: "지금 당장 멈추세요", headlineEn: "STOP DOING THIS", scene: "강렬한 핀 스포트라이트와 크림슨 레드 포인트 조명, 진지하고 긴장감 넘치는 다큐멘터리 표지 톤", sceneEn: "Hard spotlight with subtle crimson edge glow, serious tense documentary magazine cover lighting", bg1: "#18181b", bg2: "#450a0a", acc: "#ef4444" },
+    { id: "bp7", cat: "vlog", title: "골든아워 감성 필름 브이로그", titleEn: "Golden-Hour Film Vlog", tag: "자연광 필름", tagEn: "Warm Film", style: "vlog", expr: "keep", headline: "혼자 떠난 7일", headlineEn: "7 DAYS SOLO", scene: "해 질 녘 따뜻한 황금빛 자연광, 35mm 필름 질감의 크리미한 보케 배경, 진정성 있는 미소", sceneEn: "Warm golden-hour natural sunset glow, creamy 35mm film bokeh backdrop, authentic relaxed smile", bg1: "#431407", bg2: "#1c1917", acc: "#fb923c" },
+    { id: "bp8", cat: "business", title: "실패 극복 반전 스토리", titleEn: "Comeback Turning Point", tag: "감정 클로즈업", tagEn: "Emotional Close-up", style: "cinema", expr: "worried", headline: "전부 잃고 깨달았다", headlineEn: "LOST IT ALL", scene: "비 오는 밤 창가 옆 블루 톤 조명과 따뜻한 실내 램프 대비, 깊이 있는 표정의 인물 포트레이트", sceneEn: "Rainy night window cool blue light contrasted with warm indoor lamp, reflective close-up portrait", bg1: "#0c1524", bg2: "#1e293b", acc: "#60a5fa" },
+    { id: "bp9", cat: "tech", title: "데스크 셋업 프로 워크스페이스", titleEn: "Pro Desk Setup Tour", tag: "데스크 광각", tagEn: "Wide Workspace", style: "tech", expr: "confident", headline: "생산성 5배 셋업", headlineEn: "5X DESK SETUP", scene: "정돈된 미니멀 다크 데스크, 울트라와이드 모니터와 은은한 간접 조명, 고화질 광각 스튜디오 샷", sceneEn: "Minimal dark creator desk setup, ultrawide monitor with clean bias lighting, crisp wide studio angle", bg1: "#111827", bg2: "#1f2937", acc: "#22d3ee" },
+    { id: "bp10", cat: "viral", title: "극적인 비포·애프터 증명", titleEn: "Before vs After Shift", tag: "전후 대비 구도", tagEn: "Before/After", style: "viral", expr: "shock", headline: "딱 1개 바꿨더니", headlineEn: "ONE BIG SHIFT", scene: "왼쪽 어둡고 칙칙한 톤에서 오른쪽 눈부신 스튜디오 라이트로 극적 전환되는 배경, 놀라는 크리에이터", sceneEn: "Moody left backdrop transitioning to crisp vivid right studio lighting, amazed creator close-up", bg1: "#1e1b4b", bg2: "#064e3b", acc: "#34d399" },
+    { id: "bp11", cat: "business", title: "투자·경제 핵심 브리핑", titleEn: "Market Briefing Portrait", tag: "비즈니스 브리핑", tagEn: "Executive Brief", style: "wealth", expr: "intense", headline: "2026년 돈의 흐름", headlineEn: "2026 MONEY SHIFT", scene: "고급 야경 빌딩 스카이라인 아웃포커싱, 깔끔한 수트 차림과 골드 림라이트, 신뢰감 높은 구도", sceneEn: "Soft night city skyline bokeh, sharp tailored jacket with warm gold rim light, authoritative framing", bg1: "#0f172a", bg2: "#1e3a8a", acc: "#eab308" },
+    { id: "bp12", cat: "doc", title: "심층 인터뷰 스튜디오", titleEn: "Deep-Dive Interview", tag: "인터뷰 조명", tagEn: "Studio Interview", style: "cinema", expr: "keep", headline: "아무도 몰랐던 진실", headlineEn: "UNTOLD TRUTH", scene: "방송용 콘덴서 마이크와 따뜻한 텅스텐 백라이트, 깊이 있는 명암 대비의 영화적 인터뷰 샷", sceneEn: "Broadcast condenser mic with warm tungsten backlight, rich chiaroscuro cinema interview frame", bg1: "#18181b", bg2: "#292524", acc: "#f59e0b" },
+    { id: "bp13", cat: "tech", title: "코딩·자동화 10분 종결", titleEn: "10-Min Automation Build", tag: "코드 네온", tagEn: "Code Neon", style: "tech", expr: "confident", headline: "10분 만에 자동화", headlineEn: "10-MIN AUTOMATION", scene: "다크 모드 코드 에디터 빛이 얼굴에 은은히 반사되는 하이테크 작업실, 깔끔한 시안 포인트", sceneEn: "Dark code editor glow reflecting softly in a sleek studio, subtle cyan rim highlights", bg1: "#090d16", bg2: "#1e1b4b", acc: "#818cf8" },
+    { id: "bp14", cat: "viral", title: "99%가 모르는 숨겨진 팁", titleEn: "The 1% Hidden Tip", tag: "네온 림라이트", tagEn: "Neon Rim", style: "viral", expr: "confident", headline: "99%가 모르는 비밀", headlineEn: "THE 1% SECRET", scene: "어두운 배경 속 강렬한 퍼플·시안 네온 림라이트, 비밀을 알려주는 듯한 카리스마 있는 클로즈업", sceneEn: "Dark studio with vivid violet and cyan edge rim light, charismatic confident close-up gaze", bg1: "#2e1065", bg2: "#0f172a", acc: "#c084fc" },
+    { id: "bp15", cat: "vlog", title: "도심 카페 1인 작업 루틴", titleEn: "5AM Cafe Work Routine", tag: "모닝 자연광", tagEn: "Morning Light", style: "vlog", expr: "keep", headline: "새벽 5시 루틴", headlineEn: "5AM ROUTINE", scene: "아침 햇살이 쏟아지는 모던 카페 창가, 노트북과 커피, 따뜻하고 선명한 필름 색감", sceneEn: "Crisp morning sunlight by a modern cafe window, laptop and coffee, warm natural film grade", bg1: "#451a03", bg2: "#1f2937", acc: "#fcd34d" },
+    { id: "bp16", cat: "vlog", title: "숨은 여행지 시네마틱 가이드", titleEn: "Hidden Travel Guide", tag: "파노라마 자연광", tagEn: "Scenic Panorama", style: "vlog", expr: "shock", headline: "여긴 꼭 가야 합니다", headlineEn: "MUST-SEE PLACE", scene: "장엄한 산과 바다가 펼쳐진 황금빛 파노라마 배경, 선명한 자연광 속 감탄하는 여행자 클로즈업", sceneEn: "Sweeping golden mountain and ocean horizon, crisp natural sunlight on an amazed traveler close-up", bg1: "#064e3b", bg2: "#0c4a6e", acc: "#2dd4bf" },
+    { id: "bp17", cat: "business", title: "초보 vs 프로 결정적 차이", titleEn: "Beginner vs Pro Contrast", tag: "강조 스포트라이트", tagEn: "Spotlight Focus", style: "breaking", expr: "intense", headline: "프로는 다르게 한다", headlineEn: "PRO VS ROOKIE", scene: "극적인 고대비 스튜디오 키라이트, 날카로운 눈빛과 선명한 여백 구성의 에디토리얼 커버", sceneEn: "High-contrast studio key light, sharp focused gaze with clean negative space for bold headline", bg1: "#111827", bg2: "#312e81", acc: "#60a5fa" },
+    { id: "bp18", cat: "doc", title: "30일 챌린지 완주 기록", titleEn: "30-Day Challenge Log", tag: "다큐 35mm", tagEn: "35mm Doc", style: "cinema", expr: "confident", headline: "30일 직접 해봤다", headlineEn: "30-DAY TEST", scene: "땀과 성취감이 느껴지는 따뜻한 시네마 조명, 드라마틱한 얕은 심도와 강렬한 대비", sceneEn: "Warm cinematic achievement lighting, dramatic shallow depth of field and crisp editorial contrast", bg1: "#1c1917", bg2: "#3f1d0b", acc: "#fb923c" },
   ];
 
   let bpCat = "all";
   let bpQuery = "";
 
-  function makeBlueprintSvg(bp) {
+  function makeBlueprintSvg(bp, isKo = true) {
+    const tagTxt = isKo ? bp.tag : (bp.tagEn || bp.tag);
+    const hlTxt = isKo ? bp.headline : (bp.headlineEn || bp.headline);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
       <defs>
         <linearGradient id="bg_${bp.id}" x1="0" y1="0" x2="1" y2="1">
@@ -64,9 +66,9 @@
       <circle cx="495" cy="190" r="130" fill="${bp.acc}" opacity="0.20"/>
       <circle cx="495" cy="160" r="56" fill="#e2e8f0" opacity="0.22"/>
       <path d="M405 340 C405 260 585 260 585 340 Z" fill="#e2e8f0" opacity="0.16"/>
-      <rect x="34" y="42" width="110" height="28" rx="14" fill="${bp.acc}" opacity="0.24"/>
-      <text x="89" y="61" fill="${bp.acc}" font-family="sans-serif" font-size="14" font-weight="800" text-anchor="middle">${bp.tag}</text>
-      <text x="36" y="178" fill="#ffffff" font-family="sans-serif" font-size="42" font-weight="900">${bp.headline}</text>
+      <rect x="34" y="42" width="136" height="28" rx="14" fill="${bp.acc}" opacity="0.24"/>
+      <text x="102" y="61" fill="${bp.acc}" font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle">${tagTxt}</text>
+      <text x="36" y="178" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="900">${hlTxt}</text>
       <rect x="36" y="206" width="170" height="6" rx="3" fill="${bp.acc}"/>
       <text x="36" y="322" fill="#94a3b8" font-family="sans-serif" font-size="14" font-weight="700">CLICKFRAME BLUEPRINT · ${bp.style.toUpperCase()}</text>
     </svg>`;
@@ -90,7 +92,7 @@
     const list = BLUEPRINTS_18.filter((bp) => {
       if (bpCat !== "all" && bp.cat !== bpCat) return false;
       if (!q) return true;
-      return `${bp.title} ${bp.headline} ${bp.scene} ${bp.style}`.toLowerCase().includes(q);
+      return `${bp.title} ${bp.titleEn} ${bp.headline} ${bp.headlineEn} ${bp.scene} ${bp.sceneEn} ${bp.style}`.toLowerCase().includes(q);
     });
 
     if (!list.length) {
@@ -101,17 +103,20 @@
     grid.innerHTML = list.map((bp) => {
       const catObj = BP_CATEGORIES.find((x) => x.id === bp.cat);
       const catLabel = catObj ? (isKo ? catObj.ko : catObj.en) : bp.cat;
+      const bpTitle = isKo ? bp.title : (bp.titleEn || bp.title);
+      const bpScene = isKo ? bp.scene : (bp.sceneEn || bp.scene);
+      const bpTag = isKo ? bp.tag : (bp.tagEn || bp.tag);
       return `
       <article class="cf-bp-card">
         <div class="cf-bp-thumb">
-          <img src="${makeBlueprintSvg(bp)}" alt="${escapeHtml(bp.title)}" />
+          <img src="${makeBlueprintSvg(bp, isKo)}" alt="${escapeHtml(bpTitle)}" />
           <span class="cf-bp-cat-badge">${escapeHtml(catLabel)}</span>
         </div>
         <div class="cf-bp-body">
-          <strong>${escapeHtml(bp.title)}</strong>
-          <p>${escapeHtml(bp.scene)}</p>
+          <strong>${escapeHtml(bpTitle)}</strong>
+          <p>${escapeHtml(bpScene)}</p>
           <div class="cf-bp-footer">
-            <span class="cf-bp-tag">${escapeHtml(bp.tag)}</span>
+            <span class="cf-bp-tag">${escapeHtml(bpTag)}</span>
             <button type="button" class="cf-mini-btn cf-mini-gold" data-apply-bp="${bp.id}">${isKo ? "✦ 스튜디오에 적용 · 무료" : "✦ Apply to Studio · Free"}</button>
           </div>
         </div>
@@ -123,15 +128,16 @@
       btn.addEventListener("click", () => {
         const bp = BLUEPRINTS_18.find((x) => x.id === btn.dataset.applyBp);
         if (!bp) return;
-        $("cf-headline").value = bp.headline;
-        $("cf-scene").value = bp.scene;
+        const ko = state.lang === "ko";
+        $("cf-headline").value = ko ? bp.headline : (bp.headlineEn || bp.headline);
+        $("cf-scene").value = ko ? bp.scene : (bp.sceneEn || bp.scene);
         state.style = bp.style;
         state.expression = bp.expr;
         C.syncHeadlineWordTip();
         C.renderStyleChips();
         C.renderExprChips();
         C.setWorkspaceMode("create");
-        showToast(`"${bp.title}" 블루프린트를 스튜디오에 적용했습니다! (무료)`);
+        showToast(ko ? `"${bp.title}" 블루프린트를 스튜디오에 적용했습니다! (무료)` : `Applied "${bp.titleEn || bp.title}" blueprint to Studio! (Free)`);
       });
     });
   }

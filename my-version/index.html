@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; CTR Lab</title>
-  <meta name="description" content="Create photorealistic 16:9 & 9:16 YouTube thumbnails with ClickFrame Vision AI — preserve your exact face, paint localized brush edits, run 0–100 CTR diagnostics, and battle real competitors in 5 YouTube feed views." />
+  <title>ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; Feed Battle</title>
+  <meta name="description" content="Create photorealistic 16:9 &amp; 9:16 YouTube covers inspired by your face — generate consistent A/B/C variants, paint localized brush edits, run Vision AI visual checks, and compare across 5 YouTube feed contexts." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; CTR Lab" />
-  <meta property="og:description" content="Upload your face or YouTube link, generate 3 photorealistic A/B/C covers, diagnose CTR 0–100, and test across 5 real YouTube contexts." />
+  <meta property="og:title" content="ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; Feed Battle" />
+  <meta property="og:description" content="Upload a face photo or YouTube link, generate 3 photorealistic A/B/C covers, run AI visual readability checks, and test across 5 real YouTube contexts." />
   <meta property="og:image" content="./sample-ai.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="./sample-ai.jpg" />
@@ -46,7 +46,7 @@
       </nav>
 
       <div class="cf-nav-actions">
-        <button type="button" id="cf-theme-toggle" class="cf-icon-btn" aria-label="Toggle Light/Dark Theme" title="다크 / 라이트 테마 전환">
+        <button type="button" id="cf-theme-toggle" class="cf-icon-btn" aria-label="Toggle Light/Dark Theme" title="Toggle Dark / Light Theme">
           <span id="cf-theme-icon" aria-hidden="true">☀️</span>
         </button>
 
@@ -261,51 +261,14 @@
               <!-- ==================== MODE 1: AI CREATE & REFINE ==================== -->
               <div id="cf-panel-create" class="cf-mode-panel">
                 <div class="cf-studio-grid">
-                  <!-- LEFT: PRO COMPOSER -->
+                  <!-- LEFT: STREAMLINED ABOVE-THE-FOLD COMPOSER -->
                   <aside class="cf-composer" aria-label="AI Thumbnail Composer">
-                    <!-- 1. FACE / VIDEO REFERENCE + QUICK VAULT -->
-                    <div class="cf-card">
+                    <!-- 1. CORE PROMPT + ART DIRECTION + GENERATE (VISIBLE ABOVE THE FOLD) -->
+                    <div class="cf-card cf-primary-create-card">
                       <div class="cf-card-head cf-card-head-between">
                         <div>
                           <span class="cf-step-badge">1</span>
-                          <span data-i18n="step1Title">Face Photo or Video Link (Optional)</span>
-                        </div>
-                        <button type="button" id="cf-save-face-quick" class="cf-link-btn" hidden data-i18n="btnSaveFace">+ Save to Vault</button>
-                      </div>
-
-                      <div class="cf-dropzone" id="cf-dropzone">
-                        <label for="cf-face-input" class="cf-drop-label">
-                          <strong data-i18n="dropTitle">+ Drop Your Face / Reference Photo</strong>
-                          <span data-i18n="dropSub">Up to 2 photos · Preserves your exact identity</span>
-                          <input type="file" id="cf-face-input" accept="image/*" multiple hidden />
-                        </label>
-                        <div id="cf-ref-thumbs" class="cf-ref-thumbs" hidden></div>
-                      </div>
-                      <p class="cf-fictional-note" data-i18n="fictionalNote">Without a face photo, ClickFrame generates an original fictional creator (no real-person likeness).</p>
-
-                      <!-- Quick Saved Face Models bar -->
-                      <div id="cf-quick-faces" class="cf-quick-vault" hidden></div>
-
-                      <!-- Optional Product / Prop Photo Upload -->
-                      <div class="cf-prop-row">
-                        <label for="cf-product-input" class="cf-mini-btn cf-prop-btn" data-i18n="btnAddProduct">📦 + Product / Prop Photo (Optional)</label>
-                        <input type="file" id="cf-product-input" accept="image/*" hidden />
-                        <div id="cf-product-preview" class="cf-prop-preview" hidden></div>
-                      </div>
-
-                      <div class="cf-inline-row" style="margin-top:10px">
-                        <input type="url" id="cf-yt-url" data-i18n-ph="phYtUrl" placeholder="https://youtu.be/... (Extract frame & hooks)" aria-label="YouTube URL" />
-                        <button type="button" id="cf-yt-fetch" class="cf-mini-btn" data-i18n="btnExtract">Extract</button>
-                      </div>
-                      <div id="cf-yt-hooks" class="cf-chip-row" hidden></div>
-                    </div>
-
-                    <!-- 2. PROMPT, HEADLINE, ART DIRECTION & EXPRESSION -->
-                    <div class="cf-card">
-                      <div class="cf-card-head cf-card-head-between">
-                        <div>
-                          <span class="cf-step-badge">2</span>
-                          <span data-i18n="step2Title">Scene, Expression &amp; Headline</span>
+                          <span data-i18n="step2Title">Scene, Style &amp; Headline</span>
                         </div>
                         <button type="button" id="cf-sample-prompt" class="cf-mini-btn" data-i18n="btnSampleIdea">✦ Idea</button>
                       </div>
@@ -315,7 +278,7 @@
                           <span data-i18n="labelHeadline">Text Inside Thumbnail (12 Languages)</span>
                           <span id="cf-headline-word-tip" class="cf-word-tip">0w</span>
                         </div>
-                        <input type="text" id="cf-headline" maxlength="44" data-i18n-ph="phHeadline" placeholder="8년 만에 완성한 AI" />
+                        <input type="text" id="cf-headline" maxlength="44" data-i18n-ph="phHeadline" placeholder="BUILT IN 8 YEARS" />
                       </label>
 
                       <label class="cf-field">
@@ -325,54 +288,93 @@
 
                       <div class="cf-field">
                         <span data-i18n="labelArtStyle">Photoreal Art Direction</span>
-                        <div class="cf-style-grid" id="cf-style-grid" role="radiogroup"></div>
+                        <div class="cf-style-grid cf-style-grid-compact" id="cf-style-grid" role="radiogroup"></div>
                       </div>
 
-                      <div class="cf-field">
-                        <span data-i18n="labelExpr">Face Expression Morph</span>
-                        <div class="cf-chip-row" id="cf-expr-row" role="radiogroup"></div>
-                      </div>
-
-                      <div class="cf-ratio-row">
-                        <span data-i18n="labelRatio">Format</span>
-                        <div class="cf-seg" role="group">
-                          <button type="button" class="cf-seg-btn active" data-ratio="16:9">16:9 YouTube</button>
-                          <button type="button" class="cf-seg-btn" data-ratio="9:16">9:16 Shorts</button>
+                      <div class="cf-gen-stack">
+                        <div class="cf-variant-picker" role="group" aria-label="Variant count">
+                          <span class="cf-variant-label" data-i18n="labelVariantCount">Consistent Variants</span>
+                          <div class="cf-variant-pills">
+                            <button type="button" class="cf-var-btn active" data-var-count="1">1 <em>1cr</em></button>
+                            <button type="button" class="cf-var-btn" data-var-count="2">2 <em>2cr</em></button>
+                            <button type="button" class="cf-var-btn" data-var-count="3">3 <em>3cr</em></button>
+                            <button type="button" class="cf-var-btn" data-var-count="4">4 <em>4cr</em></button>
+                          </div>
                         </div>
-                      </div>
-
-                      <!-- Active Brand Kit & Extracted Style DNA Selectors -->
-                      <div class="cf-dna-select-row">
-                        <label class="cf-dna-select-box">
-                          <span data-i18n="labelBrandKit">🏷️ Brand Kit</span>
-                          <select id="cf-active-brand-select" aria-label="Brand Kit">
-                            <option value="" data-i18n="optNone">None</option>
-                          </select>
-                        </label>
-                        <label class="cf-dna-select-box">
-                          <span data-i18n="labelStyleDna">🧬 Style Formula</span>
-                          <select id="cf-active-style-select" aria-label="Style Formula">
-                            <option value="" data-i18n="optDefaultStyle">Default Art Direction</option>
-                          </select>
-                        </label>
+                        <button type="button" id="cf-gen-1" class="cf-btn cf-btn-glow cf-btn-full cf-btn-lg" data-i18n="btnGen1">✦ Generate Real AI Cover (1 cr)</button>
+                        <button type="button" id="cf-gen-3" class="cf-btn cf-btn-secondary cf-btn-full" data-i18n="btnGen3">⚡ Generate Consistent A/B/C (3 cr)</button>
+                        <button type="button" id="cf-credit-topup-cta" class="cf-credit-topup-cta" hidden data-i18n="ctaTopup">⚡ Out of credits · Upgrade plan</button>
                       </div>
                     </div>
 
-                    <!-- 3. GENERATE ACTIONS + TRANSPARENT VARIANT COUNT -->
-                    <div class="cf-card cf-gen-card">
-                      <div class="cf-variant-picker" role="group" aria-label="Variant count">
-                        <span class="cf-variant-label" data-i18n="labelVariantCount">Consistent Variants</span>
-                        <div class="cf-variant-pills">
-                          <button type="button" class="cf-var-btn active" data-var-count="1">1 <em>1cr</em></button>
-                          <button type="button" class="cf-var-btn" data-var-count="2">2 <em>2cr</em></button>
-                          <button type="button" class="cf-var-btn" data-var-count="3">3 <em>3cr</em></button>
-                          <button type="button" class="cf-var-btn" data-var-count="4">4 <em>4cr</em></button>
+                    <!-- 2. OPTIONAL FACE / PRODUCT / YOUTUBE / EXPRESSION / BRAND DRAWER -->
+                    <details id="cf-opt-refs-drawer" class="cf-card cf-opt-drawer">
+                      <summary class="cf-opt-drawer-sum">
+                        <span>
+                          <span class="cf-step-badge">2</span>
+                          <span data-i18n="optDrawerTitle">Face Photo, Product, YouTube Link &amp; Brand (Optional)</span>
+                        </span>
+                        <span class="cf-pro-caret" aria-hidden="true">▾</span>
+                      </summary>
+
+                      <div class="cf-opt-drawer-body">
+                        <div class="cf-card-head-between" style="display:flex;justify-content:flex-end;margin-bottom:6px">
+                          <button type="button" id="cf-save-face-quick" class="cf-link-btn" hidden data-i18n="btnSaveFace">+ Save to Vault</button>
+                        </div>
+
+                        <div class="cf-dropzone" id="cf-dropzone">
+                          <label for="cf-face-input" class="cf-drop-label">
+                            <strong data-i18n="dropTitle">+ Drop Your Face / Reference Photo</strong>
+                            <span data-i18n="dropSub">Up to 2 photos · Keeps key facial features natural</span>
+                            <input type="file" id="cf-face-input" accept="image/*" multiple hidden />
+                          </label>
+                          <div id="cf-ref-thumbs" class="cf-ref-thumbs" hidden></div>
+                        </div>
+                        <p class="cf-fictional-note" data-i18n="fictionalNote">Without a face photo, ClickFrame generates an original fictional creator (no real-person likeness).</p>
+
+                        <div id="cf-quick-faces" class="cf-quick-vault" hidden></div>
+
+                        <div class="cf-prop-row">
+                          <label for="cf-product-input" class="cf-mini-btn cf-prop-btn" data-i18n="btnAddProduct">📦 + Product / Prop Photo (Optional)</label>
+                          <input type="file" id="cf-product-input" accept="image/*" hidden />
+                          <div id="cf-product-preview" class="cf-prop-preview" hidden></div>
+                        </div>
+
+                        <div class="cf-inline-row" style="margin-top:10px">
+                          <input type="url" id="cf-yt-url" data-i18n-ph="phYtUrl" placeholder="https://youtu.be/... (Extract frame & hooks)" aria-label="YouTube URL" />
+                          <button type="button" id="cf-yt-fetch" class="cf-mini-btn" data-i18n="btnExtract">Extract</button>
+                        </div>
+                        <div id="cf-yt-hooks" class="cf-chip-row" hidden></div>
+
+                        <div class="cf-field" style="margin-top:10px">
+                          <span data-i18n="labelExpr">Face Expression Morph</span>
+                          <div class="cf-chip-row" id="cf-expr-row" role="radiogroup"></div>
+                        </div>
+
+                        <div class="cf-ratio-row">
+                          <span data-i18n="labelRatio">Format</span>
+                          <div class="cf-seg" role="group">
+                            <button type="button" class="cf-seg-btn active" data-ratio="16:9">16:9 YouTube</button>
+                            <button type="button" class="cf-seg-btn" data-ratio="9:16">9:16 Shorts</button>
+                          </div>
+                        </div>
+
+                        <div class="cf-dna-select-row">
+                          <label class="cf-dna-select-box">
+                            <span data-i18n="labelBrandKit">🏷️ Brand Kit</span>
+                            <select id="cf-active-brand-select" aria-label="Brand Kit">
+                              <option value="" data-i18n="optNone">None</option>
+                            </select>
+                          </label>
+                          <label class="cf-dna-select-box">
+                            <span data-i18n="labelStyleDna">🧬 Style Formula</span>
+                            <select id="cf-active-style-select" aria-label="Style Formula">
+                              <option value="" data-i18n="optDefaultStyle">Default Art Direction</option>
+                            </select>
+                          </label>
                         </div>
                       </div>
-                      <button type="button" id="cf-gen-1" class="cf-btn cf-btn-glow cf-btn-full cf-btn-lg" data-i18n="btnGen1">✦ Generate Real AI Cover (1 cr)</button>
-                      <button type="button" id="cf-gen-3" class="cf-btn cf-btn-secondary cf-btn-full" data-i18n="btnGen3">⚡ Generate Consistent A/B/C (3 cr)</button>
-                      <button type="button" id="cf-credit-topup-cta" class="cf-credit-topup-cta" hidden data-i18n="ctaTopup">⚡ Out of credits · Upgrade plan</button>
-                    </div>
+                    </details>
                   </aside>
 
                   <!-- RIGHT: CINEMA STAGE + BRUSH INPAINT + LIVE CTR LAB -->
@@ -628,7 +630,7 @@
                   </div>
                 </div>
                 <form id="cf-hooks-form" class="cf-hooks-form">
-                  <input type="text" id="cf-hooks-topic" data-i18n-ph="phHooksTopic" placeholder="Enter your video topic (e.g., 1인 AI 스타트업 월 1000만원 만든 방법)" required />
+                  <input type="text" id="cf-hooks-topic" data-i18n-ph="phHooksTopic" placeholder="Enter your video topic (e.g., How I built a solo AI app)" required />
                   <button type="submit" id="cf-hooks-submit" class="cf-btn cf-btn-glow" data-i18n="btnGenHooks">⚡ Generate 6 Viral Pairs</button>
                 </form>
                 <div id="cf-hooks-grid" class="cf-hooks-grid"></div>
@@ -639,8 +641,8 @@
                 <div class="cf-subpanel-head">
                   <div>
                     <span class="cf-eyebrow">CONSISTENT CHANNEL IDENTITY</span>
-                    <h3 data-i18n="vaultTitle">얼굴 모델 · 브랜드 키트 · 스타일 라이브러리</h3>
-                    <p data-i18n="vaultSub">내 얼굴 사진, 채널 브랜드 컬러, 추출한 성공 공식을 무료로 저장하고 모든 생성에 1클릭으로 일관 적용하세요.</p>
+                    <h3 data-i18n="vaultTitle">Face Model &amp; Brand Style Vault</h3>
+                    <p data-i18n="vaultSub">Save reusable face references, brand colors, and channel style formulas for 1-click consistency.</p>
                   </div>
                 </div>
 

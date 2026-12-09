@@ -714,56 +714,84 @@ try {
       assert.equal(imgAfterRestart.status, 200);
       ok("server library & images survive a complete server shutdown and restart");
 
-      // 16. IP-based cookie-wipe abuse protection + free AI rate limiting
-      // Client G exhausted 3 guest credits earlier from 127.0.0.1 -> wiping cookies on same IP MUST yield 0 credits & 402!
+      // 16. Anti-spoofing IP quota protection:
+      // Without TRUST_PROXY, client-supplied X-Forwarded-For MUST be ignored (cannot bypass IP cap by spoofing header!)
       const WipedGuest = makeClient(sAiRestarted.url);
       let rWiped = await WipedGuest.req("/api/me");
       assert.equal(rWiped.data.guestCredits, 0, "Wiping cookies from same IP must NOT restore 3 free guest credits");
+      const rSpoofDirect = await makeClient(sAiRestarted.url).req("/api/me", {
+        headers: { "x-forwarded-for": "203.0.113.88" },
+      });
+      assert.equal(rSpoofDirect.data.guestCredits, 0, "Spoofed X-Forwarded-For without TRUST_PROXY must be ignored");
       const callsBeforeWiped = aiCalls.length;
-      rWiped = await WipedGuest.req("/api/ai-thumbnail", { method: "POST", json: { headline: "abuse test", count: 1 } });
+      rWiped = await WipedGuest.req("/api/ai-thumbnail", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.99" },
+        json: { headline: "abuse test", count: 1 },
+      });
       assert.equal(rWiped.status, 402);
       assert.equal(rWiped.data.code, "OUT_OF_CREDITS");
-      assert.equal(aiCalls.length, callsBeforeWiped, "Blocked IP must NOT trigger Gemini call");
-
-      // Distinct client IP still gets its 3 free starter credits cleanly
-      const OtherIpGuest = makeClient(sAiRestarted.url);
-      const rOtherIp = await OtherIpGuest.req("/api/me", { headers: { "x-forwarded-for": "203.0.113.88" } });
-      assert.equal(rOtherIp.data.guestCredits, 3);
-      ok("IP-based guest quota blocks cookie-wipe abuse (0 Gemini calls) while allowing distinct IPs");
+      assert.equal(aiCalls.length, callsBeforeWiped, "Blocked IP must NOT trigger Gemini call even with spoofed XFF");
+      ok("direct server ignores spoofed X-Forwarded-For and blocks cookie-wipe abuse (0 Gemini calls)");
     } finally {
       await sAiRestarted.close();
     }
 
-    // Rate-limit test on free AI endpoint with low FREE_AI_RPM=5
-    const rlTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-rl-"));
-    const sRl = await startServer({
+    // Behind a trusted proxy (TRUST_PROXY=1), server uses RIGHTMOST proxy-appended hop (ignores client-prepended spoof!)
+    const pxTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-px-"));
+    const sPx = await startServer({
       dir: ROOT,
-      dataDir: rlTmp,
-      env: { DB: "json", PAYMENTS: "mock", FREE_AI_RPM: "5" },
+      dataDir: pxTmp,
+      env: { DB: "json", PAYMENTS: "mock", GEMINI_API_KEY: "test-fake-gemini-key-1234567890", TRUST_PROXY: "1", FREE_AI_RPM: "5" },
       port: 0,
+      fetch: fakeAiFetch,
       log: () => {},
     });
     try {
-      const Spammer = makeClient(sRl.url);
+      const Attacker = makeClient(sPx.url);
+      // Exhaust 3 credits from real proxy IP 203.0.113.55 while prepending fake leftmost IPs
+      for (let i = 0; i < 3; i++) {
+        const rgp = await Attacker.req("/api/ai-thumbnail", {
+          method: "POST",
+          headers: { "x-forwarded-for": `10.0.0.${i + 1}, 203.0.113.55` },
+          json: { headline: `px ${i}`, count: 1 },
+        });
+        assert.equal(rgp.status, 200);
+      }
+      // Fresh cookie + different fake leftmost IP, SAME rightmost proxy IP -> MUST be 0 credits & 402!
+      const AttackerWiped = makeClient(sPx.url);
+      const rBlockedPx = await AttackerWiped.req("/api/me", {
+        headers: { "x-forwarded-for": "1.2.3.4, 203.0.113.55" },
+      });
+      assert.equal(rBlockedPx.data.guestCredits, 0, "Spoofing leftmost XFF hop behind proxy must NOT reset quota");
+      // Different rightmost proxy IP -> gets clean 3 credits
+      const LegitOther = makeClient(sPx.url);
+      const rLegitPx = await LegitOther.req("/api/me", {
+        headers: { "x-forwarded-for": "1.2.3.4, 203.0.113.77" },
+      });
+      assert.equal(rLegitPx.data.guestCredits, 3);
+
+      // Rate-limit test on free AI endpoint behind trusted proxy (FREE_AI_RPM=5)
+      const Spammer = makeClient(sPx.url);
       for (let i = 0; i < 5; i++) {
         const rs = await Spammer.req("/api/seo-generate", {
           method: "POST",
-          headers: { "x-forwarded-for": "198.51.100.42" },
+          headers: { "x-forwarded-for": `9.9.9.${i}, 198.51.100.42` },
           json: { topic: "rate limit test", lang: "en" },
         });
         assert.equal(rs.status, 200);
       }
       const rBlocked = await Spammer.req("/api/seo-generate", {
         method: "POST",
-        headers: { "x-forwarded-for": "198.51.100.42" },
+        headers: { "x-forwarded-for": "8.8.8.8, 198.51.100.42" },
         json: { topic: "rate limit test", lang: "en" },
       });
       assert.equal(rBlocked.status, 429);
       assert.equal(rBlocked.data.code, "RATE_LIMITED");
-      ok("free AI endpoints enforce per-IP rate limiting (429 RATE_LIMITED)");
+      ok("TRUST_PROXY=1 uses rightmost proxy hop (blocks leftmost XFF spoof) & enforces 429 rate limit");
     } finally {
-      await sRl.close();
-      fs.rmSync(rlTmp, { recursive: true, force: true });
+      await sPx.close();
+      fs.rmSync(pxTmp, { recursive: true, force: true });
     }
   } finally {
     try { await sAi.close(); } catch {}
