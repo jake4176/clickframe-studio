@@ -766,6 +766,33 @@ export async function startServer({
       .reduce((sum, r) => sum + (r.amountMinor || 0), 0);
 
   let serverUrl = "";
+  const rateBuckets = new Map();
+  const guestIpFreeCap = Math.max(1, Number(env.GUEST_IP_FREE_CAP || 3));
+  const freeAiRateLimitPerMin = Math.max(5, Number(env.FREE_AI_RPM || 30));
+
+  function getClientIp(req) {
+    const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+    const raw = xff || String(req.socket?.remoteAddress || "127.0.0.1").trim();
+    return raw.replace(/^::ffff:/i, "");
+  }
+
+  function checkIpRateLimit(ipKey, bucket, limitPerMin = freeAiRateLimitPerMin) {
+    const now = Date.now();
+    const key = `${bucket}:${ipKey}`;
+    const arr = (rateBuckets.get(key) || []).filter((ts) => now - ts < 60_000);
+    if (arr.length >= limitPerMin) {
+      rateBuckets.set(key, arr);
+      return false;
+    }
+    arr.push(now);
+    rateBuckets.set(key, arr);
+    if (rateBuckets.size > 2000) {
+      for (const [k, v] of rateBuckets) {
+        if (!v.length || now - v[v.length - 1] > 120_000) rateBuckets.delete(k);
+      }
+    }
+    return true;
+  }
 
   function getBaseUrl() {
     return String(publicUrl || serverUrl || `http://${resolvedHost}:${resolvedPort}`).replace(/\/+$/, "");
@@ -775,7 +802,8 @@ export async function startServer({
     const urlObj = new URL(req.url || "/", getBaseUrl());
     const pathname = urlObj.pathname;
     const method = req.method || "GET";
-    const ip = String(req.socket.remoteAddress || "");
+    const ip = getClientIp(req);
+    const ipKey = sha(ip);
 
     // Same-origin protection on state-changing requests (except external webhooks)
     if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && !pathname.startsWith("/webhooks/")) {
@@ -835,10 +863,16 @@ export async function startServer({
           rec = { id: gid, credits: 3, usedCredits: 0, created: new Date().toISOString() };
           await store.put("guest_credits", gid, rec);
         }
+        let ipRec = await store.get("guest_ip_usage", ipKey);
+        if (!ipRec) {
+          ipRec = { id: ipKey, usedCredits: 0, created: new Date().toISOString() };
+        }
+        const ipRemaining = Math.max(0, guestIpFreeCap - (ipRec.usedCredits || 0));
+        const effectiveCredits = Math.min(rec.credits, ipRemaining);
         const cookie = isNew
           ? `cf_gid=${gid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}${secureCookie ? "; Secure" : ""}`
           : null;
-        return { gid, rec, cookie };
+        return { gid, rec, ipKey, ipRec, ipRemaining, effectiveCredits, cookie };
       }
 
       async function resolveOwner(req, curOpt) {
@@ -1007,7 +1041,7 @@ export async function startServer({
           linkedLogins = [...new Set(idents.map((x) => x.provider).filter(Boolean))];
         } else {
           const g = await getGuestCredits(req);
-          guestCredits = g.rec.credits;
+          guestCredits = g.effectiveCredits;
           if (g.cookie) extraHeaders["Set-Cookie"] = g.cookie;
         }
         return sendJson(
@@ -1535,11 +1569,12 @@ export async function startServer({
           availableCredits = typeof freshUser.credits === "number" ? freshUser.credits : 0;
         } else {
           guestState = await getGuestCredits(req);
-          availableCredits = guestState.rec.credits;
+          availableCredits = guestState.effectiveCredits;
           if (guestState.cookie) extraHeaders["Set-Cookie"] = guestState.cookie;
         }
 
         if (availableCredits < neededCredits) {
+          const ipExhausted = !cur && guestState && guestState.ipRemaining < neededCredits;
           return sendJson(
             res,
             402,
@@ -1548,7 +1583,9 @@ export async function startServer({
               code: "OUT_OF_CREDITS",
               credits: availableCredits,
               needed: neededCredits,
-              error: `크레딧이 부족합니다 (남은 크레딧: ${availableCredits} cr, 필요: ${neededCredits} cr). 요금제를 업그레이드해 주세요.`,
+              error: ipExhausted
+                ? `이 네트워크의 비회원 무료 체험 한도(${guestIpFreeCap}회)를 모두 사용했습니다. 로그인하거나 요금제를 선택해 계속 이용해 주세요.`
+                : `크레딧이 부족합니다 (남은 크레딧: ${availableCredits} cr, 필요: ${neededCredits} cr). 요금제를 업그레이드해 주세요.`,
             },
             extraHeaders
           );
@@ -1687,13 +1724,20 @@ export async function startServer({
               payload.body.cost = okCount;
             }
           } else if (guestState) {
-            const nextCredits = Math.max(0, guestState.rec.credits - okCount);
+            const nextGuestCredits = Math.max(0, guestState.rec.credits - okCount);
             await store.put("guest_credits", guestState.gid, {
               ...guestState.rec,
-              credits: nextCredits,
+              credits: nextGuestCredits,
               usedCredits: (guestState.rec.usedCredits || 0) + okCount,
             });
-            payload.body.credits = nextCredits;
+            const nextIpUsed = (guestState.ipRec.usedCredits || 0) + okCount;
+            await store.put("guest_ip_usage", guestState.ipKey, {
+              ...guestState.ipRec,
+              usedCredits: nextIpUsed,
+              lastUsedAt: new Date().toISOString(),
+            });
+            const nextIpRem = Math.max(0, guestIpFreeCap - nextIpUsed);
+            payload.body.credits = Math.min(nextGuestCredits, nextIpRem);
             payload.body.cost = okCount;
           }
         }
@@ -1892,6 +1936,20 @@ export async function startServer({
         if (!kit || kit.owner !== owner) return sendJson(res, 404, { ok: false, error: "Brand kit not found" }, extraHeaders);
         await store.del("brand_kits", kit.id);
         return sendJson(res, 200, { ok: true, id: kit.id }, extraHeaders);
+      }
+
+      // Rate-limit free AI helper & URL fetch endpoints per IP to prevent API spam
+      if (
+        method === "POST" &&
+        ["/api/ctr-diagnose", "/api/viral-hooks", "/api/style-formula", "/api/seo-generate", "/api/repurpose", "/api/clip-radar", "/api/brand-extract"].includes(pathname)
+      ) {
+        if (!checkIpRateLimit(ipKey, "free_ai")) {
+          return sendJson(res, 429, {
+            ok: false,
+            code: "RATE_LIMITED",
+            error: "요청이 너무 많습니다. 잠시 후(1분 뒤) 다시 시도해 주세요.",
+          });
+        }
       }
 
       if (pathname === "/api/brand-extract" && method === "POST") {

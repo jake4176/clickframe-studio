@@ -82,7 +82,7 @@ try {
 
   r = await A.req("/api/plans");
   assert.equal(r.status, 200);
-  assert.ok(r.data.plans.some((p) => p.id === "pro_annual" && p.price.KRW === 513400 && p.price.USD === 372));
+  assert.ok(r.data.plans.some((p) => p.id === "pro_annual" && p.price.KRW === 314600 && p.price.USD === 228));
   ok("server-authoritative pricing catalog (/api/plans)");
 
   // 2. Auth: signup validation, session cookie, login, logout CSRF
@@ -156,7 +156,7 @@ try {
   });
   assert.equal(r.status, 201);
   const orderId = r.data.orderId;
-  assert.equal(r.data.order.amount, 513400);
+  assert.equal(r.data.order.amount, 314600);
   assert.equal(r.data.order.currency, "KRW");
   assert.equal(r.data.order.status, "pending");
   ok("checkout ignores client-supplied amount and uses server-side plan price");
@@ -258,7 +258,7 @@ try {
     id: "evt_late_paid",
     order_id: orderId,
     status: "paid",
-    amount: 513400,
+    amount: 314600,
     currency: "KRW",
   });
   await s.webhook("mock", latePayload, { "x-mock-signature": signMock(latePayload, "test-mock-secret") });
@@ -713,8 +713,57 @@ try {
       const imgAfterRestart = await U4After.req(libAfterRestart.data.items[0].imageUrl);
       assert.equal(imgAfterRestart.status, 200);
       ok("server library & images survive a complete server shutdown and restart");
+
+      // 16. IP-based cookie-wipe abuse protection + free AI rate limiting
+      // Client G exhausted 3 guest credits earlier from 127.0.0.1 -> wiping cookies on same IP MUST yield 0 credits & 402!
+      const WipedGuest = makeClient(sAiRestarted.url);
+      let rWiped = await WipedGuest.req("/api/me");
+      assert.equal(rWiped.data.guestCredits, 0, "Wiping cookies from same IP must NOT restore 3 free guest credits");
+      const callsBeforeWiped = aiCalls.length;
+      rWiped = await WipedGuest.req("/api/ai-thumbnail", { method: "POST", json: { headline: "abuse test", count: 1 } });
+      assert.equal(rWiped.status, 402);
+      assert.equal(rWiped.data.code, "OUT_OF_CREDITS");
+      assert.equal(aiCalls.length, callsBeforeWiped, "Blocked IP must NOT trigger Gemini call");
+
+      // Distinct client IP still gets its 3 free starter credits cleanly
+      const OtherIpGuest = makeClient(sAiRestarted.url);
+      const rOtherIp = await OtherIpGuest.req("/api/me", { headers: { "x-forwarded-for": "203.0.113.88" } });
+      assert.equal(rOtherIp.data.guestCredits, 3);
+      ok("IP-based guest quota blocks cookie-wipe abuse (0 Gemini calls) while allowing distinct IPs");
     } finally {
       await sAiRestarted.close();
+    }
+
+    // Rate-limit test on free AI endpoint with low FREE_AI_RPM=5
+    const rlTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-rl-"));
+    const sRl = await startServer({
+      dir: ROOT,
+      dataDir: rlTmp,
+      env: { DB: "json", PAYMENTS: "mock", FREE_AI_RPM: "5" },
+      port: 0,
+      log: () => {},
+    });
+    try {
+      const Spammer = makeClient(sRl.url);
+      for (let i = 0; i < 5; i++) {
+        const rs = await Spammer.req("/api/seo-generate", {
+          method: "POST",
+          headers: { "x-forwarded-for": "198.51.100.42" },
+          json: { topic: "rate limit test", lang: "en" },
+        });
+        assert.equal(rs.status, 200);
+      }
+      const rBlocked = await Spammer.req("/api/seo-generate", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.42" },
+        json: { topic: "rate limit test", lang: "en" },
+      });
+      assert.equal(rBlocked.status, 429);
+      assert.equal(rBlocked.data.code, "RATE_LIMITED");
+      ok("free AI endpoints enforce per-IP rate limiting (429 RATE_LIMITED)");
+    } finally {
+      await sRl.close();
+      fs.rmSync(rlTmp, { recursive: true, force: true });
     }
   } finally {
     try { await sAi.close(); } catch {}

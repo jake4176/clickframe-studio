@@ -18,14 +18,14 @@
   state.selectedBrandKit = null;
   state.selectedStyleDna = null;
 
-  /* ---------- 18 CURATED HIGH-CTR VISUAL BLUEPRINTS ---------- */
+  /* ---------- 18 CURATED VISUAL BLUEPRINTS ---------- */
   const BP_CATEGORIES = [
-    { id: "all", label: "전체 (18)" },
-    { id: "tech", label: "테크·AI" },
-    { id: "business", label: "창업·수익" },
-    { id: "doc", label: "다큐·스토리" },
-    { id: "viral", label: "바이럴·리액션" },
-    { id: "vlog", label: "브이로그·여행" },
+    { id: "all", ko: "전체 (18)", en: "All (18)" },
+    { id: "tech", ko: "테크·AI", en: "Tech & AI" },
+    { id: "business", ko: "창업·수익", en: "Business" },
+    { id: "doc", ko: "다큐·스토리", en: "Doc & Story" },
+    { id: "viral", ko: "바이럴·리액션", en: "Viral" },
+    { id: "vlog", ko: "브이로그·여행", en: "Vlog & Travel" },
   ];
 
   const BLUEPRINTS_18 = [
@@ -77,9 +77,10 @@
     const catBox = $("cf-bp-cats");
     const grid = $("cf-bp-grid");
     if (!catBox || !grid) return;
+    const isKo = state.lang === "ko";
 
     catBox.innerHTML = BP_CATEGORIES.map((c) => `
-      <button type="button" class="cf-bp-cat ${bpCat === c.id ? "active" : ""}" data-bp-cat="${c.id}">${escapeHtml(c.label)}</button>
+      <button type="button" class="cf-bp-cat ${bpCat === c.id ? "active" : ""}" data-bp-cat="${c.id}">${escapeHtml(isKo ? c.ko : c.en)}</button>
     `).join("");
     catBox.querySelectorAll("[data-bp-cat]").forEach((b) => {
       b.addEventListener("click", () => { bpCat = b.dataset.bpCat; renderBlueprints(); });
@@ -93,26 +94,30 @@
     });
 
     if (!list.length) {
-      grid.innerHTML = `<div class="cf-empty-box">검색 조건에 맞는 블루프린트가 없습니다.</div>`;
+      grid.innerHTML = `<div class="cf-empty-box">${isKo ? "검색 조건에 맞는 블루프린트가 없습니다." : "No blueprints match your search."}</div>`;
       return;
     }
 
-    grid.innerHTML = list.map((bp) => `
+    grid.innerHTML = list.map((bp) => {
+      const catObj = BP_CATEGORIES.find((x) => x.id === bp.cat);
+      const catLabel = catObj ? (isKo ? catObj.ko : catObj.en) : bp.cat;
+      return `
       <article class="cf-bp-card">
         <div class="cf-bp-thumb">
           <img src="${makeBlueprintSvg(bp)}" alt="${escapeHtml(bp.title)}" />
-          <span class="cf-bp-cat-badge">${escapeHtml(BP_CATEGORIES.find((x) => x.id === bp.cat)?.label || bp.cat)}</span>
+          <span class="cf-bp-cat-badge">${escapeHtml(catLabel)}</span>
         </div>
         <div class="cf-bp-body">
           <strong>${escapeHtml(bp.title)}</strong>
           <p>${escapeHtml(bp.scene)}</p>
           <div class="cf-bp-footer">
             <span class="cf-bp-tag">${escapeHtml(bp.tag)}</span>
-            <button type="button" class="cf-mini-btn cf-mini-gold" data-apply-bp="${bp.id}">✦ 스튜디오에 적용 · 무료</button>
+            <button type="button" class="cf-mini-btn cf-mini-gold" data-apply-bp="${bp.id}">${isKo ? "✦ 스튜디오에 적용 · 무료" : "✦ Apply to Studio · Free"}</button>
           </div>
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
 
     grid.querySelectorAll("[data-apply-bp]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -131,21 +136,71 @@
     });
   }
 
+  /* ---------- INSTANT STARTER COMPOSITION PREVIEW (0 CREDITS USED) ---------- */
+  const STARTER_VISUALS = {
+    founder: { bg1: "#0c1425", bg2: "#1e1b4b", acc: "#f59e0b", tagKo: "시네마 다큐 · 진지·집중", tagEn: "Cinema Doc · Intense" },
+    tech: { bg1: "#090d16", bg2: "#164e63", acc: "#38bdf8", tagKo: "플래그십 테크 · 자신감", tagEn: "Tech Keynote · Confident" },
+    shock: { bg1: "#082f49", bg2: "#451a03", acc: "#fbbf24", tagKo: "바이럴 고대비 · 충격·놀람", tagEn: "Viral Shock · Astonished" },
+  };
+
+  let lastStarterKey = null;
+  function showStarterPreview(key, pick) {
+    const box = $("cf-starter-preview");
+    const img = $("cf-sp-img");
+    const meta = $("cf-sp-meta");
+    if (!box || !img || !pick) return;
+    lastStarterKey = key;
+    const vis = STARTER_VISUALS[key] || STARTER_VISUALS.founder;
+    const isKo = state.lang === "ko";
+    const safeHl = String(pick.headline || "").replace(/[<>&"']/g, "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+      <defs>
+        <linearGradient id="spg_${key}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${vis.bg1}"/>
+          <stop offset="100%" stop-color="${vis.bg2}"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="360" fill="url(#spg_${key})"/>
+      <circle cx="490" cy="185" r="138" fill="${vis.acc}" opacity="0.22"/>
+      <circle cx="490" cy="155" r="56" fill="#e2e8f0" opacity="0.24"/>
+      <path d="M398 345 C398 258 582 258 582 345 Z" fill="#e2e8f0" opacity="0.18"/>
+      <rect x="36" y="42" width="166" height="28" rx="14" fill="${vis.acc}" opacity="0.24"/>
+      <text x="119" y="61" fill="${vis.acc}" font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle">${isKo ? "예시 구도 미리보기" : "STARTER PREVIEW"}</text>
+      <text x="36" y="182" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="900">${safeHl}</text>
+      <rect x="36" y="210" width="165" height="6" rx="3" fill="${vis.acc}"/>
+      <text x="36" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14" font-weight="600">${isKo ? "아래 생성 버튼을 누르면 이 구성으로 실제 AI 실사 이미지가 생성됩니다" : "Click Generate below to render a real photorealistic AI image from this starter"}</text>
+    </svg>`;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    if (meta) meta.textContent = isKo ? vis.tagKo : vis.tagEn;
+    box.hidden = false;
+    syncVariantPicker(false);
+  }
+
   /* ---------- COMPOSER UPGRADES: VARIANT COUNT (1/2/3/4) + PRODUCT PHOTO + UNIFIED CREDIT GATING ---------- */
   function syncVariantPicker(isLoading = false) {
     const avail = C.getAvailableCredits();
+    const isKo = state.lang === "ko";
     const g1 = $("cf-gen-1");
     document.querySelectorAll(".cf-var-btn").forEach((b) => {
       const cnt = Number(b.dataset.varCount || 1);
       b.classList.toggle("active", cnt === state.variantCount);
+      b.innerHTML = isKo ? `${cnt}안 <em>${cnt}cr</em>` : `${cnt} <em>${cnt}cr</em>`;
     });
     if (g1) {
       const n = state.variantCount || 1;
       g1.textContent = n === 1
-        ? (state.lang === "ko" ? "✦ 실사 AI 썸네일 생성 (1 크레딧)" : "✦ Generate Real AI Cover (1 cr)")
-        : (state.lang === "ko" ? `✦ 동일 인물 ${n}안 실사 생성 (${n} 크레딧)` : `✦ Generate ${n} Same-Person Variants (${n} cr)`);
+        ? (isKo ? "✦ 실사 AI 썸네일 생성 (1 크레딧)" : "✦ Generate Real AI Cover (1 cr)")
+        : (isKo ? `✦ 동일 인물 ${n}안 실사 생성 (${n} 크레딧)` : `✦ Generate ${n} Consistent Variants (${n} cr)`);
       g1.disabled = isLoading || avail < n;
-      g1.title = avail < n ? `크레딧이 부족합니다 (남은 ${avail} cr / 필요 ${n} cr)` : "";
+      g1.title = avail < n ? (isKo ? `크레딧이 부족합니다 (남은 ${avail} cr / 필요 ${n} cr)` : `Not enough credits (${avail} cr left / needs ${n} cr)`) : "";
+    }
+
+    const spGen = $("cf-sp-gen-now");
+    if (spGen) {
+      spGen.disabled = isLoading || avail < 1;
+      spGen.textContent = avail < 1
+        ? (isKo ? "✦ 실사 AI 생성 (크레딧 부족 · 0 cr)" : "✦ Generate AI Cover (0 cr left)")
+        : (isKo ? "✦ 이 구성으로 실사 AI 생성하기 (1 크레딧)" : "✦ Generate Real AI Cover from This Starter (1 cr)");
     }
 
     // Unify 0-credit disabled state across AI Image Editor & Channel Makeover too!
@@ -153,8 +208,10 @@
     const edTopup = $("cf-ed-topup-cta");
     if (edRun) {
       edRun.disabled = isLoading || avail < 1;
-      edRun.textContent = avail < 1 ? "🪄 AI 정밀 편집 적용 (크레딧 부족 · 0 cr)" : "🪄 AI 정밀 편집 적용 (1 크레딧)";
-      edRun.title = avail < 1 ? "크레딧이 부족합니다 (남은 0 cr / 필요 1 cr)" : "";
+      edRun.textContent = avail < 1
+        ? (isKo ? "🪄 AI 정밀 편집 적용 (크레딧 부족 · 0 cr)" : "🪄 Apply AI Precision Edit (0 cr left)")
+        : (isKo ? "🪄 AI 정밀 편집 적용 (1 크레딧)" : "🪄 Apply AI Precision Edit (1 cr)");
+      edRun.title = avail < 1 ? (isKo ? "크레딧이 부족합니다 (남은 0 cr / 필요 1 cr)" : "Out of credits (needs 1 cr)") : "";
     }
     if (edTopup) edTopup.hidden = avail >= 1;
 
@@ -162,8 +219,10 @@
     const mkTopup = $("cf-mk-topup-cta");
     if (mkGen) {
       mkGen.disabled = isLoading || avail < 1;
-      mkGen.textContent = avail < 1 ? "⚡ CTR 개선안 실사 생성 (크레딧 부족 · 0 cr)" : "⚡ CTR 개선안 실사 생성 (1 크레딧)";
-      mkGen.title = avail < 1 ? "크레딧이 부족합니다 (남은 0 cr / 필요 1 cr)" : "";
+      mkGen.textContent = avail < 1
+        ? (isKo ? "⚡ 개선안 실사 생성 (크레딧 부족 · 0 cr)" : "⚡ Generate Upgraded Cover (0 cr left)")
+        : (isKo ? "⚡ 개선안 실사 생성 (1 크레딧)" : "⚡ Generate Upgraded Cover (1 cr)");
+      mkGen.title = avail < 1 ? (isKo ? "크레딧이 부족합니다 (남은 0 cr / 필요 1 cr)" : "Out of credits (needs 1 cr)") : "";
     }
     if (mkTopup) mkTopup.hidden = avail >= 1;
   }
@@ -192,6 +251,10 @@
       }
       showToast("제품·소품 참고 사진을 첨부했습니다!");
       e.target.value = "";
+    });
+
+    $("cf-sp-gen-now")?.addEventListener("click", () => {
+      C.runAiGeneration?.({ count: 1 });
     });
 
     $("cf-active-brand-select")?.addEventListener("change", (e) => {
@@ -852,9 +915,10 @@
   function renderCollections() {
     const strip = $("cf-collection-strip");
     if (!strip) return;
+    const isKo = state.lang === "ko";
     const allCount = state.history.length;
     const pills = [
-      `<button type="button" class="cf-col-pill ${state.activeCollectionId === "all" ? "active" : ""}" data-col-filter="all">전체 (${allCount})</button>`,
+      `<button type="button" class="cf-col-pill ${state.activeCollectionId === "all" ? "active" : ""}" data-col-filter="all">${isKo ? "전체" : "All"} (${allCount})</button>`,
       ...state.collections.map((col) => {
         const cnt = state.history.filter((x) => x.collectionId === col.id).length;
         return `
@@ -892,19 +956,20 @@
   }
 
   function renderBrandKits() {
+    const isKo = state.lang === "ko";
     const cnt = $("cf-brand-count");
     if (cnt) cnt.textContent = String(state.brandKits.length);
     const sel = $("cf-active-brand-select");
     if (sel) {
       const curId = state.selectedBrandKit?.id || "";
-      sel.innerHTML = `<option value="">적용 안 함</option>` + state.brandKits.map((b) =>
+      sel.innerHTML = `<option value="">${isKo ? "적용 안 함" : "None"}</option>` + state.brandKits.map((b) =>
         `<option value="${escapeHtml(b.id)}" ${curId === b.id ? "selected" : ""}>${escapeHtml(b.name)}</option>`
       ).join("");
     }
     const list = $("cf-brand-kits-list");
     if (!list) return;
     if (!state.brandKits.length) {
-      list.innerHTML = `<div class="cf-empty-box">아직 저장된 브랜드 키트가 없습니다. 위에서 웹사이트 주소를 자동 추출하거나 브랜드 컬러를 저장해 보세요!</div>`;
+      list.innerHTML = `<div class="cf-empty-box">${isKo ? "아직 저장된 브랜드 키트가 없습니다. 위에서 웹사이트 주소를 자동 추출하거나 브랜드 컬러를 저장해 보세요!" : "No saved brand kits yet. Auto-extract from a website URL or save your brand colors above!"}</div>`;
       return;
     }
     list.innerHTML = state.brandKits.map((b) => `
@@ -945,19 +1010,20 @@
   }
 
   function renderSavedStyles() {
+    const isKo = state.lang === "ko";
     const cnt = $("cf-style-count");
     if (cnt) cnt.textContent = String(state.savedStyles.length);
     const sel = $("cf-active-style-select");
     if (sel) {
       const curId = state.selectedStyleDna?.id || "";
-      sel.innerHTML = `<option value="">기본 아트 디렉션</option>` + state.savedStyles.map((s) =>
+      sel.innerHTML = `<option value="">${isKo ? "기본 아트 디렉션" : "Default Art Direction"}</option>` + state.savedStyles.map((s) =>
         `<option value="${escapeHtml(s.id)}" ${curId === s.id ? "selected" : ""}>${escapeHtml(s.formulaName)}</option>`
       ).join("");
     }
     const list = $("cf-saved-styles-list");
     if (!list) return;
     if (!state.savedStyles.length) {
-      list.innerHTML = `<div class="cf-empty-box">아직 저장된 스타일 공식이 없습니다. '채널 성공 공식' 메뉴에서 유튜브 썸네일을 무료 분석해 저장해 보세요!</div>`;
+      list.innerHTML = `<div class="cf-empty-box">${isKo ? "아직 저장된 스타일 공식이 없습니다. '채널 성공 공식' 메뉴에서 유튜브 썸네일을 무료 분석해 저장해 보세요!" : "No saved style formulas yet. Use Style DNA Extractor to analyze any reference thumbnail for free!"}</div>`;
       return;
     }
     list.innerHTML = state.savedStyles.map((s) => `
@@ -1015,13 +1081,27 @@
   }
 
   function syncHomeStats() {
+    const isKo = state.lang === "ko";
     const hc = $("cf-home-credits");
     const hl = $("cf-home-lib");
     const ha = $("cf-home-assets");
     if (hc) hc.textContent = `${C.getAvailableCredits()} cr`;
-    if (hl) hl.textContent = `${state.history.length}장`;
-    if (ha) ha.textContent = `${state.collections.length + state.brandKits.length + state.savedStyles.length}개`;
+    if (hl) hl.textContent = isKo ? `${state.history.length}장` : `${state.history.length}`;
+    if (ha) ha.textContent = isKo ? `${state.collections.length + state.brandKits.length + state.savedStyles.length}개` : `${state.collections.length + state.brandKits.length + state.savedStyles.length}`;
     syncVariantPicker();
+  }
+
+  function applyStudio3Language() {
+    renderBlueprints();
+    renderCollections();
+    renderBrandKits();
+    renderSavedStyles();
+    syncHomeStats();
+    syncVariantPicker(false);
+    if (lastStarterKey && !$("cf-starter-preview")?.hidden) {
+      const hl = ($("cf-headline")?.value || "").trim() || (state.lang === "ko" ? "8년 만에 완성한 AI" : "BUILT IN 8 YEARS");
+      showStarterPreview(lastStarterKey, { headline: hl });
+    }
   }
 
   function syncSettingsUI() {
@@ -1170,9 +1250,11 @@
     syncHomeStats,
     syncSettingsUI,
     syncVariantPicker,
+    showStarterPreview,
+    applyStudio3Language,
   };
 
-  renderBlueprints();
+  applyStudio3Language();
   initComposerUpgrades();
   initImageEditor();
   initChannelMakeover();
