@@ -419,15 +419,53 @@
                             <button type="button" class="cf-starter-btn" data-starter="shock" data-i18n="starter3">⚡ Viral High-Contrast Shock</button>
                           </div>
 
-                          <!-- Instant Visual Preview Card shown immediately when a starter is clicked (0 credits used) -->
-                          <div id="cf-starter-preview" class="cf-starter-preview" hidden>
+                          <!-- Live Pre-Generation YouTube Feed Battle & 168px Legibility Simulator (0 credits used — ClickFrame differentiator) -->
+                          <div id="cf-starter-preview" class="cf-starter-preview">
                             <div class="cf-sp-top">
-                              <span class="cf-rail-tag cf-rail-tag-free" data-i18n="starterPreviewBadge">Instant Composition Preview · 0 Credits Used</span>
-                              <span id="cf-sp-meta" class="cf-sp-meta"></span>
+                              <span class="cf-rail-tag cf-rail-tag-free" data-i18n="starterPreviewBadge">Live Pre-Gen Feed Battle · 0 Credits</span>
+                              <div class="cf-sp-tabs" role="tablist" aria-label="Live preview mode">
+                                <button type="button" class="cf-sp-tab active" data-sp-mode="feed" role="tab" aria-selected="true" data-i18n="spTabFeed">▶ Feed Battle</button>
+                                <button type="button" class="cf-sp-tab" data-sp-mode="mobile168" role="tab" aria-selected="false" data-i18n="spTab168">👁 168px Mobile</button>
+                              </div>
                             </div>
-                            <div class="cf-sp-media">
-                              <img id="cf-sp-img" alt="Starter composition preview" />
+
+                            <!-- Mode 1: Side-by-side YouTube Dark Feed Battle -->
+                            <div id="cf-sp-feed-view" class="cf-sp-feed-battle">
+                              <div class="cf-sp-yt-card cf-sp-yt-yours">
+                                <div class="cf-sp-media">
+                                  <img id="cf-sp-img" alt="Live thumbnail composition preview" />
+                                  <span class="cf-sp-time">12:48</span>
+                                  <span class="cf-sp-yours-tag" data-i18n="yourCoverTag">YOUR COVER</span>
+                                </div>
+                                <div class="cf-sp-yt-meta">
+                                  <strong id="cf-sp-yt-title">BUILT IN 8 YEARS</strong>
+                                  <span id="cf-sp-meta" class="cf-sp-meta"></span>
+                                </div>
+                              </div>
+                              <div class="cf-sp-yt-card cf-sp-yt-rival" aria-hidden="true">
+                                <div class="cf-sp-media">
+                                  <img id="cf-sp-rival-img" alt="Competing feed video" />
+                                  <span class="cf-sp-time">14:22</span>
+                                </div>
+                                <div class="cf-sp-yt-meta">
+                                  <strong data-i18n="peerTitle1">Creator Desk Setup &amp; Mic Comparison Review</strong>
+                                  <span data-i18n="peerMeta1">Creator Lab · 84K views · 2d ago</span>
+                                </div>
+                              </div>
                             </div>
+
+                            <!-- Mode 2: Actual 168px Smartphone Feed Legibility Check -->
+                            <div id="cf-sp-168-view" class="cf-sp-168-view" hidden>
+                              <div class="cf-sp-168-thumb">
+                                <img id="cf-sp-img-168" alt="168px smartphone preview" />
+                                <span class="cf-sp-time">12:48</span>
+                              </div>
+                              <div class="cf-sp-168-info">
+                                <strong id="cf-sp-168-status">168px Legibility: Clear</strong>
+                                <span id="cf-sp-168-tip" data-i18n="squintTip">Check if your headline reads clearly at smartphone feed scale before spending credits.</span>
+                              </div>
+                            </div>
+
                             <div class="cf-sp-actions">
                               <button type="button" id="cf-sp-gen-now" class="cf-btn cf-btn-glow cf-btn-sm" data-i18n="btnGenStarterNow">✦ Generate Real Photoreal AI Cover (1 cr)</button>
                             </div>

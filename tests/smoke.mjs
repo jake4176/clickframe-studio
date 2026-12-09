@@ -758,12 +758,17 @@ try {
         });
         assert.equal(rgp.status, 200);
       }
-      // Fresh cookie + different fake leftmost IP, SAME rightmost proxy IP -> MUST be 0 credits & 402!
+      // Fresh cookie + different fake leftmost IP + forged CF-Connecting-IP, SAME rightmost proxy IP -> MUST be 0 credits!
       const AttackerWiped = makeClient(sPx.url);
       const rBlockedPx = await AttackerWiped.req("/api/me", {
-        headers: { "x-forwarded-for": "1.2.3.4, 203.0.113.55" },
+        headers: {
+          "x-forwarded-for": "1.2.3.4, 203.0.113.55",
+          "cf-connecting-ip": "198.51.100.222",
+          "true-client-ip": "198.51.100.223",
+          "fly-client-ip": "198.51.100.224",
+        },
       });
-      assert.equal(rBlockedPx.data.guestCredits, 0, "Spoofing leftmost XFF hop behind proxy must NOT reset quota");
+      assert.equal(rBlockedPx.data.guestCredits, 0, "Spoofing leftmost XFF or non-configured proxy headers must NOT reset quota");
       // Different rightmost proxy IP -> gets clean 3 credits
       const LegitOther = makeClient(sPx.url);
       const rLegitPx = await LegitOther.req("/api/me", {
@@ -783,12 +788,12 @@ try {
       }
       const rBlocked = await Spammer.req("/api/seo-generate", {
         method: "POST",
-        headers: { "x-forwarded-for": "8.8.8.8, 198.51.100.42" },
+        headers: { "x-forwarded-for": "8.8.8.8, 198.51.100.42", "cf-connecting-ip": "203.0.113.99" },
         json: { topic: "rate limit test", lang: "en" },
       });
       assert.equal(rBlocked.status, 429);
       assert.equal(rBlocked.data.code, "RATE_LIMITED");
-      ok("TRUST_PROXY=1 uses rightmost proxy hop (blocks leftmost XFF spoof) & enforces 429 rate limit");
+      ok("TRUST_PROXY=1 uses configured proxy header only (blocks leftmost XFF & forged CF/Fly headers) & enforces 429");
     } finally {
       await sPx.close();
       fs.rmSync(pxTmp, { recursive: true, force: true });

@@ -771,14 +771,18 @@ export async function startServer({
   const freeAiRateLimitPerMin = Math.max(5, Number(env.FREE_AI_RPM || 30));
   const trustProxy = env.TRUST_PROXY === "1" || env.TRUST_PROXY === "true" || (deployed && env.TRUST_PROXY !== "0");
   const trustProxyHops = Math.max(1, Number(env.TRUST_PROXY_HOPS || 1));
+  const trustProxyHeader = String(
+    env.TRUST_PROXY_HEADER ||
+    (env.CF_PAGES === "1" ? "cf-connecting-ip" : env.FLY_APP_NAME ? "fly-client-ip" : "x-forwarded-for")
+  ).trim().toLowerCase();
 
   function getClientIp(req) {
     const socketIp = String(req.socket?.remoteAddress || "127.0.0.1").trim().replace(/^::ffff:/i, "");
     if (!trustProxy) return socketIp;
-    const singleProxyIp = String(
-      req.headers["cf-connecting-ip"] || req.headers["true-client-ip"] || req.headers["fly-client-ip"] || ""
-    ).trim();
-    if (singleProxyIp) return singleProxyIp.replace(/^::ffff:/i, "");
+    if (trustProxyHeader && trustProxyHeader !== "x-forwarded-for") {
+      const dedicated = String(req.headers[trustProxyHeader] || "").split(",")[0].trim();
+      if (dedicated) return dedicated.replace(/^::ffff:/i, "");
+    }
     const xffParts = String(req.headers["x-forwarded-for"] || "")
       .split(",")
       .map((s) => s.trim())

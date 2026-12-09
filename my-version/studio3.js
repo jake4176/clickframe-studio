@@ -142,44 +142,107 @@
     });
   }
 
-  /* ---------- INSTANT STARTER COMPOSITION PREVIEW (0 CREDITS USED) ---------- */
+  /* ---------- LIVE PRE-GENERATION YOUTUBE FEED BATTLE & 168px LEGIBILITY SIMULATOR (0 CREDITS) ---------- */
   const STARTER_VISUALS = {
-    founder: { bg1: "#0c1425", bg2: "#1e1b4b", acc: "#f59e0b", tagKo: "시네마 다큐 · 진지·집중", tagEn: "Cinema Doc · Intense" },
-    tech: { bg1: "#090d16", bg2: "#164e63", acc: "#38bdf8", tagKo: "플래그십 테크 · 자신감", tagEn: "Tech Keynote · Confident" },
-    shock: { bg1: "#082f49", bg2: "#451a03", acc: "#fbbf24", tagKo: "바이럴 고대비 · 충격·놀람", tagEn: "Viral Shock · Astonished" },
+    founder: { bg1: "#0c1425", bg2: "#1e1b4b", acc: "#f59e0b", tagKo: "시네마 다큐 · 실시간 미리보기", tagEn: "Cinema Doc · Live Preview" },
+    tech: { bg1: "#090d16", bg2: "#164e63", acc: "#38bdf8", tagKo: "플래그십 테크 · 실시간 미리보기", tagEn: "Tech Keynote · Live Preview" },
+    shock: { bg1: "#082f49", bg2: "#451a03", acc: "#fbbf24", tagKo: "바이럴 고대비 · 실시간 미리보기", tagEn: "Viral Shock · Live Preview" },
+  };
+  const STYLE_TO_VIS = {
+    cinema: STARTER_VISUALS.founder,
+    tech: STARTER_VISUALS.tech,
+    viral: STARTER_VISUALS.shock,
+    wealth: { bg1: "#14110b", bg2: "#422006", acc: "#facc15", tagKo: "수익·창업 골드 · 실시간 미리보기", tagEn: "Wealth Gold · Live Preview" },
+    breaking: { bg1: "#1c0a0a", bg2: "#7f1d1d", acc: "#f97316", tagKo: "단독 속보 · 실시간 미리보기", tagEn: "Breaking Cover · Live Preview" },
+    vlog: { bg1: "#1a1423", bg2: "#3b234a", acc: "#fb7185", tagKo: "감성 필름 · 실시간 미리보기", tagEn: "Film Vlog · Live Preview" },
   };
 
-  let lastStarterKey = null;
+  let lastStarterKey = "founder";
+  let starterPreviewMode = "feed";
+
+  function buildRivalCardSvg(isKo) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+      <defs><linearGradient id="rvbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs>
+      <rect width="640" height="360" fill="url(#rvbg)"/>
+      <rect x="44" y="64" width="240" height="160" rx="14" fill="#475569" opacity="0.65"/>
+      <circle cx="480" cy="150" r="68" fill="#64748b" opacity="0.5"/>
+      <rect x="380" y="246" width="210" height="62" rx="10" fill="#0f172a" opacity="0.65"/>
+      <text x="58" y="286" fill="#cbd5e1" font-family="sans-serif" font-size="28" font-weight="700">${isKo ? "경쟁 채널 영상" : "COMPETING VIDEO"}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
   function showStarterPreview(key, pick) {
     const box = $("cf-starter-preview");
     const img = $("cf-sp-img");
+    const img168 = $("cf-sp-img-168");
+    const rivalImg = $("cf-sp-rival-img");
     const meta = $("cf-sp-meta");
-    if (!box || !img || !pick) return;
-    lastStarterKey = key;
-    const vis = STARTER_VISUALS[key] || STARTER_VISUALS.founder;
+    const ytTitle = $("cf-sp-yt-title");
+    const st168 = $("cf-sp-168-status");
+    if (!box || !img) return;
+    if (key) lastStarterKey = key;
     const isKo = state.lang === "ko";
-    const safeHl = String(pick.headline || "").replace(/[<>&"']/g, "");
+    const vis = STYLE_TO_VIS[state.style] || STARTER_VISUALS[lastStarterKey] || STARTER_VISUALS.founder;
+    const rawHl = (pick && pick.headline !== undefined ? pick.headline : ($("cf-headline")?.value || "")).trim()
+      || (isKo ? "8년 만에 완성한 AI" : "BUILT IN 8 YEARS");
+    const safeHl = rawHl.replace(/[<>&"']/g, "");
+    const words = rawHl.split(/\s+/).filter(Boolean).length;
+    const chars = rawHl.length;
+    const fontSize = chars > 18 ? 34 : chars > 13 ? 40 : 48;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
       <defs>
-        <linearGradient id="spg_${key}" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="spg_live" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="${vis.bg1}"/>
           <stop offset="100%" stop-color="${vis.bg2}"/>
         </linearGradient>
       </defs>
-      <rect width="640" height="360" fill="url(#spg_${key})"/>
-      <circle cx="490" cy="185" r="138" fill="${vis.acc}" opacity="0.22"/>
-      <circle cx="490" cy="155" r="56" fill="#e2e8f0" opacity="0.24"/>
-      <path d="M398 345 C398 258 582 258 582 345 Z" fill="#e2e8f0" opacity="0.18"/>
-      <rect x="36" y="42" width="166" height="28" rx="14" fill="${vis.acc}" opacity="0.24"/>
-      <text x="119" y="61" fill="${vis.acc}" font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle">${isKo ? "예시 구도 미리보기" : "STARTER PREVIEW"}</text>
-      <text x="36" y="182" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="900">${safeHl}</text>
-      <rect x="36" y="210" width="165" height="6" rx="3" fill="${vis.acc}"/>
-      <text x="36" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14" font-weight="600">${isKo ? "아래 생성 버튼을 누르면 이 구성으로 실제 AI 실사 이미지가 생성됩니다" : "Click Generate below to render a real photorealistic AI image from this starter"}</text>
+      <rect width="640" height="360" fill="url(#spg_live)"/>
+      <circle cx="496" cy="182" r="142" fill="${vis.acc}" opacity="0.24"/>
+      <circle cx="496" cy="148" r="56" fill="#e2e8f0" opacity="0.28"/>
+      <path d="M402 346 C402 256 590 256 590 346 Z" fill="#e2e8f0" opacity="0.2"/>
+      <rect x="34" y="34" width="160" height="28" rx="14" fill="${vis.acc}" opacity="0.25"/>
+      <text x="114" y="53" fill="${vis.acc}" font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle">${isKo ? "실시간 피드 프리뷰" : "LIVE FEED PREVIEW"}</text>
+      <text x="34" y="186" fill="#ffffff" font-family="sans-serif" font-size="${fontSize}" font-weight="900">${safeHl}</text>
+      <rect x="34" y="214" width="168" height="6" rx="3" fill="${vis.acc}"/>
+      <text x="34" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14" font-weight="600">${isKo ? "생성 전 구도·12:48 안전구역·168px 가독성 사전 점검" : "Pre-gen layout, 12:48 safe-zone & 168px legibility check"}</text>
     </svg>`;
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    const dataUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    img.src = dataUri;
+    if (img168) img168.src = dataUri;
+    if (rivalImg) rivalImg.src = buildRivalCardSvg(isKo);
+    if (ytTitle) ytTitle.textContent = rawHl;
     if (meta) meta.textContent = isKo ? vis.tagKo : vis.tagEn;
+    if (st168) {
+      const okLen = words <= 4 && chars <= 22;
+      st168.textContent = okLen
+        ? (isKo ? `✓ 168px 가독성 양호 (${words}단어 · ${chars}자)` : `✓ 168px Legibility Clear (${words}w · ${chars}c)`)
+        : (isKo ? `⚠ 모바일 축소 시 4단어 이내 권장 (${words}단어 · ${chars}자)` : `⚠ Shorter text recommended at 168px (${words}w · ${chars}c)`);
+      st168.className = okLen ? "cf-sp-168-ok" : "cf-sp-168-warn";
+    }
     box.hidden = false;
     syncVariantPicker(false);
+  }
+
+  function updateLiveFeedPreview() {
+    showStarterPreview(lastStarterKey, null);
+  }
+
+  function initStarterPreviewTabs() {
+    document.querySelectorAll(".cf-sp-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        starterPreviewMode = btn.dataset.spMode || "feed";
+        document.querySelectorAll(".cf-sp-tab").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        const feedV = $("cf-sp-feed-view");
+        const mobV = $("cf-sp-168-view");
+        if (feedV) feedV.hidden = starterPreviewMode !== "feed";
+        if (mobV) mobV.hidden = starterPreviewMode !== "mobile168";
+      });
+    });
   }
 
   /* ---------- COMPOSER UPGRADES: VARIANT COUNT (1/2/3/4) + PRODUCT PHOTO + UNIFIED CREDIT GATING ---------- */
@@ -1104,10 +1167,7 @@
     renderSavedStyles();
     syncHomeStats();
     syncVariantPicker(false);
-    if (lastStarterKey && !$("cf-starter-preview")?.hidden) {
-      const hl = ($("cf-headline")?.value || "").trim() || (state.lang === "ko" ? "8년 만에 완성한 AI" : "BUILT IN 8 YEARS");
-      showStarterPreview(lastStarterKey, { headline: hl });
-    }
+    updateLiveFeedPreview();
   }
 
   function syncSettingsUI() {
@@ -1257,9 +1317,11 @@
     syncSettingsUI,
     syncVariantPicker,
     showStarterPreview,
+    updateLiveFeedPreview,
     applyStudio3Language,
   };
 
+  initStarterPreviewTabs();
   applyStudio3Language();
   initComposerUpgrades();
   initImageEditor();

@@ -223,7 +223,9 @@ const I18N = {
     onboardS1: "1. Pick a starter or type headline",
     onboardS2: "2. Preview or generate with AI",
     onboardS3: "3. Compare in YouTube feed",
-    starterPreviewBadge: "Instant Composition Preview · 0 Credits Used",
+    starterPreviewBadge: "ClickFrame Live Feed Battle · 0 Credits",
+    spTabFeed: "▶ Feed Battle",
+    spTab168: "👁 168px Mobile",
     btnGenStarterNow: "✦ Generate Real Photoreal AI Cover (1 cr)",
     ctrRingSub: "AI Est.",
     ctrDisclaimer: "Note: This score is a Vision AI visual opinion, not a measured YouTube CTR.",
@@ -604,7 +606,9 @@ const I18N = {
     onboardS1: "1. 예시 선택 또는 문구 입력",
     onboardS2: "2. 미리보기 확인 · AI 생성",
     onboardS3: "3. 유튜브 피드 비교",
-    starterPreviewBadge: "예시 구도 미리보기 · 크레딧 미사용",
+    starterPreviewBadge: "ClickFrame 전용 · 생성 전 피드 대결 (무료)",
+    spTabFeed: "▶ 유튜브 피드 대결",
+    spTab168: "👁 168px 모바일 축소",
     btnGenStarterNow: "✦ 이 구성으로 실사 AI 생성하기 (1 크레딧)",
     ctrRingSub: "AI 참고",
     ctrDisclaimer: "※ 이 점수는 실제 유튜브 클릭률 측정값이 아닌 Vision AI 모델의 시각적 참고 의견입니다.",
@@ -946,7 +950,7 @@ const I18N = {
     navPricing: "Precios",
     navFaq: "Preguntas",
     navCta: "Abrir Estudio",
-    heroBadge: "ClickFrame Vision AI · Rostro Exacto + Expresión + Texto",
+    heroBadge: "ClickFrame Vision AI · Tu Rostro + Expresión + Texto",
     heroTitle: "Portadas fotorrealistas con tu rostro real — generadas y probadas en un feed en vivo.",
     heroSub: "Sin plantillas rígidas ni controles complejos. Sube tu foto, describe la escena en una línea, genera 3 opciones A/B/C reales y compite en un feed de YouTube.",
     heroPrimaryCta: "Crear Portada AI",
@@ -1285,7 +1289,7 @@ function renderStyleChips() {
     </button>
   `).join("");
   $("cf-style-grid").querySelectorAll(".cf-style-btn").forEach((b) => {
-    b.addEventListener("click", () => { state.style = b.dataset.style; renderStyleChips(); });
+    b.addEventListener("click", () => { state.style = b.dataset.style; renderStyleChips(); window.CF3?.updateLiveFeedPreview?.(); });
   });
 }
 
@@ -2766,11 +2770,12 @@ function syncHeadlineWordTip() {
     tip.textContent = state.lang === "ko" ? "0자" : "0w";
   } else if (words <= 4 && chars <= 22) {
     tip.classList.add("good");
-    tip.textContent = state.lang === "ko" ? `${words}단어 · ${chars}자 (CTR 최적)` : `${words}w · ${chars}c (Ideal)`;
+    tip.textContent = state.lang === "ko" ? `${words}단어 · ${chars}자 · 권장 길이` : `${words}w · ${chars}c · Recommended`;
   } else {
     tip.classList.add("long");
-    tip.textContent = state.lang === "ko" ? `${words}단어 · ${chars}자 (짧게 권장)` : `${words}w · ${chars}c (Trim)`;
+    tip.textContent = state.lang === "ko" ? `${words}단어 · ${chars}자 · 짧게 권장` : `${words}w · ${chars}c · Shorter is clearer`;
   }
+  window.CF3?.updateLiveFeedPreview?.();
 }
 
 /* ---------- REAL MULTIMODAL VISION AI + PIXEL FALLBACK CTR DIAGNOSTIC ---------- */
