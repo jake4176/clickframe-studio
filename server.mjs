@@ -560,12 +560,13 @@ export async function startServer({
   siteDir = DEFAULT_SITE_DIR,
   dataDir = dir,
   env = { ...process.env },
+  loadDotEnv = true,
   port,
   host,
   fetch: fetchFn = globalThis.fetch,
   log = console.log,
 } = {}) {
-  loadEnv(dir, env);
+  if (loadDotEnv) loadEnv(dir, env);
   const resolvedPort = port ?? Number(env.PORT || 4173);
   const publicUrl = String(env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || "").trim();
   const deployed = Boolean(
@@ -2559,13 +2560,21 @@ export async function startServer({
       const ext = path.extname(full).toLowerCase();
       if (ext === ".html") {
         const base = getRequestBaseUrl(req);
+        const billingTermsKo = liveBillingActive
+          ? "유료 크레딧 팩은 PayPal을 통해 USD(미국 달러)로 1회 결제되며 자동 갱신(정기 결제)되지 않습니다. 결제 완료 즉시 구매한 수량만큼의 크레딧이 계정에 전량 지급되며(만료 기간 없음), 결제일로부터 14일 이내 미사용 크레딧에 대해 환불을 요청하실 수 있습니다. 화면에 표시되는 원화(₩) 등 타 통화 금액은 고정 참고 환율 기준 근사치이며 실제 청구는 USD 기준으로 이루어집니다."
+          : "현재 베타 단계에서는 실결제가 비활성화되어 있으며 출시 알림 신청만 접수합니다. 실결제 오픈 시 자동 갱신 없는 1회 결제 크레딧 팩(결제 즉시 전량 지급) 및 14일 환불 정책이 적용됩니다.";
+        const billingTermsEn = liveBillingActive
+          ? "Paid credit packs are one-time USD purchases via PayPal with no auto-renewal. All purchased credits are added immediately upon payment capture and never expire, with a 14-day refund guarantee on unused credits. Non-USD amounts shown in the UI are approximate reference conversions."
+          : "Live billing is currently disabled while in launch waitlist mode. Once opened, paid plans operate as one-time credit packs with no auto-renewal and a 14-day refund guarantee.";
         let html = fs
           .readFileSync(full, "utf8")
           .replace(/(<link\s+rel="canonical"\s+href=")\.\/(")/i, `$1${esc(base)}/$2`)
           .replace(/(<meta\s+property="og:url"\s+content=")\.\/(")/i, `$1${esc(base)}/$2`)
           .replace(/(content=")\.\/sample-ai\.jpg(")/gi, `$1${esc(base)}/sample-ai.jpg$2`)
           .replace(/__SUPPORT_EMAIL__/g, esc(supportEmail))
-          .replace(/__OPERATOR_NAME__/g, esc(operatorName));
+          .replace(/__OPERATOR_NAME__/g, esc(operatorName))
+          .replace(/__BILLING_TERMS_KO__/g, esc(billingTermsKo))
+          .replace(/__BILLING_TERMS_EN__/g, esc(billingTermsEn));
         res.writeHead(200, {
           ...baseHeaders,
           "Content-Type": MIME[ext],

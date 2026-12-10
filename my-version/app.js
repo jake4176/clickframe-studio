@@ -79,43 +79,43 @@ const I18N = {
     wf2Desc: "Render clean, high-impact typography across 12 languages directly inside the scene — no pasted boxes or sliders.",
     wf3Title: "3-Way A/B/C + Rival Feed Battle",
     wf3Desc: "Generate 3 distinct AI art directions in parallel, refine by chat, and test them live next to real competing YouTube videos.",
-    priceEyebrow: "TRANSPARENT GLOBAL PRICING",
-    priceTitle: "20% Lower Monthly. ~50% Off Annual. 14-Day Refund.",
-    priceSub: "Start free risk-free, then scale with transparent monthly or annual plans. (1 Credit = 1 AI Image)",
-    billMonthly: "Monthly",
-    billAnnual: "Annual",
-    billSave: "-50% Annual",
+    priceEyebrow: "ONE-TIME CREDIT PACKS · NO AUTO-RENEWAL",
+    priceTitle: "One-Time Credit Packs. ~50% Less Per Cover on 12× Bulk. 14-Day Refund.",
+    priceSub: "Start with 3 free credits, then top up anytime with one-time packs — no subscription, no auto-renewal, credits never expire. (PayPal bills in USD; local currency values are approximate.)",
+    billMonthly: "Standard Pack (1×)",
+    billAnnual: "Bulk Pack (12×)",
+    billSave: "~50% / img",
     planFreeName: "Free",
     planFreeDesc: "Test studio workflow risk-free",
     perForever: "/ forever",
-    perMonth: "/ mo",
+    perMonth: "/ one-time",
     freeF1: "3 free starter AI credits (one-time)",
     freeF2: "16:9 YouTube & 9:16 Shorts generation",
     freeF3: "Live competitor YouTube feed battle",
     freeF4: "Conversational AI refine (1 credit / edit)",
     ctaFree: "Use Studio Now",
-    planStarterName: "Starter",
-    planStarterDesc: "Hosted AI credits for weekly creators",
-    starterF1: "60 photorealistic AI covers / month",
+    planStarterName: "Starter Pack",
+    planStarterDesc: "One-time credits for weekly creators",
+    starterF1: "60 AI credits delivered immediately (never expire)",
     starterF2: "Face reference & expression morphing",
-    starterF3: "16:9 + 9:16 paired generation",
-    starterF4: "14-day hassle-free refund guarantee",
-    ctaStarter: "Start Starter",
-    popularBadge: "MOST POPULAR · -50% ANNUAL",
-    planProName: "Pro",
-    planProDesc: "For growing channels & daily creators",
-    proF1: "150 photorealistic AI covers / month",
+    starterF3: "16:9 + 9:16 exact YouTube PNG export",
+    starterF4: "14-day refund guarantee (unused credits)",
+    ctaStarter: "Buy Starter Pack",
+    popularBadge: "MOST POPULAR · ~50% / IMG",
+    planProName: "Pro Pack",
+    planProDesc: "For growing channels & solo founders",
+    proF1: "150 AI credits delivered immediately (never expire)",
     proF2: "Parallel A/B/C 3-variant generation",
-    proF3: "Conversational AI iterative refine",
-    proF4: "12-language global studio & local currencies",
-    ctaPro: "Upgrade to Pro",
-    planTeamName: "Team",
-    planTeamDesc: "For studios, agencies & MCN teams",
-    teamF1: "400 photorealistic AI covers / month",
-    teamF2: "Up to 10 seats & shared channel styles",
-    teamF3: "Priority ultra-HD Vision AI routing",
-    teamF4: "Pay-as-you-go credit top-ups ($15 / 100)",
-    ctaTeam: "Choose Team",
+    proF3: "Brush mask & conversational AI refine",
+    proF4: "12-language global studio · 0-cr Growth Suite",
+    ctaPro: "Buy Pro Pack",
+    planTeamName: "Team Pack",
+    planTeamDesc: "High-volume packs for studios & agencies",
+    teamF1: "400 AI credits delivered immediately (never expire)",
+    teamF2: "Unlimited Brand Kits, Style DNA & Collections",
+    teamF3: "Up to 4 consistent variants per shoot",
+    teamF4: "14-day refund guarantee (unused credits)",
+    ctaTeam: "Buy Team Pack",
     faqTitle: "Straight Answers Before You Pay",
     faq1Q: "How does ClickFrame generate photorealistic covers?",
     faq1A: "ClickFrame's proprietary Vision AI pipeline combines your optional face photo, expression direction, scene prompt, and headline into one cohesive studio photograph.",
@@ -472,43 +472,43 @@ const I18N = {
     wf2Desc: "네모 박스를 얹는 대신 실사 장면과 조명 속에 한글·영어·일본어·스페인어 타이틀이 자연스럽게 어우러지게 렌더링합니다.",
     wf3Title: "실사 A/B/C 3안 + 경쟁 피드 맞대결",
     wf3Desc: "한 번에 실사 3안을 뽑고 채팅으로 바로 수정한 뒤, 실제 경쟁 유튜브 영상들 옆에 끼워 넣어 클릭 주목도를 확인합니다.",
-    priceEyebrow: "투명한 글로벌 요금제",
-    priceTitle: "월간 진입가 20% 절감 · 연간 약 50% 할인 · 14일 환불",
-    priceSub: "무료 3크레딧으로 먼저 체험하고, 채널 성장에 맞춰 월간 또는 연간 요금제로 업그레이드하세요. (1 크레딧 = AI 이미지 1장)",
-    billMonthly: "월간 결제",
-    billAnnual: "연간 결제",
-    billSave: "연간 50% 절감",
+    priceEyebrow: "1회 결제 크레딧 팩 · 자동 갱신 없음",
+    priceTitle: "정기 결제 없는 1회 크레딧 팩 · 12× 대용량 장당 약 50% 절감 · 14일 환불",
+    priceSub: "무료 3크레딧 체험 후 필요한 만큼만 1회 구매하세요. 자동 갱신·만료가 없으며 결제 즉시 전량 지급됩니다. (PayPal USD 청구 · 원화 표시는 참고 환율 기준 근사치)",
+    billMonthly: "스탠다드 팩 (1×)",
+    billAnnual: "대용량 팩 (12×)",
+    billSave: "장당 ~50% 절감",
     planFreeName: "무료 체험",
     planFreeDesc: "카드 없이 바로 실사 워크플로우 체험",
     perForever: "/ 영구 무료",
-    perMonth: "/ 월",
+    perMonth: "/ 1회",
     freeF1: "최초 3회 무료 AI 체험 크레딧 (총 3회)",
     freeF2: "16:9 유튜브 + 9:16 쇼츠 실사 생성",
     freeF3: "실제 경쟁 유튜브 피드 맞대결",
     freeF4: "대화형 AI 이미지 수정 지원 (회당 1 크레딧)",
     ctaFree: "지금 바로 쓰기",
-    planStarterName: "Starter",
-    planStarterDesc: "주 1~2회 업로더용 호스팅 AI 플랜",
-    starterF1: "월 60장 실사 AI 썸네일 생성",
+    planStarterName: "Starter 팩",
+    planStarterDesc: "주 1~2회 업로더용 1회 충전 크레딧 팩",
+    starterF1: "60장 AI 크레딧 즉시 전량 지급 (만료 없음)",
     starterF2: "얼굴 특징 반영 & 표정 변환 포함",
-    starterF3: "16:9 + 9:16 동시 생성 지원",
-    starterF4: "14일 조건 없는 환불 보장",
-    ctaStarter: "Starter 시작",
-    popularBadge: "가장 인기 · 연간 50% 할인",
-    planProName: "Pro",
-    planProDesc: "빠르게 성장하는 채널 & 1인 창업자",
-    proF1: "월 150장 실사 AI 썸네일 생성",
+    starterF3: "16:9(1280×720) · 9:16(1080×1920) PNG 저장",
+    starterF4: "14일 미사용 크레딧 환불 보장",
+    ctaStarter: "Starter 팩 구매",
+    popularBadge: "가장 인기 · 장당 ~50% 절감",
+    planProName: "Pro 팩",
+    planProDesc: "빠르게 성장하는 채널 & 1인 크리에이터",
+    proF1: "150장 AI 크레딧 즉시 전량 지급 (만료 없음)",
     proF2: "A/B/C 실사 3안 동시 생성",
-    proF3: "대화형 AI 반복 수정",
-    proF4: "12개국어 글로벌 UI & 현지 통화 지원",
-    ctaPro: "Pro 업그레이드",
-    planTeamName: "Team",
-    planTeamDesc: "스튜디오 · 에이전시 · 다채널 팀",
-    teamF1: "월 400장 실사 AI 썸네일 생성",
-    teamF2: "팀원 10명 초대 & 공용 스타일",
-    teamF3: "초고화질 Vision AI 우선 라우팅",
-    teamF4: "크레딧 추가 팩 ($15 / 100장)",
-    ctaTeam: "Team 선택",
+    proF3: "부분 브러시 수정 & 대화형 AI 리파인",
+    proF4: "12개국어 UI · 무료 SEO/재활용/클립 도구 포함",
+    ctaPro: "Pro 팩 구매",
+    planTeamName: "Team 팩",
+    planTeamDesc: "대량 제작 스튜디오 · 에이전시용",
+    teamF1: "400장 AI 크레딧 즉시 전량 지급 (만료 없음)",
+    teamF2: "브랜드 키트 · 스타일 DNA · 컬렉션 무제한",
+    teamF3: "한 번에 최대 4안 동일 인물 동시 생성",
+    teamF4: "14일 미사용 크레딧 환불 보장",
+    ctaTeam: "Team 팩 구매",
     faqTitle: "결제 전 자주 묻는 질문",
     faq1Q: "실사 AI 썸네일은 어떤 원리로 생성되나요?",
     faq1A: "단순 캔버스 도형 합성이 아니라 ClickFrame 전용 멀티모달 Vision AI 파이프라인이 얼굴 사진·표정·장면·문구를 하나의 실사 사진으로 통합 렌더링합니다.",
@@ -1223,6 +1223,7 @@ const LANG_CURRENCY = {
 };
 const PLAN_MONTHLY_USD = { free: 0, starter: 19, pro: 39, team: 79 };
 const PLAN_ANNUAL_MONTHLY_USD = { free: 0, starter: 10, pro: 19, team: 39 };
+const PLAN_BASE_CREDITS = { free: 3, starter: 60, pro: 150, team: 400 };
 
 const state = {
   lang: "en",
@@ -1841,29 +1842,61 @@ async function handleAddRival() {
 }
 
 /* ---------- PRICING & LANGUAGE ---------- */
-function formatPrice(usd) {
+function formatPrice(usd, { approx = false } = {}) {
   const cur = CURRENCIES[state.currency] || CURRENCIES.USD;
   const val = Math.round(usd * cur.rate);
+  let out;
   if (state.currency === "IDR" || state.currency === "VND") {
-    return `${cur.symbol}${(val >= 10000 ? Math.round(val / 1000) * 1000 : val).toLocaleString()}`;
+    out = `${cur.symbol}${(val >= 10000 ? Math.round(val / 1000) * 1000 : val).toLocaleString()}`;
+  } else if (state.currency === "KRW" || state.currency === "JPY") {
+    out = `${cur.symbol}${(val >= 1000 ? Math.round(val / 100) * 100 : val).toLocaleString()}`;
+  } else {
+    out = `${cur.symbol}${val.toLocaleString()}`;
   }
-  if (state.currency === "KRW" || state.currency === "JPY") {
-    return `${cur.symbol}${(val >= 1000 ? Math.round(val / 100) * 100 : val).toLocaleString()}`;
+  if (approx && state.currency !== "USD" && usd > 0) {
+    return state.lang === "ko" ? `약 ${out}` : `~${out}`;
   }
-  return `${cur.symbol}${val.toLocaleString()}`;
+  return out;
+}
+
+function getPackDetails(tier, billing = state.billing) {
+  const baseUsd = PLAN_MONTHLY_USD[tier] || 0;
+  const baseCr = PLAN_BASE_CREDITS[tier] || 0;
+  const isBulk = billing === "annual";
+  const totalUsd = isBulk ? (PLAN_ANNUAL_MONTHLY_USD[tier] ?? baseUsd) * 12 : baseUsd;
+  const totalCredits = isBulk ? baseCr * 12 : baseCr;
+  return { isBulk, totalUsd, totalCredits };
 }
 
 function updatePricing() {
-  const dict = I18N[state.lang];
-  const isAnnual = state.billing === "annual";
+  const isKo = state.lang === "ko";
   ["free", "starter", "pro", "team"].forEach((tier) => {
-    const base = PLAN_MONTHLY_USD[tier];
-    const mo = isAnnual ? (PLAN_ANNUAL_MONTHLY_USD[tier] ?? base) : base;
     const pEl = document.querySelector(`[data-plan="${tier}"]`);
-    if (pEl) pEl.textContent = formatPrice(mo);
+    if (tier === "free") {
+      if (pEl) pEl.textContent = formatPrice(0);
+      return;
+    }
+    const { isBulk, totalUsd, totalCredits } = getPackDetails(tier);
+    if (pEl) pEl.textContent = formatPrice(totalUsd, { approx: true });
+    const unitEl = pEl?.parentElement?.querySelector(".cf-price-unit");
+    if (unitEl) {
+      unitEl.textContent = isKo
+        ? `/ ${totalCredits.toLocaleString()}장 · 1회`
+        : `/ ${totalCredits.toLocaleString()} cr · one-time`;
+    }
     const nEl = document.querySelector(`[data-billnote="${tier}"]`);
-    if (nEl && base > 0) {
-      nEl.textContent = isAnnual ? dict.billedYearly.replace("{total}", formatPrice(mo * 12)) : dict.billedMonthly;
+    if (nEl) {
+      const perImg = (totalUsd / totalCredits).toFixed(2);
+      nEl.textContent = isKo
+        ? `$${totalUsd} USD 1회 결제 (장당 $${perImg}) · 자동 갱신 없음${isBulk ? " · 약 50% 절감" : ""}`
+        : `$${totalUsd} USD one-time ($${perImg}/img) · No auto-renewal${isBulk ? " · ~50% off/img" : ""}`;
+    }
+    const featKey = `${tier}F1`;
+    const f1El = document.querySelector(`[data-i18n="${featKey}"]`);
+    if (f1El) {
+      f1El.textContent = isKo
+        ? `${totalCredits.toLocaleString()}장 AI 크레딧 즉시 전량 지급 (만료 없음)`
+        : `${totalCredits.toLocaleString()} AI credits delivered immediately (never expire)`;
     }
   });
 }
@@ -2069,15 +2102,21 @@ function renderProviderChips() {
 
 function syncCheckoutModal() {
   const dict = I18N[state.lang];
-  const base = PLAN_MONTHLY_USD[state.selectedTier] || 39;
-  const isAnnual = state.billing === "annual";
-  const mo = isAnnual ? (PLAN_ANNUAL_MONTHLY_USD[state.selectedTier] ?? base) : base;
-  const totalUsd = isAnnual ? mo * 12 : mo;
+  const isKo = state.lang === "ko";
+  const { isBulk, totalUsd, totalCredits } = getPackDetails(state.selectedTier || "pro");
 
-  $("cf-modal-title").textContent = `ClickFrame ${state.selectedTier.toUpperCase()} (${isAnnual ? dict.billAnnual : dict.billMonthly})`;
-  $("cf-modal-price").textContent = `${formatPrice(mo)} ${dict.perMonth}`;
+  $("cf-modal-title").textContent = isKo
+    ? `ClickFrame ${state.selectedTier.toUpperCase()} ${isBulk ? "12× 대용량" : "스탠다드"} 팩 (${totalCredits.toLocaleString()}장)`
+    : `ClickFrame ${state.selectedTier.toUpperCase()} ${isBulk ? "12× Bulk" : "Standard"} Pack (${totalCredits.toLocaleString()} credits)`;
+  $("cf-modal-price").textContent = state.currency === "USD"
+    ? `$${totalUsd.toLocaleString("en-US")} USD`
+    : `$${totalUsd.toLocaleString("en-US")} USD (${formatPrice(totalUsd, { approx: true })})`;
   const totalEl = $("cf-modal-total");
-  if (totalEl) totalEl.textContent = dict.checkoutTotalLabel.replace("{total}", formatPrice(totalUsd));
+  if (totalEl) {
+    totalEl.textContent = isKo
+      ? `1회 결제 · ${totalCredits.toLocaleString()} 크레딧 즉시 전량 지급 (자동 갱신 없음 · 만료 없음)`
+      : `One-time purchase · ${totalCredits.toLocaleString()} credits added immediately (no auto-renewal)`;
+  }
 
   const gate = $("cf-checkout-auth-gate");
   const form = $("cf-checkout-form");
@@ -2111,9 +2150,9 @@ function syncCheckoutModal() {
   const isPaypal = state.providers.some((p) => p.id === "paypal") && (state.payMethod === "paypal" || state.providers.length === 1);
   if (totalEl && isPaypal) {
     const usdStr = `$${Number(totalUsd).toLocaleString("en-US")} USD`;
-    totalEl.textContent = state.lang === "ko"
-      ? `PayPal 결제 금액 (서버 검증): ${usdStr} (약 ${formatPrice(totalUsd)})`
-      : `PayPal charge (server-verified): ${usdStr}`;
+    totalEl.textContent = isKo
+      ? `PayPal 청구 금액: ${usdStr} · ${totalCredits.toLocaleString()}장 즉시 전량 지급 (1회 결제 · 자동 갱신 없음)`
+      : `PayPal charge: ${usdStr} · ${totalCredits.toLocaleString()} credits delivered immediately (one-time, no auto-renewal)`;
   }
   const providerLbl = document.querySelector('[data-i18n="checkoutProviderLabel"]');
   if (providerLbl && !state.testMode) {
@@ -2187,8 +2226,8 @@ function renderAccountModal() {
   $("cf-acct-credits").textContent = String(state.user.credits ?? 0);
   $("cf-acct-billing").textContent = state.user.billing
     ? state.user.billing === "annual"
-      ? dict.billAnnual
-      : dict.billMonthly
+      ? (state.lang === "ko" ? "12× 대용량 팩 (1회)" : "12× Bulk Pack (One-time)")
+      : (state.lang === "ko" ? "스탠다드 팩 (1회)" : "Standard Pack (One-time)")
     : "—";
   const wlCsv = $("cf-admin-waitlist-csv");
   if (wlCsv) {

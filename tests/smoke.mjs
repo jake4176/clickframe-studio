@@ -11,6 +11,8 @@ import { guardTestMode } from "../lib/env.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
+// Keep every smoke test 100% hermetic from developer .env files (e.g., local PayPal or Gemini keys)
+const runServer = (opts) => startServer({ loadDotEnv: false, ...opts });
 
 let passed = 0;
 const ok = (msg) => {
@@ -53,7 +55,7 @@ function makeClient(base) {
 }
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "cf-test-"));
-const s = await startServer({
+const s = await runServer({
   dir: ROOT,
   dataDir: tmpDir,
   env: {
@@ -180,9 +182,9 @@ try {
   assert.match(r.loc, /checkout=success/);
   r = await A.req("/api/me");
   assert.equal(r.data.user.plan, "pro");
-  assert.equal(r.data.user.credits, 153);
+  assert.equal(r.data.user.credits, 1803);
   assert.equal(r.data.orders[0].status, "paid");
-  ok("mock payment completes via signed webhook, upgrades user to Pro and adds 150 credits");
+  ok("mock payment completes via signed webhook, upgrades user to Pro 12x Bulk Pack and adds 1,800 credits");
 
   // 5. Webhook security: forged signature, wrong amount, duplicate event
   r = await A.req("/api/checkout", {
@@ -305,7 +307,7 @@ try {
     }
     return J({}, 404);
   };
-  const sOa = await startServer({
+  const sOa = await runServer({
     dir: ROOT,
     dataDir: oaTmp,
     env: {
@@ -393,7 +395,7 @@ try {
 
   // 11. Deployed-mode hardening (/api/save-key blocked & RENDER_EXTERNAL_URL honored)
   const depTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-dep-"));
-  const sDep = await startServer({
+  const sDep = await runServer({
     dir: ROOT,
     dataDir: depTmp,
     env: {
@@ -483,7 +485,7 @@ try {
       ],
     });
   };
-  const sAi = await startServer({
+  const sAi = await runServer({
     dir: ROOT,
     dataDir: aiTmp,
     env: { DB: "json", PAYMENTS: "mock", GEMINI_API_KEY: "test-fake-gemini-key-1234567890" },
@@ -703,7 +705,7 @@ try {
     const u4SidCookie = U4.jar.get("sid");
     await sAi.close();
 
-    const sAiRestarted = await startServer({
+    const sAiRestarted = await runServer({
       dir: ROOT,
       dataDir: aiTmp,
       env: { DB: "json", PAYMENTS: "mock", GEMINI_API_KEY: "test-fake-gemini-key-1234567890" },
@@ -746,7 +748,7 @@ try {
 
     // Behind a trusted proxy (TRUST_PROXY=1), server uses RIGHTMOST proxy-appended hop (ignores client-prepended spoof!)
     const pxTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-px-"));
-    const sPx = await startServer({
+    const sPx = await runServer({
       dir: ROOT,
       dataDir: pxTmp,
       env: { DB: "json", PAYMENTS: "mock", GEMINI_API_KEY: "test-fake-gemini-key-1234567890", TRUST_PROXY: "1", FREE_AI_RPM: "5" },
@@ -809,7 +811,7 @@ try {
     // 17. Deployed production lockdown: mock payments disabled, IP-shared signup credits, daily free AI cap, dynamic sitemap/OG & CSP/HSTS/Cache
     const prodTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-prod-"));
     const prodUrl = "https://clickframe-studio.onrender.com";
-    const sProd = await startServer({
+    const sProd = await runServer({
       dir: ROOT,
       dataDir: prodTmp,
       env: {
@@ -1056,7 +1058,7 @@ try {
       }
       return new Response("not found", { status: 404 });
     };
-    const sPp = await startServer({
+    const sPp = await runServer({
       dir: ROOT,
       dataDir: ppTmp,
       env: {
@@ -1103,8 +1105,14 @@ try {
 
       const rMeAfter = await Buyer.req("/api/me", { headers: { "x-forwarded-for": "198.51.100.80" } });
       assert.equal(rMeAfter.data.user.plan, "pro");
-      assert.equal(rMeAfter.data.user.credits, 153);
-      ok("PayPal live checkout, USD order creation, capture return & Pro credit upgrade work end-to-end");
+      assert.equal(rMeAfter.data.user.credits, 1803, "Pro 12x Bulk ($228) must immediately grant all 1,800 credits");
+
+      // /terms in live PayPal mode must accurately describe live one-time PayPal credit packs (not 'disabled')
+      const rLiveTerms = await fetch(sPp.url + "/terms");
+      const liveTermsHtml = await rLiveTerms.text();
+      assert.ok(liveTermsHtml.includes("PayPal") && liveTermsHtml.includes("1회 결제"));
+      assert.ok(!liveTermsHtml.includes("실결제가 비활성화되어 있으며"));
+      ok("PayPal live checkout, USD order creation, capture return, 1,800-credit Bulk Pack & live /terms work end-to-end");
     } finally {
       await sPp.close();
       fs.rmSync(ppTmp, { recursive: true, force: true });
