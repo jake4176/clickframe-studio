@@ -624,7 +624,21 @@ export async function startServer({
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean)
   );
-  const isAdmin = (u) => Boolean(u && u.email && adminEmails.has(String(u.email).toLowerCase()));
+  const adminSecret = String(env.ADMIN_SECRET || "").trim();
+  const VERIFIED_OAUTH_PROVIDERS = new Set(["google", "kakao", "naver"]);
+  const hasAdminSecret = (req) => {
+    if (adminSecret.length < 16) return false;
+    const provided = String(req?.headers?.["x-admin-secret"] || "").trim();
+    return Boolean(provided) && sameState(provided, adminSecret);
+  };
+  // In deployed mode, NEVER trust an unverified password-signup account as admin (prevents email squatting!).
+  // Only verified OAuth identities (Google/Kakao/Naver) matching ADMIN_EMAILS — or an explicit X-Admin-Secret header — are allowed.
+  const isAdmin = (u) => {
+    if (!u || !u.email) return false;
+    if (!adminEmails.has(String(u.email).toLowerCase())) return false;
+    if (deployed) return VERIFIED_OAUTH_PROVIDERS.has(String(u.via || "").toLowerCase());
+    return true;
+  };
 
   const envPath = path.join(dir, ".env");
   function saveGeminiKeyToEnv(newKey) {
@@ -958,9 +972,12 @@ export async function startServer({
       }
 
       if (pathname === "/api/admin/waitlist" && method === "GET") {
-        const cur = await auth.current(req);
-        if (!cur) return sendJson(res, 401, { ok: false, error: "로그인이 필요합니다." });
-        if (!isAdmin(cur.user)) return sendJson(res, 403, { ok: false, error: "관리자 권한이 필요합니다." });
+        const secretOk = hasAdminSecret(req);
+        if (!secretOk) {
+          const cur = await auth.current(req);
+          if (!cur) return sendJson(res, 401, { ok: false, error: "로그인이 필요합니다." });
+          if (!isAdmin(cur.user)) return sendJson(res, 403, { ok: false, error: "관리자 권한이 필요합니다." });
+        }
         const rows = (await store.list("waitlist", 1000))
           .sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")))
           .map((r) => ({
@@ -1219,6 +1236,14 @@ export async function startServer({
 
       if (pathname === "/api/auth/signup" && method === "POST") {
         const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
+        const reqEmail = String(body.email || "").trim().toLowerCase();
+        if (deployed && reqEmail && adminEmails.has(reqEmail)) {
+          return sendJson(res, 403, {
+            ok: false,
+            code: "ADMIN_OAUTH_ONLY",
+            error: "관리자 이메일은 검증된 소셜 로그인(Google·카카오)으로만 가입할 수 있습니다.",
+          });
+        }
         const ipRec = (await store.get("guest_ip_usage", ipKey)) || { id: ipKey, usedCredits: 0, signups: 0, created: new Date().toISOString() };
         if ((ipRec.signups || 0) >= maxSignupsPerIp) {
           return sendJson(res, 429, {
@@ -2457,7 +2482,15 @@ export async function startServer({
       // ---------- DYNAMIC SEO ENDPOINTS (ALWAYS MATCH LIVE DOMAIN) ----------
       if (pathname === "/sitemap.xml" && method === "GET") {
         const base = getRequestBaseUrl(req);
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${esc(base)}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`;
+        const xml = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          `  <url><loc>${esc(base)}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+          `  <url><loc>${esc(base)}/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`,
+          `  <url><loc>${esc(base)}/terms</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`,
+          "</urlset>",
+          "",
+        ].join("\n");
         res.writeHead(200, {
           ...baseHeaders,
           "Content-Type": "application/xml; charset=utf-8",
@@ -2479,7 +2512,8 @@ export async function startServer({
       }
 
       // ---------- STATIC SITE HOSTING ----------
-      const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+      const cleanRoutes = { "/": "index.html", "/privacy": "privacy.html", "/terms": "terms.html" };
+      const rel = cleanRoutes[pathname] || pathname.replace(/^\/+/, "");
       const rootDir = path.resolve(siteDir);
       const full = path.resolve(path.join(rootDir, rel));
       if (

@@ -820,6 +820,7 @@ try {
         MAX_SIGNUPS_PER_IP: "2",
         DAILY_FREE_AI_CAP: "4",
         ADMIN_EMAILS: "owner@example.com",
+        ADMIN_SECRET: "super-secret-admin-key-2026-test",
       },
       port: 0,
       fetch: fakeAiFetch,
@@ -855,25 +856,47 @@ try {
       assert.equal(rWlDup.status, 200);
       assert.equal(rWlDup.data.alreadyRegistered, true);
 
-      // Admin waitlist export (unauth -> 401, non-admin -> 403, admin -> 200 JSON + CSV)
+      // Admin waitlist export security in deployed mode:
+      // 1) Unauthenticated -> 401; wrong X-Admin-Secret -> 401
       const rWlUnauth = await makeClient(sProd.url).req("/api/admin/waitlist");
       assert.equal(rWlUnauth.status, 401);
+      const rWlWrongSecret = await makeClient(sProd.url).req("/api/admin/waitlist", {
+        headers: { "x-admin-secret": "wrong-secret-000000" },
+      });
+      assert.equal(rWlWrongSecret.status, 401);
 
-      const AdminCli = makeClient(sProd.url);
-      await AdminCli.req("/api/auth/signup", {
+      // 2) Password signup squatting with ADMIN_EMAILS in deployed mode -> BLOCKED 403 ADMIN_OAUTH_ONLY!
+      const Squatter = makeClient(sProd.url);
+      const rSquat = await Squatter.req("/api/auth/signup", {
         method: "POST",
         headers: { "x-forwarded-for": "198.51.100.90" },
         json: { email: "owner@example.com", password: "strongpassword123" },
       });
-      const rWlAdmin = await AdminCli.req("/api/admin/waitlist", { headers: { "x-forwarded-for": "198.51.100.90" } });
-      assert.equal(rWlAdmin.status, 200);
-      assert.equal(rWlAdmin.data.count, 1);
-      assert.equal(rWlAdmin.data.items[0].email, "creator@example.com");
+      assert.equal(rSquat.status, 403);
+      assert.equal(rSquat.data.code, "ADMIN_OAUTH_ONLY");
 
-      const rWlCsv = await AdminCli.req("/api/admin/waitlist?format=csv", { headers: { "x-forwarded-for": "198.51.100.90" } });
+      // 3) Valid X-Admin-Secret header -> 200 JSON + CSV export
+      const rWlSecret = await makeClient(sProd.url).req("/api/admin/waitlist", {
+        headers: { "x-admin-secret": "super-secret-admin-key-2026-test" },
+      });
+      assert.equal(rWlSecret.status, 200);
+      assert.equal(rWlSecret.data.count, 1);
+      assert.equal(rWlSecret.data.items[0].email, "creator@example.com");
+
+      const rWlCsv = await makeClient(sProd.url).req("/api/admin/waitlist?format=csv", {
+        headers: { "x-admin-secret": "super-secret-admin-key-2026-test" },
+      });
       assert.equal(rWlCsv.status, 200);
       assert.ok(String(rWlCsv.text).includes("email,tier,billing,lang,created,updatedAt"));
       assert.ok(String(rWlCsv.text).includes('"creator@example.com"'));
+
+      // 4) /privacy and /terms pages return HTTP 200 (not 404)
+      const rPriv = await fetch(sProd.url + "/privacy");
+      assert.equal(rPriv.status, 200);
+      assert.ok((await rPriv.text()).includes("Privacy Policy"));
+      const rTerms = await fetch(sProd.url + "/terms");
+      assert.equal(rTerms.status, 200);
+      assert.ok((await rTerms.text()).includes("Terms of Service"));
 
       const rCss = await fetch(sProd.url + "/style.css");
       assert.ok(rCss.headers.get("cache-control")?.includes("max-age=300"));
