@@ -18,6 +18,12 @@ services:
         value: mock
       - key: CURRENCY
         value: KRW
+      - key: GUEST_IP_FREE_CAP
+        value: "3"
+      - key: MAX_SIGNUPS_PER_IP
+        value: "3"
+      - key: DAILY_FREE_AI_CAP
+        value: "50"
       - key: GEMINI_API_KEY
         sync: false
       - key: KAKAO_CLIENT_ID

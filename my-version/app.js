@@ -1224,6 +1224,7 @@ const state = {
   csrf: null,
   orders: [],
   providers: [{ id: "mock", short: "Mock", label: "Mock 테스트 결제" }],
+  billingEnabled: true,
   logins: [],
   linkedLogins: [],
   authMode: "login",
@@ -1987,7 +1988,24 @@ function renderOAuthButtons() {
 function renderProviderChips() {
   const box = $("cf-provider-list");
   if (!box) return;
-  const list = state.providers.length ? state.providers : [{ id: "mock", short: "Mock", label: "Mock (Test)" }];
+  const submitBtn = $("cf-checkout-form")?.querySelector('button[type="submit"]');
+  if (!state.billingEnabled || !state.providers.length) {
+    box.innerHTML = `<div class="cf-orders-empty">${escapeHtml(
+      state.lang === "ko"
+        ? "🔒 실결제 연동 준비 중입니다 · 공개 사이트에서는 무료 체험만 제공됩니다."
+        : "🔒 Live billing is coming soon · Free trial only on the public site."
+    )}</div>`;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = state.lang === "ko" ? "실결제 오픈 준비 중" : "Live Billing Coming Soon";
+    }
+    return;
+  }
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = I18N[state.lang]?.modalConfirm || "Proceed to Checkout";
+  }
+  const list = state.providers;
   if (!list.some((p) => p.id === state.payMethod)) state.payMethod = list[0].id;
   box.innerHTML = list
     .map((p) => `<button type="button" class="cf-pay-chip ${p.id === state.payMethod ? "active" : ""}" data-provider="${escapeHtml(p.id)}">${escapeHtml(p.short === "mock" ? "🧪 Mock (테스트)" : p.short)}</button>`)
@@ -2133,7 +2151,8 @@ async function loadSession() {
     state.csrf = d.csrf || null;
     state.orders = Array.isArray(d.orders) ? d.orders : [];
     state.linkedLogins = Array.isArray(d.linkedLogins) ? d.linkedLogins : [];
-    if (Array.isArray(d.providers) && d.providers.length) state.providers = d.providers;
+    state.billingEnabled = d.billingEnabled !== false;
+    state.providers = Array.isArray(d.providers) ? d.providers : [];
     if (Array.isArray(d.logins)) state.logins = d.logins;
     renderAuthUI();
   } catch {}

@@ -547,12 +547,19 @@ export async function startServer({
 } = {}) {
   loadEnv(dir, env);
   const resolvedPort = port ?? Number(env.PORT || 4173);
+  const publicUrl = String(env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || "").trim();
   const deployed = Boolean(
-    env.K_SERVICE || env.RENDER || env.VERCEL || env.FLY_APP_NAME || env.RAILWAY_ENVIRONMENT || env.NODE_ENV === "production"
+    env.K_SERVICE ||
+      env.RENDER ||
+      env.RENDER_EXTERNAL_URL ||
+      env.VERCEL ||
+      env.FLY_APP_NAME ||
+      env.RAILWAY_ENVIRONMENT ||
+      env.NODE_ENV === "production" ||
+      (publicUrl && !/^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(publicUrl))
   );
   const resolvedHost = host ?? (env.HOST || (deployed ? "0.0.0.0" : "127.0.0.1"));
   const resolvedDataDir = env.DATA_DIR || dataDir;
-  const publicUrl = String(env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || "").trim();
   const secureCookie = deployed || /^https:\/\//i.test(publicUrl);
 
   const wanted = String(env.PAYMENTS || "mock")
@@ -622,10 +629,15 @@ export async function startServer({
     );
   }
 
+  const allowMockPayments = !deployed || env.ALLOW_DEPLOYED_MOCK_PAYMENTS === "1";
+
   const baseHeaders = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "same-origin",
+    "Content-Security-Policy":
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://img.youtube.com; connect-src 'self'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    ...(deployed || secureCookie ? { "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } : {}),
   };
 
   function sendJson(res, status, data, extraHeaders = {}) {
@@ -669,10 +681,13 @@ export async function startServer({
   }
 
   const providerMeta = () =>
-    providers.map((id) => {
-      const p = provider(id);
-      return { id, short: p.short, label: p.label, currencies: p.currencies };
-    });
+    providers
+      .filter((id) => id !== "mock" || allowMockPayments)
+      .map((id) => {
+        const p = provider(id);
+        return { id, short: p.short, label: p.label, currencies: p.currencies };
+      });
+  const billingEnabled = () => providerMeta().length > 0;
 
   const loginMeta = () =>
     logins.map((id) => {
@@ -715,6 +730,7 @@ export async function startServer({
   }
 
   async function applyWebhook(providerId, raw, headers = {}) {
+    if (providerId === "mock" && !allowMockPayments) return [403, "mock webhook disabled in production"];
     if (!providers.includes(providerId)) return [404, "unknown provider"];
     const p = provider(providerId);
     const ev = await p.parseWebhook(raw, headers, { env, fetch: fetchFn });
@@ -768,6 +784,8 @@ export async function startServer({
   let serverUrl = "";
   const rateBuckets = new Map();
   const guestIpFreeCap = Math.max(1, Number(env.GUEST_IP_FREE_CAP || 3));
+  const maxSignupsPerIp = Math.max(1, Number(env.MAX_SIGNUPS_PER_IP || (deployed ? 3 : 20)));
+  const dailyFreeAiCap = Math.max(1, Number(env.DAILY_FREE_AI_CAP || (deployed ? 50 : 10000)));
   const freeAiRateLimitPerMin = Math.max(5, Number(env.FREE_AI_RPM || 30));
   const trustProxy = env.TRUST_PROXY === "1" || env.TRUST_PROXY === "true" || (deployed && env.TRUST_PROXY !== "0");
   const trustProxyHops = Math.max(1, Number(env.TRUST_PROXY_HOPS || 1));
@@ -849,7 +867,8 @@ export async function startServer({
           hasGeminiKey: hasGemini,
           engine: "ClickFrame Vision HD",
           db: store.kind,
-          providers,
+          providers: providerMeta().map((p) => p.id),
+          billingEnabled: billingEnabled(),
           testMode: true,
         });
       }
@@ -860,6 +879,7 @@ export async function startServer({
           tiers: TIERS,
           plans: PLANS,
           providers: providerMeta(),
+          billingEnabled: billingEnabled(),
           logins: loginMeta(),
           redirectUris: redirectUris(env, getBaseUrl()),
           testMode: true,
@@ -1074,6 +1094,7 @@ export async function startServer({
             orders,
             linkedLogins,
             providers: providerMeta(),
+            billingEnabled: billingEnabled(),
             logins: loginMeta(),
             testMode: true,
           },
@@ -1083,16 +1104,30 @@ export async function startServer({
 
       if (pathname === "/api/auth/signup" && method === "POST") {
         const body = parseBody(await readBody(req, 64_000), req.headers["content-type"]);
+        const ipRec = (await store.get("guest_ip_usage", ipKey)) || { id: ipKey, usedCredits: 0, signups: 0, created: new Date().toISOString() };
+        if ((ipRec.signups || 0) >= maxSignupsPerIp) {
+          return sendJson(res, 429, {
+            ok: false,
+            code: "SIGNUP_LIMIT_REACHED",
+            error: "이 네트워크에서 허용된 가입 횟수를 초과했습니다. 기존 계정으로 로그인해 주세요.",
+          });
+        }
         try {
           const baseUser = await auth.signUp(body.email, body.password);
+          const remainingFreeCredits = Math.max(0, guestIpFreeCap - (ipRec.usedCredits || 0));
           const user = {
             ...baseUser,
             plan: "free",
             billing: null,
-            credits: 3,
+            credits: remainingFreeCredits,
             usedCredits: 0,
           };
           await store.put("users", user.id, user);
+          await store.put("guest_ip_usage", ipKey, {
+            ...ipRec,
+            signups: (ipRec.signups || 0) + 1,
+            lastSignupAt: new Date().toISOString(),
+          });
           await migrateGuestLibrary(req, user.id);
           const sess = await auth.startSession(user);
           const storedSess = await store.get("sessions", sha(sess.token));
@@ -1213,6 +1248,11 @@ export async function startServer({
           if (prof.email && (await store.find("users", "email", prof.email)).length) {
             return redirect(res, "/?auth_error=email_exists", { "Set-Cookie": clearOa });
           }
+          const ipRec = (await store.get("guest_ip_usage", ipKey)) || { id: ipKey, usedCredits: 0, signups: 0, created: new Date().toISOString() };
+          if ((ipRec.signups || 0) >= maxSignupsPerIp) {
+            return redirect(res, "/?auth_error=signup_limit", { "Set-Cookie": clearOa });
+          }
+          const remainingFreeCredits = Math.max(0, guestIpFreeCap - (ipRec.usedCredits || 0));
           user = {
             id: newId("u_"),
             email: prof.email,
@@ -1220,11 +1260,16 @@ export async function startServer({
             via: id,
             plan: "free",
             billing: null,
-            credits: 3,
+            credits: remainingFreeCredits,
             usedCredits: 0,
             created: new Date().toISOString(),
           };
           await store.put("users", user.id, user);
+          await store.put("guest_ip_usage", ipKey, {
+            ...ipRec,
+            signups: (ipRec.signups || 0) + 1,
+            lastSignupAt: new Date().toISOString(),
+          });
           await store.put("identities", identKey, { user: user.id, provider: id, subject: prof.subject });
         }
         await migrateGuestLibrary(req, user.id);
@@ -1242,6 +1287,13 @@ export async function startServer({
         }
 
         const providerId = String(body.provider || providers[0] || "mock").toLowerCase();
+        if (providerId === "mock" && !allowMockPayments) {
+          return sendJson(res, 403, {
+            ok: false,
+            code: "BILLING_NOT_LIVE",
+            error: "실결제 연동 준비 중입니다. 공개 사이트에서는 테스트 결제로 유료 크레딧을 지급하지 않습니다.",
+          });
+        }
         if (!providers.includes(providerId)) {
           return sendJson(res, 400, { ok: false, error: `지원하지 않는 결제 수단입니다: ${providerId}` });
         }
@@ -1286,9 +1338,10 @@ export async function startServer({
         });
       }
 
-      // Mock interactive checkout page (test mode only)
+      // Mock interactive checkout page (local test mode only; disabled on deployed public sites)
       const mockMatch = /^\/mock-pay\/([A-Za-z0-9_-]+)$/.exec(pathname);
       if (mockMatch && method === "GET") {
+        if (!allowMockPayments) return sendHtml(res, 403, "테스트 결제는 공개 배포 환경에서 비활성화되어 있습니다.");
         const cur = await auth.current(req);
         if (!cur) return redirect(res, "/?auth=login#cf-pricing");
         const order = await store.get("orders", mockMatch[1]);
@@ -1338,6 +1391,7 @@ export async function startServer({
       }
 
       if (mockMatch && method === "POST") {
+        if (!allowMockPayments) return sendHtml(res, 403, "테스트 결제는 공개 배포 환경에서 비활성화되어 있습니다.");
         const cur = await auth.current(req);
         if (!cur) return redirect(res, "/?auth=login#cf-pricing");
         const order = await store.get("orders", mockMatch[1]);
@@ -1580,15 +1634,34 @@ export async function startServer({
 
         // Enforce server-side credits for BOTH logged-in users and guests
         let guestState = null;
+        let freshUser = null;
         let availableCredits = 0;
         let extraHeaders = {};
         if (cur) {
-          const freshUser = (await store.get("users", cur.user.id)) || cur.user;
+          freshUser = (await store.get("users", cur.user.id)) || cur.user;
           availableCredits = typeof freshUser.credits === "number" ? freshUser.credits : 0;
         } else {
           guestState = await getGuestCredits(req);
           availableCredits = guestState.effectiveCredits;
           if (guestState.cookie) extraHeaders["Set-Cookie"] = guestState.cookie;
+        }
+
+        const isFreeTierRequest = !cur || (freshUser?.plan || "free") === "free";
+        const todayKey = new Date().toISOString().slice(0, 10);
+        if (isFreeTierRequest) {
+          const dailyRec = (await store.get("daily_free_ai", todayKey)) || { id: todayKey, used: 0 };
+          if ((dailyRec.used || 0) + neededCredits > dailyFreeAiCap) {
+            return sendJson(
+              res,
+              503,
+              {
+                ok: false,
+                code: "DAILY_FREE_LIMIT",
+                error: "오늘의 무료 AI 체험 한도가 모두 소진되었습니다. 내일 다시 이용해 주세요.",
+              },
+              extraHeaders
+            );
+          }
         }
 
         if (availableCredits < neededCredits) {
@@ -1602,8 +1675,8 @@ export async function startServer({
               credits: availableCredits,
               needed: neededCredits,
               error: ipExhausted
-                ? `이 네트워크의 비회원 무료 체험 한도(${guestIpFreeCap}회)를 모두 사용했습니다. 로그인하거나 요금제를 선택해 계속 이용해 주세요.`
-                : `크레딧이 부족합니다 (남은 크레딧: ${availableCredits} cr, 필요: ${neededCredits} cr). 요금제를 업그레이드해 주세요.`,
+                ? `이 네트워크의 무료 체험 한도(${guestIpFreeCap}회)를 모두 사용했습니다.`
+                : `크레딧이 부족합니다 (남은 크레딧: ${availableCredits} cr, 필요: ${neededCredits} cr).`,
             },
             extraHeaders
           );
@@ -1729,15 +1802,31 @@ export async function startServer({
           }
 
           const okCount = (payload.body.results || []).filter((r) => r.ok).length;
+          if (isFreeTierRequest && okCount > 0) {
+            const dailyRec = (await store.get("daily_free_ai", todayKey)) || { id: todayKey, used: 0 };
+            await store.put("daily_free_ai", todayKey, {
+              ...dailyRec,
+              used: (dailyRec.used || 0) + okCount,
+              updatedAt: new Date().toISOString(),
+            });
+          }
           if (cur) {
             const u = await store.get("users", cur.user.id);
             if (u) {
-              const nextCredits = Math.max(0, (u.credits ?? 3) - okCount);
+              const nextCredits = Math.max(0, (u.credits ?? 0) - okCount);
               await store.put("users", u.id, {
                 ...u,
                 credits: nextCredits,
                 usedCredits: (u.usedCredits || 0) + okCount,
               });
+              if ((u.plan || "free") === "free" && okCount > 0) {
+                const ipRec = (await store.get("guest_ip_usage", ipKey)) || { id: ipKey, usedCredits: 0, signups: 0, created: new Date().toISOString() };
+                await store.put("guest_ip_usage", ipKey, {
+                  ...ipRec,
+                  usedCredits: (ipRec.usedCredits || 0) + okCount,
+                  lastUsedAt: new Date().toISOString(),
+                });
+              }
               payload.body.credits = nextCredits;
               payload.body.cost = okCount;
             }
@@ -2242,6 +2331,30 @@ export async function startServer({
         return;
       }
 
+      // ---------- DYNAMIC SEO ENDPOINTS (ALWAYS MATCH LIVE DOMAIN) ----------
+      if (pathname === "/sitemap.xml" && method === "GET") {
+        const base = getBaseUrl();
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${esc(base)}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`;
+        res.writeHead(200, {
+          ...baseHeaders,
+          "Content-Type": "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+        });
+        res.end(xml);
+        return;
+      }
+
+      if (pathname === "/robots.txt" && method === "GET") {
+        const base = getBaseUrl();
+        res.writeHead(200, {
+          ...baseHeaders,
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+        });
+        res.end(`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
+        return;
+      }
+
       // ---------- STATIC SITE HOSTING ----------
       const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
       const rootDir = path.resolve(siteDir);
@@ -2256,7 +2369,30 @@ export async function startServer({
         return;
       }
       const ext = path.extname(full).toLowerCase();
-      res.writeHead(200, { ...baseHeaders, "Content-Type": MIME[ext] || "application/octet-stream" });
+      if (ext === ".html") {
+        let html = fs.readFileSync(full, "utf8");
+        if (publicUrl) {
+          html = html.replace(/https:\/\/clickframe-studio\.onrender\.com/g, getBaseUrl());
+        }
+        res.writeHead(200, {
+          ...baseHeaders,
+          "Content-Type": MIME[ext],
+          "Cache-Control": "no-cache",
+        });
+        res.end(html);
+        return;
+      }
+      const cacheControl =
+        ext === ".css" || ext === ".js"
+          ? "public, max-age=300, must-revalidate"
+          : [".jpg", ".jpeg", ".png", ".svg", ".webp"].includes(ext)
+            ? "public, max-age=86400"
+            : "public, max-age=300";
+      res.writeHead(200, {
+        ...baseHeaders,
+        "Content-Type": MIME[ext] || "application/octet-stream",
+        "Cache-Control": cacheControl,
+      });
       fs.createReadStream(full).pipe(res);
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: String(err?.message || err) });

@@ -564,8 +564,12 @@ try {
     ok("server library migrates guest items on signup and supports single delete & clear all");
 
     // Logged-in user 2-stage A/B/C Identity Lock -> B & C receive Variant A image + SUBJECT IDENTITY LOCK, deducts 3 credits
+    // Note: since guest already spent 3 credits from 127.0.0.1, signup grants 0 free credits (anti-farming); grant 3 test credits for A/B/C test
     const U = makeClient(sAi.url);
-    await U.req("/api/auth/signup", { method: "POST", json: { email: "abc@example.com", password: "strong password 123" } });
+    const rSignU = await U.req("/api/auth/signup", { method: "POST", json: { email: "abc@example.com", password: "strong password 123" } });
+    assert.equal(rSignU.data.user.credits, 0, "Signup after guest IP exhaustion must NOT grant fresh free credits");
+    const uRec = await sAi.store.get("users", rSignU.data.user.id);
+    await sAi.store.put("users", uRec.id, { ...uRec, plan: "starter", credits: 3 });
     const startIdx = aiCalls.length;
     let ru = await U.req("/api/ai-thumbnail", {
       method: "POST",
@@ -797,6 +801,123 @@ try {
     } finally {
       await sPx.close();
       fs.rmSync(pxTmp, { recursive: true, force: true });
+    }
+
+    // 17. Deployed production lockdown: mock payments disabled, IP-shared signup credits, daily free AI cap, dynamic sitemap/OG & CSP/HSTS/Cache
+    const prodTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-prod-"));
+    const prodUrl = "https://clickframe-studio.onrender.com";
+    const sProd = await startServer({
+      dir: ROOT,
+      dataDir: prodTmp,
+      env: {
+        DB: "json",
+        PAYMENTS: "mock",
+        RENDER_EXTERNAL_URL: prodUrl,
+        GEMINI_API_KEY: "test-fake-gemini-key-1234567890",
+        GUEST_IP_FREE_CAP: "3",
+        MAX_SIGNUPS_PER_IP: "2",
+        DAILY_FREE_AI_CAP: "4",
+      },
+      port: 0,
+      fetch: fakeAiFetch,
+      log: () => {},
+    });
+    try {
+      // Dynamic sitemap, robots, absolute og:image, CSP, HSTS, and static cache headers
+      const rHome = await fetch(sProd.url + "/");
+      const homeHtml = await rHome.text();
+      assert.ok(homeHtml.includes(`${prodUrl}/sample-ai.jpg`), "og:image must be an absolute URL");
+      assert.ok(rHome.headers.get("content-security-policy")?.includes("script-src 'self'"));
+      assert.ok(rHome.headers.get("strict-transport-security")?.includes("max-age="));
+      assert.equal(rHome.headers.get("cache-control"), "no-cache");
+
+      const rCss = await fetch(sProd.url + "/style.css");
+      assert.ok(rCss.headers.get("cache-control")?.includes("max-age=300"));
+
+      const rSm = await fetch(sProd.url + "/sitemap.xml");
+      const smText = await rSm.text();
+      assert.ok(smText.includes(`<loc>${prodUrl}/</loc>`), "sitemap.xml must match live host");
+      assert.ok(!smText.includes("clickframe.app"), "sitemap.xml must never point to clickframe.app");
+
+      // Mock billing completely disabled in deployed mode
+      const rPlans = await makeClient(sProd.url).req("/api/plans");
+      assert.equal(rPlans.data.billingEnabled, false);
+      assert.equal(rPlans.data.providers.length, 0, "Public deployed site must not advertise mock payment provider");
+
+      // Guest uses 3 free credits on IP 198.51.100.10, then tries to farm free credits via new signups
+      const FarmerGuest = makeClient(sProd.url);
+      for (let i = 0; i < 3; i++) {
+        const gRes = await FarmerGuest.req("/api/ai-thumbnail", {
+          method: "POST",
+          headers: { "x-forwarded-for": "198.51.100.10" },
+          json: { headline: `farm ${i}`, count: 1 },
+        });
+        assert.equal(gRes.status, 200);
+      }
+
+      const Farmer1 = makeClient(sProd.url);
+      const rS1 = await Farmer1.req("/api/auth/signup", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.10" },
+        json: { email: "farmer1@example.com", password: "strongpassword123" },
+      });
+      assert.equal(rS1.status, 201);
+      assert.equal(rS1.data.user.credits, 0, "Signing up from an IP that exhausted free credits must grant 0 credits");
+
+      // Trying to checkout with mock provider in deployed mode must be refused (403)
+      const rMockChk = await Farmer1.req("/api/checkout", {
+        method: "POST",
+        headers: { "x-csrf-token": rS1.data.csrf, "x-forwarded-for": "198.51.100.10" },
+        json: { tier: "team", billing: "annual", provider: "mock" },
+      });
+      assert.equal(rMockChk.status, 403);
+      assert.equal(rMockChk.data.code, "BILLING_NOT_LIVE");
+
+      const rMockPage = await Farmer1.req("/mock-pay/ord_fake", { headers: { "x-forwarded-for": "198.51.100.10" } });
+      assert.equal(rMockPage.status, 403);
+      const [whCode] = await sProd.webhook("mock", "{}", {});
+      assert.equal(whCode, 403);
+
+      // Trying to farm more accounts on same IP -> 2nd gets 0 credits, 3rd gets 429 SIGNUP_LIMIT_REACHED
+      const Farmer2 = makeClient(sProd.url);
+      const rS2 = await Farmer2.req("/api/auth/signup", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.10" },
+        json: { email: "farmer2@example.com", password: "strongpassword123" },
+      });
+      assert.equal(rS2.status, 201);
+      assert.equal(rS2.data.user.credits, 0);
+
+      const Farmer3 = makeClient(sProd.url);
+      const rS3 = await Farmer3.req("/api/auth/signup", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.10" },
+        json: { email: "farmer3@example.com", password: "strongpassword123" },
+      });
+      assert.equal(rS3.status, 429);
+      assert.equal(rS3.data.code, "SIGNUP_LIMIT_REACHED");
+
+      // Global daily free AI circuit breaker (DAILY_FREE_AI_CAP=4; 3 already used above)
+      const FreshUser = makeClient(sProd.url);
+      const r4th = await FreshUser.req("/api/ai-thumbnail", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.20" },
+        json: { headline: "4th daily free", count: 1 },
+      });
+      assert.equal(r4th.status, 200);
+      const callsBeforeCap = aiCalls.length;
+      const r5th = await FreshUser.req("/api/ai-thumbnail", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.20" },
+        json: { headline: "5th blocked", count: 1 },
+      });
+      assert.equal(r5th.status, 503);
+      assert.equal(r5th.data.code, "DAILY_FREE_LIMIT");
+      assert.equal(aiCalls.length, callsBeforeCap, "Daily free cap must block BEFORE calling Gemini");
+      ok("deployed mode blocks mock payments (403), stops IP signup credit farming (0 cr + 429), enforces daily free AI cap (503) & fixes sitemap/CSP/HSTS");
+    } finally {
+      await sProd.close();
+      fs.rmSync(prodTmp, { recursive: true, force: true });
     }
   } finally {
     try { await sAi.close(); } catch {}
