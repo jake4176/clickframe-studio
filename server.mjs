@@ -957,6 +957,43 @@ export async function startServer({
         });
       }
 
+      if (pathname === "/api/admin/waitlist" && method === "GET") {
+        const cur = await auth.current(req);
+        if (!cur) return sendJson(res, 401, { ok: false, error: "로그인이 필요합니다." });
+        if (!isAdmin(cur.user)) return sendJson(res, 403, { ok: false, error: "관리자 권한이 필요합니다." });
+        const rows = (await store.list("waitlist", 1000))
+          .sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")))
+          .map((r) => ({
+            email: r.email || "",
+            tier: r.tier || "pro",
+            billing: r.billing || "annual",
+            lang: r.lang || "ko",
+            created: r.created || "",
+            updatedAt: r.updatedAt || "",
+          }));
+        if (urlObj.searchParams.get("format") === "csv") {
+          const csvCell = (val) => {
+            let s = String(val ?? "");
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return `"${s.replace(/"/g, '""')}"`;
+          };
+          const header = ["email", "tier", "billing", "lang", "created", "updatedAt"].join(",");
+          const bodyLines = rows.map((r) =>
+            [r.email, r.tier, r.billing, r.lang, r.created, r.updatedAt].map(csvCell).join(",")
+          );
+          const csv = "\uFEFF" + [header, ...bodyLines].join("\r\n") + "\r\n";
+          res.writeHead(200, {
+            ...baseHeaders,
+            "Content-Type": "text/csv; charset=utf-8",
+            "Content-Disposition": 'attachment; filename="clickframe-waitlist.csv"',
+            "Cache-Control": "no-store",
+          });
+          res.end(csv);
+          return;
+        }
+        return sendJson(res, 200, { ok: true, count: rows.length, items: rows });
+      }
+
       // ---------- AUTH & SERVER-SIDE LIBRARY HELPERS ----------
       const libraryDir = path.join(resolvedDataDir, "data", "library");
 
@@ -1037,11 +1074,13 @@ export async function startServer({
         const fileName = `${id}.${ext}`;
         fs.mkdirSync(libraryDir, { recursive: true });
         fs.writeFileSync(path.join(libraryDir, fileName), Buffer.from(parsed.data, "base64"));
+        const isRemoteDb = !["json", "sqlite"].includes(store.kind);
         const rec = {
           id,
           owner,
           fileName,
           mimeType: parsed.mimeType,
+          ...(isRemoteDb && parsed.data.length <= 2_800_000 ? { inlineData: parsed.data } : {}),
           headline: String(headline || "").slice(0, 80),
           scenePrompt: String(scenePrompt || "").slice(0, 320),
           style: String(style || "cinema").slice(0, 32),
@@ -1081,11 +1120,16 @@ export async function startServer({
         const rec = await store.get("library", m[1]);
         if (!rec || rec.owner !== owner || !rec.fileName) return null;
         const fullPath = path.join(libraryDir, path.basename(rec.fileName));
-        if (!fs.existsSync(fullPath)) return null;
-        return {
-          mimeType: rec.mimeType || "image/png",
-          data: fs.readFileSync(fullPath).toString("base64"),
-        };
+        if (fs.existsSync(fullPath)) {
+          return {
+            mimeType: rec.mimeType || "image/png",
+            data: fs.readFileSync(fullPath).toString("base64"),
+          };
+        }
+        if (rec.inlineData) {
+          return { mimeType: rec.mimeType || "image/png", data: rec.inlineData };
+        }
+        return null;
       }
 
       async function migrateGuestLibrary(req, userId) {
@@ -1985,7 +2029,8 @@ export async function startServer({
           return;
         }
         const fullPath = path.join(libraryDir, path.basename(rec.fileName));
-        if (!fs.existsSync(fullPath)) {
+        const hasDisk = fs.existsSync(fullPath);
+        if (!hasDisk && !rec.inlineData) {
           res.writeHead(404, baseHeaders);
           res.end("Not Found");
           return;
@@ -2000,7 +2045,11 @@ export async function startServer({
           headers["Content-Disposition"] = `attachment; filename="clickframe-${rec.id}.${extForMime(rec.mimeType)}"`;
         }
         res.writeHead(200, headers);
-        fs.createReadStream(fullPath).pipe(res);
+        if (hasDisk) {
+          fs.createReadStream(fullPath).pipe(res);
+        } else {
+          res.end(Buffer.from(rec.inlineData, "base64"));
+        }
         return;
       }
 

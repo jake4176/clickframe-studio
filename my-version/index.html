@@ -1345,7 +1345,7 @@
     <div class="cf-modal-card">
       <button type="button" class="cf-modal-x" id="cf-modal-close" aria-label="Close">×</button>
       <div class="cf-modal-badges">
-        <span class="cf-eyebrow" data-i18n="modalEyebrow">GLOBAL CHECKOUT</span>
+        <span class="cf-eyebrow" id="cf-modal-eyebrow" data-i18n="modalEyebrow">GLOBAL CHECKOUT</span>
         <span class="cf-test-pill" data-i18n="testModePill">TEST MODE · NO REAL CHARGE</span>
       </div>
       <h3 id="cf-modal-title">ClickFrame Pro</h3>
@@ -1359,6 +1359,7 @@
           <input type="email" id="cf-waitlist-email" required placeholder="you@channel.com" autocomplete="email" />
         </label>
         <div id="cf-waitlist-msg" class="cf-form-error" role="status" hidden></div>
+        <p class="cf-field-hint" id="cf-waitlist-privacy" data-i18n="waitlistPrivacy">Your email is used solely to notify you when paid plans launch and is never shared with third parties.</p>
         <button type="submit" class="cf-btn cf-btn-glow cf-btn-full" id="cf-waitlist-submit" data-i18n="waitlistSubmit">🔔 Notify Me at Launch</button>
       </form>
 
@@ -1452,6 +1453,7 @@
 
       <div class="cf-account-footer">
         <a href="#cf-pricing" id="cf-acct-upgrade-link" class="cf-btn cf-btn-secondary cf-btn-sm" data-i18n="accountChangePlan">Change Plan</a>
+        <a href="/api/admin/waitlist?format=csv" id="cf-admin-waitlist-csv" class="cf-btn cf-btn-secondary cf-btn-sm" hidden download="clickframe-waitlist.csv">📥 Waitlist CSV</a>
         <button type="button" id="cf-logout-btn" class="cf-btn cf-btn-ghost cf-btn-sm" data-i18n="btnLogout">Log out</button>
       </div>
     </div>

@@ -227,6 +227,9 @@ const I18N = {
     spTabFeed: "▶ Feed Battle",
     spTab168: "👁 168px Mobile",
     waitlistBadge: "LAUNCHING SOON",
+    waitlistEyebrow: "LAUNCH WAITLIST",
+    waitlistPriceNote: "Planned launch price · No payment is taken today",
+    waitlistPrivacy: "Your email is used solely to notify you when paid plans launch and is never shared with third parties.",
     waitlistBanner: "Paid plans are launching soon. Free trial (3 generations) is live now — join the waitlist to get notified at launch.",
     waitlistModalDesc: "Live payments are launching soon. Leave your email and we will notify you as soon as this plan opens.",
     waitlistSubmit: "🔔 Notify Me at Launch",
@@ -615,6 +618,9 @@ const I18N = {
     spTabFeed: "▶ 유튜브 피드 대결",
     spTab168: "👁 168px 모바일 축소",
     waitlistBadge: "출시 예정",
+    waitlistEyebrow: "출시 알림 신청",
+    waitlistPriceNote: "출시 예정 안내 가격 · 지금 결제되지 않습니다",
+    waitlistPrivacy: "입력하신 이메일은 유료 플랜 출시 안내 발송 목적에만 사용되며, 제3자에게 제공되지 않습니다.",
     waitlistBanner: "유료 요금제 실결제는 곧 오픈됩니다. 무료 3회 체험은 지금 바로 이용 가능하며, 아래에서 출시 알림을 신청하실 수 있습니다.",
     waitlistModalDesc: "실결제 오픈 준비 중입니다. 이메일을 남겨 주시면 이 요금제가 열리는 즉시 안내해 드립니다.",
     waitlistSubmit: "🔔 출시 알림 신청하기",
@@ -2056,6 +2062,7 @@ function syncCheckoutModal() {
   const wlForm = $("cf-waitlist-form");
   const wlMsg = $("cf-waitlist-msg");
   const errEl = $("cf-checkout-error");
+  const eyebrowEl = $("cf-modal-eyebrow");
   if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
   if (wlMsg) { wlMsg.hidden = true; wlMsg.textContent = ""; wlMsg.className = "cf-form-error"; }
 
@@ -2067,9 +2074,12 @@ function syncCheckoutModal() {
     if (wlEmail && state.user?.email && !wlEmail.value) wlEmail.value = state.user.email;
     const pill = document.querySelector("#cf-modal .cf-test-pill");
     if (pill) pill.textContent = dict.waitlistBadge || "LAUNCHING SOON";
+    if (eyebrowEl) eyebrowEl.textContent = dict.waitlistEyebrow || "LAUNCH WAITLIST";
+    if (totalEl) totalEl.textContent = dict.waitlistPriceNote || "Planned launch price · No payment is taken today";
     return;
   }
   if (wlForm) wlForm.hidden = true;
+  if (eyebrowEl) eyebrowEl.textContent = dict.modalEyebrow || "GLOBAL CHECKOUT";
   const pill = document.querySelector("#cf-modal .cf-test-pill");
   if (pill) pill.textContent = dict.testModePill || "TEST MODE · NO REAL CHARGE";
 
@@ -2129,6 +2139,11 @@ function renderAccountModal() {
       ? dict.billAnnual
       : dict.billMonthly
     : "—";
+  const wlCsv = $("cf-admin-waitlist-csv");
+  if (wlCsv) {
+    wlCsv.hidden = !state.user.isAdmin;
+    wlCsv.textContent = state.lang === "ko" ? "📥 대기 명단 CSV" : "📥 Waitlist CSV";
+  }
 
   const loginsSec = $("cf-account-logins");
   const loginsList = $("cf-account-logins-list");

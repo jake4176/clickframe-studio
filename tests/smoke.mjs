@@ -819,6 +819,7 @@ try {
         GUEST_IP_FREE_CAP: "3",
         MAX_SIGNUPS_PER_IP: "2",
         DAILY_FREE_AI_CAP: "4",
+        ADMIN_EMAILS: "owner@example.com",
       },
       port: 0,
       fetch: fakeAiFetch,
@@ -854,6 +855,26 @@ try {
       assert.equal(rWlDup.status, 200);
       assert.equal(rWlDup.data.alreadyRegistered, true);
 
+      // Admin waitlist export (unauth -> 401, non-admin -> 403, admin -> 200 JSON + CSV)
+      const rWlUnauth = await makeClient(sProd.url).req("/api/admin/waitlist");
+      assert.equal(rWlUnauth.status, 401);
+
+      const AdminCli = makeClient(sProd.url);
+      await AdminCli.req("/api/auth/signup", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.90" },
+        json: { email: "owner@example.com", password: "strongpassword123" },
+      });
+      const rWlAdmin = await AdminCli.req("/api/admin/waitlist", { headers: { "x-forwarded-for": "198.51.100.90" } });
+      assert.equal(rWlAdmin.status, 200);
+      assert.equal(rWlAdmin.data.count, 1);
+      assert.equal(rWlAdmin.data.items[0].email, "creator@example.com");
+
+      const rWlCsv = await AdminCli.req("/api/admin/waitlist?format=csv", { headers: { "x-forwarded-for": "198.51.100.90" } });
+      assert.equal(rWlCsv.status, 200);
+      assert.ok(String(rWlCsv.text).includes("email,tier,billing,lang,created,updatedAt"));
+      assert.ok(String(rWlCsv.text).includes('"creator@example.com"'));
+
       const rCss = await fetch(sProd.url + "/style.css");
       assert.ok(rCss.headers.get("cache-control")?.includes("max-age=300"));
 
@@ -886,6 +907,8 @@ try {
       });
       assert.equal(rS1.status, 201);
       assert.equal(rS1.data.user.credits, 0, "Signing up from an IP that exhausted free credits must grant 0 credits");
+      const rWlNonAdmin = await Farmer1.req("/api/admin/waitlist", { headers: { "x-forwarded-for": "198.51.100.10" } });
+      assert.equal(rWlNonAdmin.status, 403);
 
       // Trying to checkout with mock provider in deployed mode must be refused (403)
       const rMockChk = await Farmer1.req("/api/checkout", {
