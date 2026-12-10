@@ -510,9 +510,11 @@ try {
     assert.equal(savedUrl1, `/api/library/${savedId1}/image`);
 
     // Prompt must NEVER prime image model with "18%", "16:49", "MrBeast", or "timestamp overlay"
+    // And Korean headline without face photo should default to a fictional Korean persona
     const firstPrompt = aiCalls[0].body.contents[0].parts.find((p) => p.text).text;
     assert.match(firstPrompt, /CLEAN FULL-BLEED PHOTOGRAPH RULE/);
     assert.match(firstPrompt, /Fictional Person Rule/);
+    assert.match(firstPrompt, /fictional Korean person/i);
     assert.doesNotMatch(firstPrompt, /18%|16:49|12:48|MrBeast|timestamp overlay/i);
 
     // Server library persists across reload (new GET /api/library with same cf_gid cookie)

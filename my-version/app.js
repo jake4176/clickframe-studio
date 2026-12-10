@@ -1604,6 +1604,7 @@ async function runAiGeneration({ count = 1, editInstruction = "" }) {
         style: state.style,
         expression: state.expression,
         aspectRatio: state.aspectRatio,
+        lang: state.lang,
         referenceImages: refs,
         productImage: state.productImage || undefined,
         brandKit: state.selectedBrandKit || undefined,
@@ -2420,7 +2421,11 @@ function init() {
   $("cf-download-active").addEventListener("click", (e) => {
     e.preventDefault();
     if (!state.activeImage) return;
-    downloadImageAsPng(state.activeImage.imageDataUrl, `clickframe-ai-${Date.now()}.png`);
+    downloadImageAsPng(
+      state.activeImage.imageDataUrl,
+      `clickframe-ai-${Date.now()}.png`,
+      state.activeImage.ratio || state.aspectRatio
+    );
     trackEvent("download_png");
   });
 
@@ -2688,7 +2693,7 @@ async function loadLibrary() {
   } catch {}
 }
 
-function downloadImageAsPng(srcUrl, filename) {
+function downloadImageAsPng(srcUrl, filename, ratio = "") {
   const dict = I18N[state.lang] || I18N.en;
   const savedScrollX = window.scrollX;
   const savedScrollY = window.scrollY;
@@ -2703,10 +2708,29 @@ function downloadImageAsPng(srcUrl, filename) {
   img.crossOrigin = "anonymous";
   img.onload = () => {
     try {
+      const nw = img.naturalWidth || 1280;
+      const nh = img.naturalHeight || 720;
+      const isVertical = ratio === "9:16" || (!ratio && nh > nw);
+      // Export at exact YouTube spec: 1280x720 (16:9) or 1080x1920 (9:16) with center-cover crop (zero stretch)
+      const targetW = isVertical ? 1080 : 1280;
+      const targetH = isVertical ? 1920 : 720;
+      const targetAspect = targetW / targetH;
+      const srcAspect = nw / nh;
+      let sx = 0, sy = 0, sw = nw, sh = nh;
+      if (srcAspect > targetAspect) {
+        sw = Math.round(nh * targetAspect);
+        sx = Math.round((nw - sw) / 2);
+      } else if (srcAspect < targetAspect) {
+        sh = Math.round(nw / targetAspect);
+        sy = Math.round((nh - sh) / 2);
+      }
       const c = document.createElement("canvas");
-      c.width = img.naturalWidth || 1280;
-      c.height = img.naturalHeight || 720;
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.width = targetW;
+      c.height = targetH;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
       c.toBlob((blob) => {
         if (!blob) { showToast("PNG 변환에 실패했습니다."); return; }
         const url = URL.createObjectURL(blob);
@@ -2717,7 +2741,7 @@ function downloadImageAsPng(srcUrl, filename) {
         a.click();
         preserveScroll();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
-        showToast(`${dict.toastPngSaved || "✅ HD PNG 저장을 시작했습니다!"} (${filename})`);
+        showToast(`${dict.toastPngSaved || "✅ HD PNG 저장을 시작했습니다!"} (${targetW}×${targetH} PNG)`);
       }, "image/png");
     } catch {
       showToast("이미지 저장에 실패했습니다.");
@@ -3369,7 +3393,7 @@ function renderLibrary() {
       e.preventDefault();
       const item = state.history[Number(b.dataset.libDl)];
       if (!item) return;
-      downloadImageAsPng(item.imageDataUrl, `clickframe-ai-${Date.now()}.png`);
+      downloadImageAsPng(item.imageDataUrl, `clickframe-ai-${Date.now()}.png`, item.ratio || "");
     });
   });
   grid.querySelectorAll("[data-lib-del]").forEach((b) => {

@@ -113,6 +113,24 @@ function parseDataUrl(dataUrl) {
 const STRICT_PROHIBITIONS =
   "CLEAN FULL-BLEED PHOTOGRAPH RULE (MANDATORY, ZERO TOLERANCE): Output ONLY pure edge-to-edge studio photography and the exact requested headline text. Every corner and edge of the frame must contain clean photographic background lighting and scene depth ONLY — NEVER draw any small corner icons, symbols, emblems, badges, numbers, percentages, battery indicators, clock or duration overlays, player controls, progress bars, channel avatars, watermarks, or rectangular inset frames anywhere in the image.";
 
+function detectDefaultPersona({ headline = "", scenePrompt = "", lang = "" }) {
+  const txt = `${headline} ${scenePrompt}`;
+  if (/[가-힣]/.test(txt)) return "an ordinary, original fictional Korean person";
+  if (/[ぁ-んァ-ン]/.test(txt)) return "an ordinary, original fictional Japanese person";
+  if (/[一-龥]/.test(txt)) return "an ordinary, original fictional East Asian person";
+  if (/[ऀ-ॿ]/.test(txt)) return "an ordinary, original fictional Indian person";
+  const byLang = {
+    ko: "an ordinary, original fictional Korean person",
+    ja: "an ordinary, original fictional Japanese person",
+    zh: "an ordinary, original fictional East Asian person",
+    "zh-tw": "an ordinary, original fictional East Asian person",
+    hi: "an ordinary, original fictional Indian person",
+    id: "an ordinary, original fictional Indonesian person",
+    vi: "an ordinary, original fictional Vietnamese person",
+  };
+  return byLang[String(lang || "").toLowerCase()] || "an ordinary, original fictional person";
+}
+
 function buildThumbnailPrompt({
   headline,
   scenePrompt,
@@ -126,6 +144,7 @@ function buildThumbnailPrompt({
   identityLock = false,
   editInstruction = "",
   hasMask = false,
+  lang = "",
 }) {
   const styleDesc = STYLE_DIRECTIONS[style] || STYLE_DIRECTIONS.cinema;
   const exprDesc = EXPRESSION_DIRECTIONS[expression] || EXPRESSION_DIRECTIONS.keep;
@@ -172,7 +191,8 @@ function buildThumbnailPrompt({
   } else if (hasFaceRef) {
     subjectLine = `Subject Identity & Expression: Feature the exact person from the reference image as the dominant focal subject (large, crisp, well-lit, seamless integration into the scene — NEVER trapped in a rectangular box or pasted sticker). ${exprDesc}`;
   } else {
-    subjectLine = `Subject (Fictional Person Rule): Depict an ordinary, original fictional person matching the scene — NEVER resemble any real-world celebrity, public figure, or well-known creator. ${exprDesc}`;
+    const persona = detectDefaultPersona({ headline, scenePrompt, lang });
+    subjectLine = `Subject (Fictional Person Rule): Unless the scene explicitly specifies a different subject, depict ${persona} matching the scene — NEVER resemble any real-world celebrity, public figure, or well-known creator. ${exprDesc}`;
   }
 
   return [
@@ -1766,6 +1786,7 @@ export async function startServer({
             identityLock: false,
             editInstruction: "",
             hasMask: false,
+            lang: body.lang || "",
           });
           const rawA = await callGeminiImage({ apiKey, promptText: promptA, imageParts, aspectRatio, fetchFn });
           const resA = { variant: styleA.key, style: styleA.style, label: styleA.label, ...rawA };
@@ -1792,6 +1813,7 @@ export async function startServer({
                 identityLock: Boolean(anchorPart || rawRefs.length > 0),
                 editInstruction: "",
                 hasMask: false,
+                lang: body.lang || "",
               });
               const r = await callGeminiImage({ apiKey, promptText, imageParts: lockedRefs, aspectRatio, fetchFn });
               return { variant: v.key, style: v.style, label: v.label, ...r };
@@ -1815,6 +1837,7 @@ export async function startServer({
             identityLock: false,
             editInstruction,
             hasMask: Boolean(maskPart && editInstruction),
+            lang: body.lang || "",
           });
           const single = await callGeminiImage({ apiKey, promptText, imageParts, aspectRatio, fetchFn });
           payload = {
