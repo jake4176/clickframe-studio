@@ -631,7 +631,7 @@ export async function startServer({
       .filter(Boolean)
   );
   const adminSecret = String(env.ADMIN_SECRET || "").trim();
-  const supportEmail = String(env.SUPPORT_EMAIL || [...adminEmails][0] || "privacy@clickframe-studio.com").trim();
+  const supportEmail = String(env.SUPPORT_EMAIL || "clickframe.help@gmail.com").trim();
   const operatorName = String(env.OPERATOR_NAME || "ClickFrame AI Studio").trim();
   const VERIFIED_OAUTH_PROVIDERS = new Set(["google", "kakao", "naver"]);
   const hasAdminSecret = (req) => {

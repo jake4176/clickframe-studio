@@ -916,6 +916,7 @@ try {
       const privHtml = await rPriv.text();
       assert.ok(privHtml.includes("Privacy Policy"));
       assert.ok(privHtml.includes("mailto:support@clickframe-test.example"));
+      assert.ok(!privHtml.includes("owner@example.com"), "Admin email must never leak onto /privacy");
       assert.ok(!privHtml.includes("__SUPPORT_EMAIL__"));
       const rTerms = await fetch(sProd.url + "/terms");
       assert.equal(rTerms.status, 200);

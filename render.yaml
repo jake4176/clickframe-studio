@@ -43,6 +43,6 @@ services:
       - key: ADMIN_SECRET
         sync: false
       - key: SUPPORT_EMAIL
-        sync: false
+        value: clickframe.help@gmail.com
       - key: OPERATOR_NAME
         value: ClickFrame AI Studio
