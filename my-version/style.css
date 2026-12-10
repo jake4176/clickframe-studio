@@ -1547,6 +1547,33 @@ html[data-theme="light"] .cf-form-error { color: #b91c1c; }
 .cf-nav-links a { padding: 0 6px; }
 .cf-close-btn { min-width: 36px; display: inline-flex; align-items: center; justify-content: center; }
 
+.cf-pricing-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 18px;
+  max-width: 820px;
+  padding: 11px 16px;
+  border-radius: var(--radius-card);
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.34);
+  text-align: center;
+}
+.cf-pricing-notice p { margin: 0; font-size: 13.5px; color: var(--ink); font-weight: 500; }
+.cf-form-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  color: #34d399;
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+html[data-theme="light"] .cf-form-ok { color: #047857; }
+
 /* Mobile first-screen efficiency: eliminate wasted top bands so headline input & Generate appear immediately */
 @media (max-width: 720px) {
   html { scroll-padding-top: 72px; }

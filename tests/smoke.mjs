@@ -823,13 +823,34 @@ try {
       log: () => {},
     });
     try {
-      // Dynamic sitemap, robots, absolute og:image, CSP, HSTS, and static cache headers
+      // Dynamic sitemap, robots, absolute og:image (rewritten at request time with ZERO hardcoded onrender.com in static index.html), CSP, HSTS, and static cache headers
+      const rawIndexHtml = fs.readFileSync(path.join(ROOT, "my-version", "index.html"), "utf8");
+      assert.ok(!rawIndexHtml.includes("onrender.com"), "Static index.html must not hardcode onrender.com");
       const rHome = await fetch(sProd.url + "/");
       const homeHtml = await rHome.text();
-      assert.ok(homeHtml.includes(`${prodUrl}/sample-ai.jpg`), "og:image must be an absolute URL");
+      assert.ok(homeHtml.includes(`${prodUrl}/sample-ai.jpg`), "og:image must be dynamically rewritten to absolute URL");
+      assert.ok(homeHtml.includes(`rel="canonical" href="${prodUrl}/"`), "canonical must be dynamically rewritten to absolute URL");
       assert.ok(rHome.headers.get("content-security-policy")?.includes("script-src 'self'"));
       assert.ok(rHome.headers.get("strict-transport-security")?.includes("max-age="));
       assert.equal(rHome.headers.get("cache-control"), "no-cache");
+
+      // Waitlist endpoint works cleanly when live billing is not yet enabled
+      const rWlBad = await makeClient(sProd.url).req("/api/waitlist", { method: "POST", json: { email: "not-an-email" } });
+      assert.equal(rWlBad.status, 400);
+      const rWlOk = await makeClient(sProd.url).req("/api/waitlist", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.30" },
+        json: { email: "creator@example.com", tier: "pro", billing: "annual", lang: "ko" },
+      });
+      assert.equal(rWlOk.status, 201);
+      assert.equal(rWlOk.data.alreadyRegistered, false);
+      const rWlDup = await makeClient(sProd.url).req("/api/waitlist", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.30" },
+        json: { email: "creator@example.com", tier: "pro", billing: "annual", lang: "ko" },
+      });
+      assert.equal(rWlDup.status, 200);
+      assert.equal(rWlDup.data.alreadyRegistered, true);
 
       const rCss = await fetch(sProd.url + "/style.css");
       assert.ok(rCss.headers.get("cache-control")?.includes("max-age=300"));

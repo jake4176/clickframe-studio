@@ -6,14 +6,14 @@
   <title>ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; Feed Battle</title>
   <meta name="description" content="Create photorealistic 16:9 &amp; 9:16 YouTube covers inspired by your face — generate consistent A/B/C variants, paint localized brush edits, run Vision AI visual checks, and compare across 5 YouTube feed contexts." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="canonical" href="https://clickframe-studio.onrender.com/" />
+  <link rel="canonical" href="./" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://clickframe-studio.onrender.com/" />
+  <meta property="og:url" content="./" />
   <meta property="og:title" content="ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; Feed Battle" />
   <meta property="og:description" content="Upload a face photo or YouTube link, generate 3 photorealistic A/B/C covers, run AI visual readability checks, and test across 5 real YouTube contexts." />
-  <meta property="og:image" content="https://clickframe-studio.onrender.com/sample-ai.jpg" />
+  <meta property="og:image" content="./sample-ai.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://clickframe-studio.onrender.com/sample-ai.jpg" />
+  <meta name="twitter:image" content="./sample-ai.jpg" />
   <meta name="pinterest" content="nopin" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -1211,6 +1211,11 @@
           </div>
         </div>
 
+        <div id="cf-pricing-coming-soon" class="cf-pricing-notice" hidden>
+          <span class="cf-rail-tag cf-rail-tag-free" data-i18n="waitlistBadge">LAUNCHING SOON</span>
+          <p id="cf-pricing-coming-soon-text" data-i18n="waitlistBanner">Paid plans are opening soon. Free trial (3 generations) is live now — join the waitlist below to get notified at launch.</p>
+        </div>
+
         <div class="cf-pricing-grid">
           <article class="cf-plan-card">
             <div class="cf-plan-top">
@@ -1347,6 +1352,16 @@
       <p class="cf-modal-price" id="cf-modal-price">$31 / mo</p>
       <p class="cf-modal-total" id="cf-modal-total"></p>
 
+      <form id="cf-waitlist-form" class="cf-checkout-form" hidden>
+        <p class="cf-modal-note" id="cf-waitlist-desc" data-i18n="waitlistModalDesc">Live payments are opening soon. Leave your email and we will notify you as soon as this plan opens.</p>
+        <label class="cf-field">
+          <span data-i18n="modalEmailLabel">Work or Creator Email</span>
+          <input type="email" id="cf-waitlist-email" required placeholder="you@channel.com" autocomplete="email" />
+        </label>
+        <div id="cf-waitlist-msg" class="cf-form-error" role="status" hidden></div>
+        <button type="submit" class="cf-btn cf-btn-glow cf-btn-full" id="cf-waitlist-submit" data-i18n="waitlistSubmit">🔔 Notify Me at Launch</button>
+      </form>
+
       <div id="cf-checkout-auth-gate" class="cf-auth-gate" hidden>
         <p data-i18n="checkoutLoginPrompt">Sign in or create a free account to complete test checkout and save your plan credits.</p>
         <div class="cf-auth-gate-btns">
@@ -1390,7 +1405,7 @@
         <label class="cf-field">
           <span data-i18n="authPasswordLabel">Password</span>
           <input type="password" id="cf-auth-password" required minlength="10" placeholder="••••••••••" autocomplete="current-password" />
-          <small class="cf-field-hint" id="cf-auth-pw-hint" data-i18n="authPasswordHint">At least 10 characters (scrypt-hashed, HttpOnly session)</small>
+          <small class="cf-field-hint" id="cf-auth-pw-hint" data-i18n="authPasswordHint">Use at least 10 characters to keep your account safe</small>
         </label>
         <div id="cf-auth-error" class="cf-form-error" role="alert" hidden></div>
         <button type="submit" class="cf-btn cf-btn-glow cf-btn-full" id="cf-auth-submit" data-i18n="authTabLogin">Log in</button>

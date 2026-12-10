@@ -834,6 +834,18 @@ export async function startServer({
     return String(publicUrl || serverUrl || `http://${resolvedHost}:${resolvedPort}`).replace(/\/+$/, "");
   }
 
+  function getRequestBaseUrl(req) {
+    if (publicUrl) return publicUrl.replace(/\/+$/, "");
+    const rawHost = String(req?.headers?.host || "").trim();
+    if (rawHost && /^[A-Za-z0-9._:-]+$/.test(rawHost)) {
+      const proto = trustProxy && String(req.headers["x-forwarded-proto"] || "").toLowerCase().includes("https")
+        ? "https"
+        : "http";
+      return `${proto}://${rawHost}`.replace(/\/+$/, "");
+    }
+    return getBaseUrl();
+  }
+
   const server = http.createServer(async (req, res) => {
     const urlObj = new URL(req.url || "/", getBaseUrl());
     const pathname = urlObj.pathname;
@@ -883,6 +895,45 @@ export async function startServer({
           logins: loginMeta(),
           redirectUris: redirectUris(env, getBaseUrl()),
           testMode: true,
+        });
+      }
+
+      if (pathname === "/api/waitlist" && method === "POST") {
+        if (!checkIpRateLimit(ipKey, "waitlist", 10)) {
+          return sendJson(res, 429, {
+            ok: false,
+            code: "RATE_LIMITED",
+            error: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+          });
+        }
+        const body = parseBody(await readBody(req, 16_000), req.headers["content-type"]);
+        const email = String(body.email || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) {
+          return sendJson(res, 400, { ok: false, error: "올바른 이메일 주소를 입력해 주세요." });
+        }
+        const tier = ["starter", "pro", "team"].includes(String(body.tier || "").toLowerCase())
+          ? String(body.tier).toLowerCase()
+          : "pro";
+        const billing = body.billing === "monthly" ? "monthly" : "annual";
+        const lang = String(body.lang || "ko").slice(0, 8);
+        const key = sha(email);
+        const existing = await store.get("waitlist", key);
+        const rec = {
+          id: key,
+          email,
+          tier,
+          billing,
+          lang,
+          ip: ipKey,
+          created: existing?.created || new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        await store.put("waitlist", key, rec);
+        return sendJson(res, existing ? 200 : 201, {
+          ok: true,
+          alreadyRegistered: Boolean(existing),
+          tier,
+          billing,
         });
       }
 
@@ -2333,7 +2384,7 @@ export async function startServer({
 
       // ---------- DYNAMIC SEO ENDPOINTS (ALWAYS MATCH LIVE DOMAIN) ----------
       if (pathname === "/sitemap.xml" && method === "GET") {
-        const base = getBaseUrl();
+        const base = getRequestBaseUrl(req);
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${esc(base)}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`;
         res.writeHead(200, {
           ...baseHeaders,
@@ -2345,7 +2396,7 @@ export async function startServer({
       }
 
       if (pathname === "/robots.txt" && method === "GET") {
-        const base = getBaseUrl();
+        const base = getRequestBaseUrl(req);
         res.writeHead(200, {
           ...baseHeaders,
           "Content-Type": "text/plain; charset=utf-8",
@@ -2370,10 +2421,12 @@ export async function startServer({
       }
       const ext = path.extname(full).toLowerCase();
       if (ext === ".html") {
-        let html = fs.readFileSync(full, "utf8");
-        if (publicUrl) {
-          html = html.replace(/https:\/\/clickframe-studio\.onrender\.com/g, getBaseUrl());
-        }
+        const base = getRequestBaseUrl(req);
+        let html = fs
+          .readFileSync(full, "utf8")
+          .replace(/(<link\s+rel="canonical"\s+href=")\.\/(")/i, `$1${esc(base)}/$2`)
+          .replace(/(<meta\s+property="og:url"\s+content=")\.\/(")/i, `$1${esc(base)}/$2`)
+          .replace(/(content=")\.\/sample-ai\.jpg(")/gi, `$1${esc(base)}/sample-ai.jpg$2`);
         res.writeHead(200, {
           ...baseHeaders,
           "Content-Type": MIME[ext],

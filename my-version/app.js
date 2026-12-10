@@ -226,6 +226,11 @@ const I18N = {
     starterPreviewBadge: "ClickFrame Live Feed Battle · 0 Credits",
     spTabFeed: "▶ Feed Battle",
     spTab168: "👁 168px Mobile",
+    waitlistBadge: "LAUNCHING SOON",
+    waitlistBanner: "Paid plans are launching soon. Free trial (3 generations) is live now — join the waitlist to get notified at launch.",
+    waitlistModalDesc: "Live payments are launching soon. Leave your email and we will notify you as soon as this plan opens.",
+    waitlistSubmit: "🔔 Notify Me at Launch",
+    waitlistCtaTpl: "🔔 Join {tier} Waitlist",
     btnGenStarterNow: "✦ Generate Real Photoreal AI Cover (1 cr)",
     ctrRingSub: "AI Est.",
     ctrDisclaimer: "Note: This score is a Vision AI visual opinion, not a measured YouTube CTR.",
@@ -609,6 +614,11 @@ const I18N = {
     starterPreviewBadge: "ClickFrame 전용 · 생성 전 피드 대결 (무료)",
     spTabFeed: "▶ 유튜브 피드 대결",
     spTab168: "👁 168px 모바일 축소",
+    waitlistBadge: "출시 예정",
+    waitlistBanner: "유료 요금제 실결제는 곧 오픈됩니다. 무료 3회 체험은 지금 바로 이용 가능하며, 아래에서 출시 알림을 신청하실 수 있습니다.",
+    waitlistModalDesc: "실결제 오픈 준비 중입니다. 이메일을 남겨 주시면 이 요금제가 열리는 즉시 안내해 드립니다.",
+    waitlistSubmit: "🔔 출시 알림 신청하기",
+    waitlistCtaTpl: "🔔 {tier} 출시 알림 신청",
     btnGenStarterNow: "✦ 이 구성으로 실사 AI 생성하기 (1 크레딧)",
     ctrRingSub: "AI 참고",
     ctrDisclaimer: "※ 이 점수는 실제 유튜브 클릭률 측정값이 아닌 Vision AI 모델의 시각적 참고 의견입니다.",
@@ -1922,14 +1932,24 @@ function renderAuthUI() {
     if (acctBtn) acctBtn.hidden = true;
   }
 
+  // Show honest Launching Soon banner & Waitlist CTA labels when live billing is not yet enabled
+  const notice = $("cf-pricing-coming-soon");
+  if (notice) notice.hidden = state.billingEnabled;
+
   // Highlight active plan on pricing cards & sync CTA label
   document.querySelectorAll(".cf-plan-card").forEach((card) => {
     card.classList.remove("cf-plan-current");
     card.querySelector(".cf-current-chip")?.remove();
   });
   document.querySelectorAll(".cf-open-checkout").forEach((btn) => {
-    const k = btn.dataset.i18n;
-    if (k && dict[k]) btn.textContent = dict[k];
+    const tier = btn.dataset.tier || "pro";
+    const tierName = tier.charAt(0).toUpperCase() + tier.slice(1);
+    if (!state.billingEnabled) {
+      btn.textContent = (dict.waitlistCtaTpl || "🔔 Join {tier} Waitlist").replace("{tier}", tierName);
+    } else {
+      const k = btn.dataset.i18n;
+      if (k && dict[k]) btn.textContent = dict[k];
+    }
     btn.dataset.currentPlan = "0";
   });
   if (state.user) {
@@ -2032,8 +2052,25 @@ function syncCheckoutModal() {
 
   const gate = $("cf-checkout-auth-gate");
   const form = $("cf-checkout-form");
+  const wlForm = $("cf-waitlist-form");
+  const wlMsg = $("cf-waitlist-msg");
   const errEl = $("cf-checkout-error");
   if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+  if (wlMsg) { wlMsg.hidden = true; wlMsg.textContent = ""; wlMsg.className = "cf-form-error"; }
+
+  if (!state.billingEnabled && wlForm) {
+    if (gate) gate.hidden = true;
+    if (form) form.hidden = true;
+    wlForm.hidden = false;
+    const wlEmail = $("cf-waitlist-email");
+    if (wlEmail && state.user?.email && !wlEmail.value) wlEmail.value = state.user.email;
+    const pill = document.querySelector("#cf-modal .cf-test-pill");
+    if (pill) pill.textContent = dict.waitlistBadge || "LAUNCHING SOON";
+    return;
+  }
+  if (wlForm) wlForm.hidden = true;
+  const pill = document.querySelector("#cf-modal .cf-test-pill");
+  if (pill) pill.textContent = dict.testModePill || "TEST MODE · NO REAL CHARGE";
 
   if (state.user) {
     if (gate) gate.hidden = true;
@@ -2513,6 +2550,39 @@ function init() {
   $("cf-modal-close").addEventListener("click", () => { $("cf-modal").hidden = true; });
   $("cf-modal-close-bg").addEventListener("click", () => { $("cf-modal").hidden = true; });
   $("cf-checkout-form").addEventListener("submit", handleCheckoutSubmit);
+  $("cf-waitlist-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const emailEl = $("cf-waitlist-email");
+    const msgEl = $("cf-waitlist-msg");
+    const btn = $("cf-waitlist-submit");
+    const email = (emailEl?.value || "").trim();
+    if (!email) return;
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, tier: state.selectedTier, billing: state.billing, lang: state.lang }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) {
+        if (msgEl) { msgEl.className = "cf-form-error"; msgEl.textContent = d.error || "Invalid email"; msgEl.hidden = false; }
+      } else {
+        if (msgEl) {
+          msgEl.className = "cf-form-ok";
+          msgEl.textContent = state.lang === "ko"
+            ? (d.alreadyRegistered ? "이미 출시 알림에 등록된 이메일입니다!" : "✓ 출시 알림 신청이 완료되었습니다! 오픈 시 안내해 드리겠습니다.")
+            : (d.alreadyRegistered ? "You are already on the launch waitlist!" : "✓ You're on the list! We'll email you as soon as live billing opens.");
+          msgEl.hidden = false;
+        }
+        trackEvent("waitlist_joined", { tier: state.selectedTier });
+      }
+    } catch {
+      if (msgEl) { msgEl.className = "cf-form-error"; msgEl.textContent = "Network error"; msgEl.hidden = false; }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
   $("cf-checkout-go-signup")?.addEventListener("click", () => {
     state.pendingCheckoutTier = state.selectedTier;
     $("cf-modal").hidden = true;
