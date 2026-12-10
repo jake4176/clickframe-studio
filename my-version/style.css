@@ -741,9 +741,9 @@ html[data-theme="light"] .cf-rail-tag { color: #0891b2; }
 }
 .cf-plan-top h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 21px; font-weight: 700; }
 .cf-plan-top p { margin: 0; font-size: 14px; color: var(--ink-muted); min-height: 40px; }
-.cf-plan-price { margin: 18px 0 4px; display: flex; align-items: baseline; gap: 4px; }
-.cf-price-val { font-family: var(--font-display); font-size: 32px; font-weight: 700; letter-spacing: -0.025em; }
-.cf-price-unit { font-size: 14px; color: var(--ink-muted); }
+.cf-plan-price { margin: 18px 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.cf-price-val { font-family: var(--font-display); font-size: clamp(24px, 2vw, 30px); font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
+.cf-price-unit { font-size: 13px; color: var(--ink-muted); white-space: nowrap; }
 .cf-plan-billnote { margin: 0 0 16px; font-size: 13px; color: var(--primary-text); min-height: 20px; }
 .cf-plan-list { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; color: var(--ink); flex: 1; }
 .cf-plan-list li::before { content: "✓ "; color: var(--emerald); font-weight: 700; }
