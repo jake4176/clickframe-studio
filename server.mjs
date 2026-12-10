@@ -625,18 +625,22 @@ export async function startServer({
       .filter(Boolean)
   );
   const adminSecret = String(env.ADMIN_SECRET || "").trim();
+  const supportEmail = String(env.SUPPORT_EMAIL || [...adminEmails][0] || "privacy@clickframe-studio.com").trim();
+  const operatorName = String(env.OPERATOR_NAME || "ClickFrame AI Studio").trim();
   const VERIFIED_OAUTH_PROVIDERS = new Set(["google", "kakao", "naver"]);
   const hasAdminSecret = (req) => {
     if (adminSecret.length < 16) return false;
     const provided = String(req?.headers?.["x-admin-secret"] || "").trim();
     return Boolean(provided) && sameState(provided, adminSecret);
   };
-  // In deployed mode, NEVER trust an unverified password-signup account as admin (prevents email squatting!).
-  // Only verified OAuth identities (Google/Kakao/Naver) matching ADMIN_EMAILS — or an explicit X-Admin-Secret header — are allowed.
+  // In deployed mode, NEVER trust an unverified password-signup account or unverified OAuth email as admin.
+  // Only verified OAuth identities (Google/Kakao) with emailVerified === true matching ADMIN_EMAILS — or X-Admin-Secret — are allowed.
   const isAdmin = (u) => {
     if (!u || !u.email) return false;
     if (!adminEmails.has(String(u.email).toLowerCase())) return false;
-    if (deployed) return VERIFIED_OAUTH_PROVIDERS.has(String(u.via || "").toLowerCase());
+    if (deployed) {
+      return VERIFIED_OAUTH_PROVIDERS.has(String(u.via || "").toLowerCase()) && u.emailVerified === true;
+    }
     return true;
   };
 
@@ -1384,6 +1388,10 @@ export async function startServer({
         let user;
         if (existingIdent) {
           user = await store.get("users", existingIdent.user);
+          if (user && prof.verified && user.email && user.emailVerified !== true) {
+            user = { ...user, emailVerified: true };
+            await store.put("users", user.id, user);
+          }
         } else {
           if (prof.email && (await store.find("users", "email", prof.email)).length) {
             return redirect(res, "/?auth_error=email_exists", { "Set-Cookie": clearOa });
@@ -1396,6 +1404,7 @@ export async function startServer({
           user = {
             id: newId("u_"),
             email: prof.email,
+            emailVerified: Boolean(prof.verified),
             password: null,
             via: id,
             plan: "free",
@@ -2532,7 +2541,9 @@ export async function startServer({
           .readFileSync(full, "utf8")
           .replace(/(<link\s+rel="canonical"\s+href=")\.\/(")/i, `$1${esc(base)}/$2`)
           .replace(/(<meta\s+property="og:url"\s+content=")\.\/(")/i, `$1${esc(base)}/$2`)
-          .replace(/(content=")\.\/sample-ai\.jpg(")/gi, `$1${esc(base)}/sample-ai.jpg$2`);
+          .replace(/(content=")\.\/sample-ai\.jpg(")/gi, `$1${esc(base)}/sample-ai.jpg$2`)
+          .replace(/__SUPPORT_EMAIL__/g, esc(supportEmail))
+          .replace(/__OPERATOR_NAME__/g, esc(operatorName));
         res.writeHead(200, {
           ...baseHeaders,
           "Content-Type": MIME[ext],

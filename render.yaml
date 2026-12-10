@@ -38,3 +38,7 @@ services:
         sync: false
       - key: ADMIN_SECRET
         sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: OPERATOR_NAME
+        value: ClickFrame AI Studio

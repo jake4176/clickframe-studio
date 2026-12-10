@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -821,6 +822,7 @@ try {
         DAILY_FREE_AI_CAP: "4",
         ADMIN_EMAILS: "owner@example.com",
         ADMIN_SECRET: "super-secret-admin-key-2026-test",
+        SUPPORT_EMAIL: "support@clickframe-test.example",
       },
       port: 0,
       fetch: fakeAiFetch,
@@ -890,13 +892,36 @@ try {
       assert.ok(String(rWlCsv.text).includes("email,tier,billing,lang,created,updatedAt"));
       assert.ok(String(rWlCsv.text).includes('"creator@example.com"'));
 
-      // 4) /privacy and /terms pages return HTTP 200 (not 404)
+      // 4) Unverified OAuth user with ADMIN_EMAILS must STILL be refused (emailVerified !== true -> 403),
+      //    while verified OAuth admin (emailVerified === true) succeeds (200)
+      const unvUser = { id: "u_unv_adm", email: "owner@example.com", via: "kakao", emailVerified: false, plan: "free", credits: 0 };
+      await sProd.store.put("users", unvUser.id, unvUser);
+      await sProd.store.put("sessions", crypto.createHash("sha256").update("tok_unv").digest("hex"), {
+        user: unvUser.id, csrf: "c1", expires: Date.now() + 60_000,
+      });
+      const rUnvAdmin = await fetch(sProd.url + "/api/admin/waitlist", { headers: { Cookie: "sid=tok_unv" } });
+      assert.equal(rUnvAdmin.status, 403, "Unverified OAuth email must NOT gain admin privileges");
+
+      const verUser = { id: "u_ver_adm", email: "owner@example.com", via: "google", emailVerified: true, plan: "free", credits: 0 };
+      await sProd.store.put("users", verUser.id, verUser);
+      await sProd.store.put("sessions", crypto.createHash("sha256").update("tok_ver").digest("hex"), {
+        user: verUser.id, csrf: "c2", expires: Date.now() + 60_000,
+      });
+      const rVerAdmin = await fetch(sProd.url + "/api/admin/waitlist", { headers: { Cookie: "sid=tok_ver" } });
+      assert.equal(rVerAdmin.status, 200, "Verified OAuth admin must access /api/admin/waitlist");
+
+      // 5) /privacy and /terms pages return HTTP 200 with real injected contact email (no raw placeholder)
       const rPriv = await fetch(sProd.url + "/privacy");
       assert.equal(rPriv.status, 200);
-      assert.ok((await rPriv.text()).includes("Privacy Policy"));
+      const privHtml = await rPriv.text();
+      assert.ok(privHtml.includes("Privacy Policy"));
+      assert.ok(privHtml.includes("mailto:support@clickframe-test.example"));
+      assert.ok(!privHtml.includes("__SUPPORT_EMAIL__"));
       const rTerms = await fetch(sProd.url + "/terms");
       assert.equal(rTerms.status, 200);
-      assert.ok((await rTerms.text()).includes("Terms of Service"));
+      const termsHtml = await rTerms.text();
+      assert.ok(termsHtml.includes("Terms of Service"));
+      assert.ok(termsHtml.includes("mailto:support@clickframe-test.example"));
 
       const rCss = await fetch(sProd.url + "/style.css");
       assert.ok(rCss.headers.get("cache-control")?.includes("max-age=300"));
