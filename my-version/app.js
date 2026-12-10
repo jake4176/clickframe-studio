@@ -1910,9 +1910,14 @@ function formatOrderAmount(amount, currency) {
 
 function orderStatusMeta(order) {
   const dict = I18N[state.lang];
-  if (order.status === "refunded") return { cls: "refunded", text: dict.statusRefunded };
+  const isLiveOrder = !state.testMode && order.provider !== "mock";
+  if (order.status === "refunded") {
+    return { cls: "refunded", text: isLiveOrder ? (state.lang === "ko" ? "환불 완료" : "Refunded") : dict.statusRefunded };
+  }
   if (order.refundState === "requested") return { cls: "requested", text: dict.statusRefundRequested };
-  if (order.status === "paid" || order.status === "partially_refunded") return { cls: "paid", text: dict.statusPaid };
+  if (order.status === "paid" || order.status === "partially_refunded") {
+    return { cls: "paid", text: isLiveOrder ? (state.lang === "ko" ? "결제 완료" : "Paid") : dict.statusPaid };
+  }
   if (order.status === "canceled") return { cls: "", text: dict.statusCanceled };
   return { cls: "", text: dict.statusPending };
 }
@@ -2114,6 +2119,14 @@ function syncCheckoutModal() {
   if (providerLbl && !state.testMode) {
     providerLbl.textContent = state.lang === "ko" ? "결제 수단" : "Payment Provider";
   }
+  const gatePrompt = document.querySelector("#cf-checkout-auth-gate p");
+  if (gatePrompt) {
+    gatePrompt.textContent = state.testMode
+      ? (dict.checkoutLoginPrompt || "Sign in or create a free account to continue.")
+      : (state.lang === "ko"
+          ? "PayPal 결제를 진행하고 플랜과 크레딧을 계정에 저장하려면 로그인 또는 회원가입해 주세요."
+          : "Sign in or create a free account to complete PayPal checkout and save your plan credits.");
+  }
   const noteEl = $("cf-modal-note");
   if (noteEl && !state.testMode) {
     noteEl.textContent = state.lang === "ko"
@@ -2181,6 +2194,12 @@ function renderAccountModal() {
   if (wlCsv) {
     wlCsv.hidden = !state.user.isAdmin;
     wlCsv.textContent = state.lang === "ko" ? "📥 대기 명단 CSV" : "📥 Waitlist CSV";
+  }
+  const acctTestPill = document.querySelector("#cf-account-modal .cf-test-pill");
+  if (acctTestPill) {
+    acctTestPill.textContent = state.testMode
+      ? (dict.testModeShort || "TEST MODE")
+      : (state.lang === "ko" ? "🔒 PayPal 실결제" : "🔒 Live PayPal");
   }
 
   const loginsSec = $("cf-account-logins");
@@ -2402,9 +2421,15 @@ function handleReturnQuery() {
 
   const dict = I18N[state.lang];
   if (checkout === "success") {
-    showToast(dict.toastCheckoutSuccess);
     $("cf-pricing")?.scrollIntoView({ behavior: "instant", block: "start" });
     loadSession().then(() => {
+      showToast(
+        state.testMode
+          ? dict.toastCheckoutSuccess
+          : (state.lang === "ko"
+              ? "결제가 완료되었습니다! 플랜과 크레딧이 즉시 반영되었어요."
+              : "Payment complete! Your plan & credits are now active.")
+      );
       if (state.user) $("cf-account-modal").hidden = false;
     });
   } else if (checkout === "canceled") {
