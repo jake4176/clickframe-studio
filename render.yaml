@@ -13,7 +13,11 @@ services:
       - key: NODE_ENV
         value: production
       - key: DB
-        value: sqlite
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       - key: PAYMENTS
         value: mock
       - key: CURRENCY

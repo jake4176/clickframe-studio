@@ -614,7 +614,13 @@ export async function startServer({
     providers.push("mock");
   }
 
-  const store = await openStore(env.DB || "json", { dir: resolvedDataDir, env, fetch: fetchFn, strict: deployed });
+  const hasSupabaseCreds = Boolean(String(env.SUPABASE_URL || "").trim() && String(env.SUPABASE_SERVICE_ROLE_KEY || "").trim());
+  const requestedDb = String(env.DB || "").trim().toLowerCase();
+  const resolvedDb =
+    hasSupabaseCreds && (!requestedDb || requestedDb === "sqlite" || requestedDb === "auto")
+      ? "supabase"
+      : requestedDb || "json";
+  const store = await openStore(resolvedDb, { dir: resolvedDataDir, env, fetch: fetchFn, strict: deployed });
   if (store.note) notes.push(store.note);
   const auth = makeAuth(store, { secure: secureCookie });
   const logins = enabledLogins(env);
