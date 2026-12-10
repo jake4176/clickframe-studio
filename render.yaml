@@ -19,7 +19,17 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: PAYMENTS
-        value: mock
+        sync: false
+      - key: PAYPAL_ENV
+        sync: false
+      - key: PAYMENTS_LIVE
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_WEBHOOK_ID
+        sync: false
       - key: CURRENCY
         value: KRW
       - key: GUEST_IP_FREE_CAP

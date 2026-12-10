@@ -1245,6 +1245,7 @@ const state = {
   orders: [],
   providers: [{ id: "mock", short: "Mock", label: "Mock 테스트 결제" }],
   billingEnabled: true,
+  testMode: true,
   logins: [],
   linkedLogins: [],
   authMode: "login",
@@ -2034,17 +2035,29 @@ function renderProviderChips() {
   }
   if (submitBtn) {
     submitBtn.disabled = false;
-    submitBtn.textContent = I18N[state.lang]?.modalConfirm || "Proceed to Checkout";
+    if (!state.testMode && state.payMethod === "paypal") {
+      submitBtn.textContent = state.lang === "ko" ? "💳 PayPal로 결제하기 (USD)" : "💳 Pay with PayPal (USD)";
+    } else {
+      submitBtn.textContent = I18N[state.lang]?.modalConfirm || "Proceed to Checkout";
+    }
   }
   const list = state.providers;
   if (!list.some((p) => p.id === state.payMethod)) state.payMethod = list[0].id;
   box.innerHTML = list
-    .map((p) => `<button type="button" class="cf-pay-chip ${p.id === state.payMethod ? "active" : ""}" data-provider="${escapeHtml(p.id)}">${escapeHtml(p.short === "mock" ? "🧪 Mock (테스트)" : p.short)}</button>`)
+    .map((p) => {
+      const chipText =
+        p.id === "mock"
+          ? "🧪 Mock (테스트)"
+          : p.id === "paypal"
+            ? (state.testMode ? "💳 PayPal (Sandbox)" : "💳 PayPal (USD)")
+            : p.short;
+      return `<button type="button" class="cf-pay-chip ${p.id === state.payMethod ? "active" : ""}" data-provider="${escapeHtml(p.id)}">${escapeHtml(chipText)}</button>`;
+    })
     .join("");
   box.querySelectorAll("[data-provider]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.payMethod = btn.dataset.provider;
-      renderProviderChips();
+      syncCheckoutModal();
     });
   });
 }
@@ -2085,7 +2098,28 @@ function syncCheckoutModal() {
   if (wlForm) wlForm.hidden = true;
   if (eyebrowEl) eyebrowEl.textContent = dict.modalEyebrow || "GLOBAL CHECKOUT";
   const pill = document.querySelector("#cf-modal .cf-test-pill");
-  if (pill) pill.textContent = dict.testModePill || "TEST MODE · NO REAL CHARGE";
+  if (pill) {
+    pill.textContent = state.testMode
+      ? (dict.testModePill || "TEST MODE · NO REAL CHARGE")
+      : (state.lang === "ko" ? "🔒 PayPal 보안 결제 · USD 정산" : "🔒 Secured by PayPal · Charged in USD");
+  }
+  const isPaypal = state.providers.some((p) => p.id === "paypal") && (state.payMethod === "paypal" || state.providers.length === 1);
+  if (totalEl && isPaypal) {
+    const usdStr = `$${Number(totalUsd).toLocaleString("en-US")} USD`;
+    totalEl.textContent = state.lang === "ko"
+      ? `PayPal 결제 금액 (서버 검증): ${usdStr} (약 ${formatPrice(totalUsd)})`
+      : `PayPal charge (server-verified): ${usdStr}`;
+  }
+  const providerLbl = document.querySelector('[data-i18n="checkoutProviderLabel"]');
+  if (providerLbl && !state.testMode) {
+    providerLbl.textContent = state.lang === "ko" ? "결제 수단" : "Payment Provider";
+  }
+  const noteEl = $("cf-modal-note");
+  if (noteEl && !state.testMode) {
+    noteEl.textContent = state.lang === "ko"
+      ? "서버 검증 정가 · PayPal 공식 결제창으로 안전하게 이동합니다 (14일 환불 보장)."
+      : "Server-verified price · Redirects securely to PayPal Checkout (14-day refund guarantee).";
+  }
 
   if (state.user) {
     if (gate) gate.hidden = true;
@@ -2209,6 +2243,7 @@ async function loadSession() {
       state.orders = Array.isArray(d.orders) ? d.orders : [];
       state.linkedLogins = Array.isArray(d.linkedLogins) ? d.linkedLogins : [];
       state.billingEnabled = d.billingEnabled !== false;
+      state.testMode = d.testMode !== false;
       state.providers = Array.isArray(d.providers) ? d.providers : [];
       if (Array.isArray(d.logins)) state.logins = d.logins;
       renderAuthUI();
@@ -2221,6 +2256,7 @@ async function loadSession() {
     if (!pr.ok) return;
     const pd = await pr.json();
     state.billingEnabled = pd.billingEnabled !== false;
+    state.testMode = pd.testMode !== false;
     state.providers = Array.isArray(pd.providers) ? pd.providers : [];
     if (Array.isArray(pd.logins)) state.logins = pd.logins;
     renderAuthUI();

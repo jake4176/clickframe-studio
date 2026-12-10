@@ -582,7 +582,13 @@ export async function startServer({
   const resolvedDataDir = env.DATA_DIR || dataDir;
   const secureCookie = deployed || /^https:\/\//i.test(publicUrl);
 
-  const wanted = String(env.PAYMENTS || "mock")
+  const hasPaypalCreds = Boolean(String(env.PAYPAL_CLIENT_ID || "").trim() && String(env.PAYPAL_CLIENT_SECRET || "").trim());
+  const rawPayments = String(env.PAYMENTS || "").trim();
+  const effectivePayments =
+    hasPaypalCreds && (!rawPayments || rawPayments.toLowerCase() === "mock")
+      ? "paypal"
+      : rawPayments || "mock";
+  const wanted = effectivePayments
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
@@ -674,6 +680,11 @@ export async function startServer({
   }
 
   const allowMockPayments = !deployed || env.ALLOW_DEPLOYED_MOCK_PAYMENTS === "1";
+  const liveBillingActive =
+    providers.includes("paypal") &&
+    String(env.PAYPAL_ENV || "").toLowerCase() === "live" &&
+    String(env.PAYMENTS_LIVE || "") === "1";
+  const isTestMode = !liveBillingActive;
 
   const baseHeaders = {
     "X-Content-Type-Options": "nosniff",
@@ -729,7 +740,11 @@ export async function startServer({
       .filter((id) => id !== "mock" || allowMockPayments)
       .map((id) => {
         const p = provider(id);
-        return { id, short: p.short, label: p.label, currencies: p.currencies };
+        const label =
+          id === "paypal"
+            ? (liveBillingActive ? "PayPal Checkout (USD)" : "PayPal Checkout (Sandbox)")
+            : p.label;
+        return { id, short: p.short, label, currencies: p.currencies };
       });
   const billingEnabled = () => providerMeta().length > 0;
 
@@ -789,7 +804,7 @@ export async function startServer({
     const order = ev.orderId ? await store.get("orders", ev.orderId) : null;
     if (!order || order.provider !== providerId) return [404, "order not found"];
 
-    if (ev.livemode) {
+    if (ev.livemode && !liveBillingActive) {
       await store.put("orders", order.id, { ...order, status: "refused_live" });
       return [400, "live mode refused"];
     }
@@ -925,7 +940,7 @@ export async function startServer({
           db: store.kind,
           providers: providerMeta().map((p) => p.id),
           billingEnabled: billingEnabled(),
-          testMode: true,
+          testMode: isTestMode,
         });
       }
 
@@ -938,7 +953,7 @@ export async function startServer({
           billingEnabled: billingEnabled(),
           logins: loginMeta(),
           redirectUris: redirectUris(env, getBaseUrl()),
-          testMode: true,
+          testMode: isTestMode,
         });
       }
 
@@ -1238,7 +1253,7 @@ export async function startServer({
             providers: providerMeta(),
             billingEnabled: billingEnabled(),
             logins: loginMeta(),
-            testMode: true,
+            testMode: isTestMode,
           },
           extraHeaders
         );
@@ -1590,7 +1605,7 @@ export async function startServer({
           fetch: fetchFn,
         });
         if (resPay.status === "paid") {
-          if (resPay.livemode) {
+          if (resPay.livemode && !liveBillingActive) {
             await store.put("orders", order.id, { ...order, status: "refused_live" });
             return redirect(res, "/?checkout=failed#cf-pricing");
           }
@@ -1599,8 +1614,9 @@ export async function startServer({
             return redirect(res, "/?checkout=failed#cf-pricing");
           }
           await markOrderPaid(order, resPay);
+          return redirect(res, `/?checkout=success&order=${encodeURIComponent(order.id)}#cf-pricing`);
         }
-        return redirect(res, `/?checkout=success&order=${encodeURIComponent(order.id)}#cf-pricing`);
+        return redirect(res, `/?checkout=failed&order=${encodeURIComponent(order.id)}#cf-pricing`);
       }
 
       // Webhooks

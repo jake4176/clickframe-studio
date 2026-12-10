@@ -1014,6 +1014,101 @@ try {
       await sProd.close();
       fs.rmSync(prodTmp, { recursive: true, force: true });
     }
+
+    // 18. PayPal Live & Sandbox checkout + capture return + credit upgrade (with mocked PayPal REST API)
+    const ppTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-pp-"));
+    const ppCalls = [];
+    const fakePayPalFetch = async (url, init = {}) => {
+      const u = String(url);
+      ppCalls.push({ url: u, method: init.method || "GET", body: init.body });
+      if (u.endsWith("/v1/oauth2/token")) {
+        return new Response(JSON.stringify({ access_token: "pp_tok_123" }), { status: 200 });
+      }
+      if (u.endsWith("/v2/checkout/orders") && init.method === "POST") {
+        const reqBody = JSON.parse(init.body);
+        assert.ok(reqBody.payment_source.paypal.experience_context.cancel_url.includes("/?checkout=canceled#cf-pricing"));
+        return new Response(
+          JSON.stringify({
+            id: "PP_ORD_999",
+            links: [{ rel: "payer-action", href: "https://www.paypal.com/checkoutnow?token=PP_ORD_999" }],
+          }),
+          { status: 201 }
+        );
+      }
+      if (u.includes("/v2/checkout/orders/PP_ORD_999/capture")) {
+        const orderBody = JSON.parse(ppCalls.find((c) => c.url.endsWith("/v2/checkout/orders")).body);
+        const ordId = orderBody.purchase_units[0].custom_id;
+        return new Response(
+          JSON.stringify({
+            id: "PP_ORD_999",
+            status: "COMPLETED",
+            purchase_units: [
+              {
+                custom_id: ordId,
+                payments: {
+                  captures: [{ id: "CAP_777", status: "COMPLETED", amount: { value: "228.00", currency_code: "USD" } }],
+                },
+              },
+            ],
+          }),
+          { status: 201 }
+        );
+      }
+      return new Response("not found", { status: 404 });
+    };
+    const sPp = await startServer({
+      dir: ROOT,
+      dataDir: ppTmp,
+      env: {
+        DB: "json",
+        RENDER_EXTERNAL_URL: "https://clickframe-studio.onrender.com",
+        PAYPAL_ENV: "live",
+        PAYMENTS_LIVE: "1",
+        PAYPAL_CLIENT_ID: "pp_client_live_test",
+        PAYPAL_CLIENT_SECRET: "pp_secret_live_test",
+      },
+      port: 0,
+      fetch: fakePayPalFetch,
+      log: () => {},
+    });
+    try {
+      const rH = await makeClient(sPp.url).req("/api/health");
+      assert.equal(rH.data.billingEnabled, true);
+      assert.equal(rH.data.testMode, false, "Explicit PAYPAL_ENV=live + PAYMENTS_LIVE=1 enables live billing");
+      assert.deepEqual(rH.data.providers, ["paypal"]);
+
+      const Buyer = makeClient(sPp.url);
+      const rSup = await Buyer.req("/api/auth/signup", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.80" },
+        json: { email: "ppbuyer@example.com", password: "strongpassword123" },
+      });
+      const rChk = await Buyer.req("/api/checkout", {
+        method: "POST",
+        headers: { "x-csrf-token": rSup.data.csrf, "x-forwarded-for": "198.51.100.80" },
+        json: { tier: "pro", billing: "annual", provider: "paypal" },
+      });
+      assert.equal(rChk.status, 201);
+      assert.equal(rChk.data.order.currency, "USD");
+      assert.equal(rChk.data.order.amount, 228);
+      assert.ok(rChk.data.checkoutUrl.includes("paypal.com/checkoutnow?token=PP_ORD_999"));
+      assert.ok(ppCalls[0].url.startsWith("https://api-m.paypal.com/"), "Live PayPal must target api-m.paypal.com");
+
+      // Simulate PayPal return callback -> captures order, upgrades user to Pro + 150 credits!
+      const rRet = await Buyer.req(`/pay/return/paypal?order=${encodeURIComponent(rChk.data.orderId)}&token=PP_ORD_999`, {
+        headers: { "x-forwarded-for": "198.51.100.80" },
+      });
+      assert.equal(rRet.status, 303);
+      assert.ok(rRet.headers.get("location")?.includes("checkout=success"));
+
+      const rMeAfter = await Buyer.req("/api/me", { headers: { "x-forwarded-for": "198.51.100.80" } });
+      assert.equal(rMeAfter.data.user.plan, "pro");
+      assert.equal(rMeAfter.data.user.credits, 153);
+      ok("PayPal live checkout, USD order creation, capture return & Pro credit upgrade work end-to-end");
+    } finally {
+      await sPp.close();
+      fs.rmSync(ppTmp, { recursive: true, force: true });
+    }
   } finally {
     try { await sAi.close(); } catch {}
     fs.rmSync(aiTmp, { recursive: true, force: true });
