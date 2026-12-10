@@ -2201,16 +2201,28 @@ function renderAccountModal() {
 async function loadSession() {
   try {
     const r = await fetch("/api/me");
-    if (!r.ok) return;
-    const d = await r.json();
-    state.user = d.authenticated ? d.user : null;
-    if (typeof d.guestCredits === "number") state.guestCredits = d.guestCredits;
-    state.csrf = d.csrf || null;
-    state.orders = Array.isArray(d.orders) ? d.orders : [];
-    state.linkedLogins = Array.isArray(d.linkedLogins) ? d.linkedLogins : [];
-    state.billingEnabled = d.billingEnabled !== false;
-    state.providers = Array.isArray(d.providers) ? d.providers : [];
-    if (Array.isArray(d.logins)) state.logins = d.logins;
+    if (r.ok) {
+      const d = await r.json();
+      state.user = d.authenticated ? d.user : null;
+      if (typeof d.guestCredits === "number") state.guestCredits = d.guestCredits;
+      state.csrf = d.csrf || null;
+      state.orders = Array.isArray(d.orders) ? d.orders : [];
+      state.linkedLogins = Array.isArray(d.linkedLogins) ? d.linkedLogins : [];
+      state.billingEnabled = d.billingEnabled !== false;
+      state.providers = Array.isArray(d.providers) ? d.providers : [];
+      if (Array.isArray(d.logins)) state.logins = d.logins;
+      renderAuthUI();
+      return;
+    }
+  } catch {}
+  // Fallback: still load enabled OAuth buttons & billing status from /api/plans if /api/me fails
+  try {
+    const pr = await fetch("/api/plans");
+    if (!pr.ok) return;
+    const pd = await pr.json();
+    state.billingEnabled = pd.billingEnabled !== false;
+    state.providers = Array.isArray(pd.providers) ? pd.providers : [];
+    if (Array.isArray(pd.logins)) state.logins = pd.logins;
     renderAuthUI();
   } catch {}
 }
