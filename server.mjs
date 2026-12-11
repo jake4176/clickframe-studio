@@ -648,6 +648,7 @@ export async function startServer({
   const cpoName = String(env.CPO_NAME || businessCeo || "").trim();
   const cpoTitle = String(env.CPO_TITLE || "개인정보 보호책임자 (CPO)").trim();
   const hostingProvider = String(env.HOSTING_PROVIDER || "Render Services, Inc.").trim();
+  const supabaseRegion = String(env.SUPABASE_REGION || "").trim();
   const regDigits = businessRegNo.replace(/\D/g, "");
   const ftcLinkHtml = regDigits.length === 10
     ? ` (<a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${regDigits}" target="_blank" rel="noopener" style="text-decoration:underline;">사업자정보확인</a>)`
@@ -2635,10 +2636,13 @@ export async function startServer({
           .replace(/__BUSINESS_REG_NO__/g, esc(businessRegNo || "등록 예정 (이메일 문의)") + ftcLinkHtml)
           .replace(/__ECOMMERCE_REG_NO__/g, esc(ecommerceRegNo || "신고·등록 예정 (이메일 문의)"))
           .replace(/__BUSINESS_ADDRESS__/g, esc(businessAddress || "대한민국 (상세 주소 등록 예정 · 이메일 문의)"))
+          .replace(/__BUSINESS_ADDRESS_EN__/g, esc(businessAddress || "Republic of Korea (detailed address to be updated; contact via email)"))
           .replace(/__BUSINESS_PHONE__/g, esc(businessPhone || "이메일 고객센터 운영"))
           .replace(/__CPO_NAME__/g, esc(cpoName || "운영 책임자 (이메일 문의)"))
           .replace(/__CPO_TITLE__/g, esc(cpoTitle))
           .replace(/__HOSTING_PROVIDER__/g, esc(hostingProvider))
+          .replace(/__SUPABASE_REGION_KO__/g, esc(supabaseRegion || "프로젝트 설정 클라우드 리전 (미국 등 해외 포함 가능)"))
+          .replace(/__SUPABASE_REGION_EN__/g, esc(supabaseRegion || "configured cloud region (may include US/global)"))
           .replace(/__FOOTER_BIZ_HTML__/g, footerBizHtml)
           .replace(/__BILLING_TERMS_KO__/g, esc(billingTermsKo))
           .replace(/__BILLING_TERMS_EN__/g, esc(billingTermsEn));

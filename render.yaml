@@ -68,3 +68,5 @@ services:
         sync: false
       - key: CPO_NAME
         sync: false
+      - key: SUPABASE_REGION
+        sync: false

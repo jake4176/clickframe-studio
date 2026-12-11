@@ -1115,12 +1115,15 @@ try {
       assert.ok(liveTermsHtml.includes("미성년자") && liveTermsHtml.includes("30일 전"));
       assert.ok(!liveTermsHtml.includes("실결제가 비활성화되어 있으며"));
 
-      // /privacy must include PayPal live data, cross-border transfers, 5yr retention, CPO & remedy agencies
+      // /privacy must include PayPal live data, Kakao domestic processor, honest Google API terms, cross-border transfers, 5yr retention, CPO, remedy agencies & revision history
       const rLivePrivacy = await fetch(sPp.url + "/privacy");
       const livePrivacyHtml = await rLivePrivacy.text();
       assert.ok(livePrivacyHtml.includes("PayPal") && livePrivacyHtml.includes("국외 이전"));
+      assert.ok(livePrivacyHtml.includes("주식회사 카카오") && livePrivacyHtml.includes("ai.google.dev/gemini-api/terms"));
       assert.ok(livePrivacyHtml.includes("Google LLC") && livePrivacyHtml.includes("Render Services"));
       assert.ok(livePrivacyHtml.includes("5년") && livePrivacyHtml.includes("1833-6972") && livePrivacyHtml.includes("118"));
+      assert.ok(livePrivacyHtml.includes("변경 이력") && !livePrivacyHtml.includes("scrypt"));
+      assert.ok(!livePrivacyHtml.includes("Data Controller:</strong> ClickFrame AI Studio (대한민국"), "English GDPR section must not leak Korean placeholder");
 
       // Main page footer must include business/hosting info & contact, and NEVER 'Clean-Room AI App' or '$15 / mo'
       const rHome = await fetch(sPp.url + "/");
