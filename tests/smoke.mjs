@@ -1111,8 +1111,51 @@ try {
       const rLiveTerms = await fetch(sPp.url + "/terms");
       const liveTermsHtml = await rLiveTerms.text();
       assert.ok(liveTermsHtml.includes("PayPal") && liveTermsHtml.includes("1회 결제"));
+      assert.ok(liveTermsHtml.includes("부분 환불") && liveTermsHtml.includes("상업적"));
+      assert.ok(liveTermsHtml.includes("미성년자") && liveTermsHtml.includes("30일 전"));
       assert.ok(!liveTermsHtml.includes("실결제가 비활성화되어 있으며"));
-      ok("PayPal live checkout, USD order creation, capture return, 1,800-credit Bulk Pack & live /terms work end-to-end");
+
+      // /privacy must include PayPal live data, cross-border transfers, 5yr retention, CPO & remedy agencies
+      const rLivePrivacy = await fetch(sPp.url + "/privacy");
+      const livePrivacyHtml = await rLivePrivacy.text();
+      assert.ok(livePrivacyHtml.includes("PayPal") && livePrivacyHtml.includes("국외 이전"));
+      assert.ok(livePrivacyHtml.includes("Google LLC") && livePrivacyHtml.includes("Render Services"));
+      assert.ok(livePrivacyHtml.includes("5년") && livePrivacyHtml.includes("1833-6972") && livePrivacyHtml.includes("118"));
+
+      // Main page footer must include business/hosting info & contact, and NEVER 'Clean-Room AI App' or '$15 / mo'
+      const rHome = await fetch(sPp.url + "/");
+      const homeHtml = await rHome.text();
+      assert.ok(homeHtml.includes("Render Services, Inc.") && homeHtml.includes("clickframe.help@gmail.com"));
+      assert.ok(!homeHtml.includes("Clean-Room AI App"), "Internal 'Clean-Room AI App' text must be removed");
+      assert.ok(!homeHtml.includes("$15 / mo"), "Legacy subscription fallback text must be removed");
+      assert.ok(homeHtml.includes("cf-auth-consent") && homeHtml.includes("cf-checkout-consent") && homeHtml.includes("cf-delete-account-btn"));
+
+      // Self-service account deletion (POST /api/auth/delete-account): requires auth (401), CSRF (403), then deletes user & clears session
+      const AnonDel = makeClient(sPp.url);
+      const rDelUnauth = await AnonDel.req("/api/auth/delete-account", { method: "POST", json: { confirm: true } });
+      assert.equal(rDelUnauth.status, 401);
+      const rDelNoCsrf = await Buyer.req("/api/auth/delete-account", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.80" },
+        json: { confirm: true },
+      });
+      assert.equal(rDelNoCsrf.status, 403);
+      const rDelOk = await Buyer.req("/api/auth/delete-account", {
+        method: "POST",
+        headers: { "x-csrf-token": rMeAfter.data.csrf, "x-forwarded-for": "198.51.100.80" },
+        json: { confirm: true },
+      });
+      assert.equal(rDelOk.status, 200);
+      assert.equal(rDelOk.data.deleted, true);
+      const rMeDeleted = await Buyer.req("/api/me", { headers: { "x-forwarded-for": "198.51.100.80" } });
+      assert.equal(rMeDeleted.data.authenticated, false);
+      const rLoginDeleted = await Buyer.req("/api/auth/login", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.80" },
+        json: { email: "ppbuyer@example.com", password: "strongpassword123" },
+      });
+      assert.equal(rLoginDeleted.status, 401, "Deleted account must no longer be able to log in");
+      ok("PayPal live checkout, statutory /terms & /privacy, clean footer, consent UI & self-service account deletion work end-to-end");
     } finally {
       await sPp.close();
       fs.rmSync(ppTmp, { recursive: true, force: true });

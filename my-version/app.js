@@ -171,9 +171,14 @@ const I18N = {
     toastOauthCancelled: "Social login was canceled.",
     toastOauthEmailExists: "That email already has an account. Log in with your password, then connect it in My Account.",
     toastOauthAlreadyLinked: "That social account is already linked to another user.",
-    accountNoOrders: "No orders yet. Pick a plan below to try test checkout.",
+    accountNoOrders: "No orders yet. Pick a credit pack below to purchase.",
     accountChangePlan: "Change Plan",
     btnLogout: "Log out",
+    btnDeleteAccount: "Delete Account",
+    authConsentText: "[Required] I confirm I am 14+ and agree to the Terms of Service and Privacy Policy (including cross-border transfers):",
+    oauthConsentNote: "By continuing with social login, you confirm you are 14+ and agree to our:",
+    checkoutConsentText: "[Required] I confirm this one-time PayPal USD credit pack (no auto-renewal), the 14-day unused-credit refund policy, and agree to:",
+    toastAccountDeleted: "Your account and saved thumbnails have been permanently deleted.",
     btnRequestRefund: "Request 14-Day Refund",
     statusPaid: "Paid (Test)",
     statusPending: "Pending",
@@ -564,9 +569,14 @@ const I18N = {
     toastOauthCancelled: "소셜 로그인이 취소되었습니다.",
     toastOauthEmailExists: "이미 가입된 이메일이에요. 비밀번호로 로그인한 뒤 내 계정에서 연결해 주세요.",
     toastOauthAlreadyLinked: "해당 소셜 계정은 이미 다른 계정에 연결돼 있어요.",
-    accountNoOrders: "아직 결제 내역이 없습니다. 요금제를 선택해 테스트 결제를 체험해 보세요.",
+    accountNoOrders: "아직 결제 내역이 없습니다. 아래에서 크레딧 팩을 선택해 구매할 수 있습니다.",
     accountChangePlan: "요금제 변경",
     btnLogout: "로그아웃",
+    btnDeleteAccount: "회원 탈퇴",
+    authConsentText: "[필수] 만 14세 이상이며 이용약관 및 개인정보 수집·이용(국외 이전 포함)에 동의합니다:",
+    oauthConsentNote: "소셜 로그인으로 계속하면 만 14세 이상이며 아래 정책에 동의하는 것으로 간주됩니다:",
+    checkoutConsentText: "[필수] PayPal USD 1회성 크레딧 팩(자동 갱신 없음), 14일 이내 미사용 크레딧 환불 기준 및 아래 정책을 확인·동의합니다:",
+    toastAccountDeleted: "회원 탈퇴가 완료되었습니다. 계정 및 저장된 썸네일이 삭제되었습니다.",
     btnRequestRefund: "14일 환불 요청",
     statusPaid: "결제 완료 (테스트)",
     statusPending: "결제 대기",
@@ -949,6 +959,11 @@ const I18N = {
     accountNoOrders: "注文履歴はまだありません。",
     accountChangePlan: "プラン変更",
     btnLogout: "ログアウト",
+    btnDeleteAccount: "アカウント削除",
+    authConsentText: "【必須】14歳以上であり、利用規約およびプライバシーポリシー（国外移転を含む）に同意します：",
+    oauthConsentNote: "ソーシャルログインで続行すると、14歳以上であり以下に同意したものとみなされます：",
+    checkoutConsentText: "【必須】PayPal USD 1回払いパック（自動更新なし）、14日間未使用クレジット返金基準、および以下に同意します：",
+    toastAccountDeleted: "アカウントと保存済みサムネイルを削除しました。",
     btnRequestRefund: "14日間返金リクエスト",
     statusPaid: "決済完了（テスト）",
     statusPending: "決済待ち",
@@ -1126,6 +1141,11 @@ const I18N = {
     accountNoOrders: "Aún no hay pedidos.",
     accountChangePlan: "Cambiar plan",
     btnLogout: "Cerrar sesión",
+    btnDeleteAccount: "Eliminar cuenta",
+    authConsentText: "[Obligatorio] Confirmo ser mayor de 14 años y acepto los Términos y la Política de Privacidad (incluidas transferencias internacionales):",
+    oauthConsentNote: "Al continuar con inicio de sesión social, confirmas tener 14+ años y aceptas:",
+    checkoutConsentText: "[Obligatorio] Confirmo la compra única en USD por PayPal (sin renovación automática), el reembolso de 14 días para créditos no usados y acepto:",
+    toastAccountDeleted: "Tu cuenta y miniaturas guardadas fueron eliminadas.",
     btnRequestRefund: "Solicitar reembolso 14 días",
     statusPaid: "Pagado (Prueba)",
     statusPending: "Pendiente",
@@ -1948,7 +1968,10 @@ function orderStatusMeta(order) {
     return { cls: "refunded", text: isLiveOrder ? (state.lang === "ko" ? "환불 완료" : "Refunded") : dict.statusRefunded };
   }
   if (order.refundState === "requested") return { cls: "requested", text: dict.statusRefundRequested };
-  if (order.status === "paid" || order.status === "partially_refunded") {
+  if (order.status === "partially_refunded") {
+    return { cls: "refunded", text: state.lang === "ko" ? "부분 환불" : "Partially Refunded" };
+  }
+  if (order.status === "paid") {
     return { cls: "paid", text: isLiveOrder ? (state.lang === "ko" ? "결제 완료" : "Paid") : dict.statusPaid };
   }
   if (order.status === "canceled") return { cls: "", text: dict.statusCanceled };
@@ -2037,14 +2060,17 @@ const OAUTH_ICONS = {
 
 function renderOAuthButtons() {
   const box = $("cf-oauth-list");
+  const consentNote = $("cf-oauth-consent");
   if (!box) return;
   const dict = I18N[state.lang];
   if (!state.logins.length) {
     box.hidden = true;
     box.innerHTML = "";
+    if (consentNote) consentNote.hidden = true;
     return;
   }
   box.hidden = false;
+  if (consentNote) consentNote.hidden = false;
   const btns = state.logins
     .map((l) => {
       const icon = OAUTH_ICONS[l.id] || "";
@@ -2169,9 +2195,11 @@ function syncCheckoutModal() {
   const noteEl = $("cf-modal-note");
   if (noteEl && !state.testMode) {
     noteEl.textContent = state.lang === "ko"
-      ? "서버 검증 정가 · PayPal 공식 결제창으로 안전하게 이동합니다 (14일 환불 보장)."
-      : "Server-verified price · Redirects securely to PayPal Checkout (14-day refund guarantee).";
+      ? "서버 검증 정가 · PayPal 공식 결제창으로 안전하게 이동합니다 (14일 이내 미사용 크레딧 환불 기준 적용)."
+      : "Server-verified price · Redirects securely to PayPal Checkout (14-day refund on unused credits).";
   }
+  const chkConsent = $("cf-checkout-consent");
+  if (chkConsent) chkConsent.checked = false;
 
   if (state.user) {
     if (gate) gate.hidden = true;
@@ -2206,6 +2234,13 @@ function setAuthMode(mode) {
   if (pw) pw.setAttribute("autocomplete", state.authMode === "signup" ? "new-password" : "current-password");
   const hint = $("cf-auth-pw-hint");
   if (hint) hint.hidden = state.authMode !== "signup";
+  const consentWrap = $("cf-auth-consent-wrap");
+  const consentChk = $("cf-auth-consent");
+  if (consentWrap) consentWrap.hidden = state.authMode !== "signup";
+  if (consentChk) {
+    consentChk.required = state.authMode === "signup";
+    consentChk.checked = false;
+  }
   const errEl = $("cf-auth-error");
   if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
 }
@@ -2328,6 +2363,16 @@ async function handleAuthSubmit(e) {
   const errEl = $("cf-auth-error");
   const btn = $("cf-auth-submit");
   errEl.hidden = true;
+  if (state.authMode === "signup") {
+    const consentChk = $("cf-auth-consent");
+    if (consentChk && !consentChk.checked) {
+      errEl.textContent = state.lang === "ko"
+        ? "만 14세 이상 확인 및 이용약관·개인정보 처리방침에 동의해 주세요."
+        : "Please confirm you are 14+ and agree to the Terms and Privacy Policy.";
+      errEl.hidden = false;
+      return;
+    }
+  }
   btn.disabled = true;
 
   try {
@@ -2383,6 +2428,47 @@ async function handleLogout() {
   showToast(I18N[state.lang].toastLoggedOut);
 }
 
+async function handleDeleteAccount() {
+  if (!state.user || !state.csrf) return;
+  const ok = window.confirm(
+    state.lang === "ko"
+      ? "정말 회원 탈퇴하시겠습니까?\n계정 정보, 미사용 크레딧, 서버 보관 썸네일이 즉시 삭제되며 복구할 수 없습니다.\n(전자상거래법상 결제·환불 기록은 법정 기간 별도 보관)"
+      : "Are you sure you want to permanently delete your account?\nYour profile, remaining credits, and saved thumbnails will be deleted immediately and cannot be recovered.\n(Statutory order/refund records are retained as required by law.)"
+  );
+  if (!ok) return;
+  const btn = $("cf-delete-account-btn");
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch("/api/auth/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": state.csrf || "" },
+      body: JSON.stringify({ confirm: true })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      showToast(d.error || (state.lang === "ko" ? "회원 탈퇴 처리에 실패했습니다." : "Failed to delete account."));
+      return;
+    }
+    state.user = null;
+    state.csrf = null;
+    state.orders = [];
+    state.linkedLogins = [];
+    state.history = [];
+    try { localStorage.removeItem(FACE_VAULT_KEY); localStorage.removeItem(STYLE_VAULT_KEY); } catch {}
+    $("cf-account-modal").hidden = true;
+    renderAuthUI();
+    renderFaceVault();
+    renderQuickFaces();
+    renderStyleVault();
+    loadLibrary();
+    showToast(I18N[state.lang]?.toastAccountDeleted || "Account deleted.");
+  } catch (err) {
+    showToast(String(err?.message || err));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function handleCheckoutSubmit(e) {
   e.preventDefault();
   if (!state.user) {
@@ -2394,6 +2480,14 @@ async function handleCheckoutSubmit(e) {
   const errEl = $("cf-checkout-error");
   const btn = $("cf-modal-confirm");
   errEl.hidden = true;
+  const chkConsent = $("cf-checkout-consent");
+  if (chkConsent && !chkConsent.checked) {
+    errEl.textContent = state.lang === "ko"
+      ? "결제 조건, 14일 미사용 크레딧 환불 기준 및 이용약관에 동의해 주세요."
+      : "Please confirm the purchase terms, 14-day unused-credit refund policy, and Terms of Service.";
+    errEl.hidden = false;
+    return;
+  }
   btn.disabled = true;
 
   try {
@@ -2747,6 +2841,7 @@ function init() {
   $("cf-account-close-bg")?.addEventListener("click", () => { $("cf-account-modal").hidden = true; });
   $("cf-acct-upgrade-link")?.addEventListener("click", () => { $("cf-account-modal").hidden = true; });
   $("cf-logout-btn")?.addEventListener("click", handleLogout);
+  $("cf-delete-account-btn")?.addEventListener("click", handleDeleteAccount);
 
   // Close open modal on Escape
   document.addEventListener("keydown", (e) => {

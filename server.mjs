@@ -640,6 +640,30 @@ export async function startServer({
   const adminSecret = String(env.ADMIN_SECRET || "").trim();
   const supportEmail = String(env.SUPPORT_EMAIL || "clickframe.help@gmail.com").trim();
   const operatorName = String(env.OPERATOR_NAME || "ClickFrame AI Studio").trim();
+  const businessCeo = String(env.BUSINESS_CEO || "").trim();
+  const businessRegNo = String(env.BUSINESS_REG_NO || "").trim();
+  const ecommerceRegNo = String(env.ECOMMERCE_REG_NO || "").trim();
+  const businessAddress = String(env.BUSINESS_ADDRESS || "").trim();
+  const businessPhone = String(env.BUSINESS_PHONE || "").trim();
+  const cpoName = String(env.CPO_NAME || businessCeo || "").trim();
+  const cpoTitle = String(env.CPO_TITLE || "개인정보 보호책임자 (CPO)").trim();
+  const hostingProvider = String(env.HOSTING_PROVIDER || "Render Services, Inc.").trim();
+  const regDigits = businessRegNo.replace(/\D/g, "");
+  const ftcLinkHtml = regDigits.length === 10
+    ? ` (<a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${regDigits}" target="_blank" rel="noopener" style="text-decoration:underline;">사업자정보확인</a>)`
+    : "";
+  const footerBizHtml = [
+    `<span><strong>상호</strong> ${esc(operatorName)}</span>`,
+    businessCeo ? `<span><strong>대표자</strong> ${esc(businessCeo)}</span>` : "",
+    businessRegNo ? `<span><strong>사업자등록번호</strong> ${esc(businessRegNo)}${ftcLinkHtml}</span>` : "",
+    ecommerceRegNo ? `<span><strong>통신판매업 신고번호</strong> ${esc(ecommerceRegNo)}</span>` : "",
+    businessAddress ? `<span><strong>주소</strong> ${esc(businessAddress)}</span>` : "",
+    businessPhone ? `<span><strong>전화</strong> ${esc(businessPhone)}</span>` : "",
+    `<span><strong>이메일</strong> <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a></span>`,
+    `<span><strong>호스팅</strong> ${esc(hostingProvider)}</span>`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const VERIFIED_OAUTH_PROVIDERS = new Set(["google", "kakao", "naver"]);
   const hasAdminSecret = (req) => {
     if (adminSecret.length < 16) return false;
@@ -1337,6 +1361,40 @@ export async function startServer({
         }
         const expiredCookie = await auth.logOut(req);
         return sendJson(res, 200, { ok: true }, { "Set-Cookie": expiredCookie });
+      }
+
+      if (pathname === "/api/auth/delete-account" && method === "POST") {
+        const cur = await auth.current(req);
+        if (!cur) return sendJson(res, 401, { ok: false, error: "로그인이 필요합니다." });
+        const body = parseBody(await readBody(req, 16_000), req.headers["content-type"]);
+        if (!verifyCsrf(req, cur.session, body)) {
+          return sendJson(res, 403, { ok: false, error: "보안 토큰(CSRF)이 유효하지 않습니다." });
+        }
+        const uid = cur.user.id;
+        const ownerKey = `user:${uid}`;
+        // Delete user's library items (+ local files), collections, brand kits, style DNA, OAuth identities & sessions
+        const libRows = await store.find("library", "owner", ownerKey);
+        for (const rec of libRows) {
+          await store.del("library", rec.id);
+          if (rec.fileName) {
+            const p = path.join(libraryDir, path.basename(rec.fileName));
+            if (fs.existsSync(p)) {
+              try { fs.unlinkSync(p); } catch {}
+            }
+          }
+        }
+        for (const table of ["collections", "brand_kits", "style_dna"]) {
+          const rows = await store.find(table, "owner", ownerKey);
+          for (const row of rows) await store.del(table, row.id);
+        }
+        const idents = await store.find("identities", "user", uid);
+        for (const idRec of idents) await store.del("identities", idRec.id);
+        const sessRows = await store.find("sessions", "user", uid);
+        for (const sRec of sessRows) await store.del("sessions", sRec.id);
+        // Note: order records (if any) are retained separately per statutory e-commerce retention (5 years)
+        await store.del("users", uid);
+        const expiredCookie = await auth.logOut(req);
+        return sendJson(res, 200, { ok: true, deleted: true }, { "Set-Cookie": expiredCookie });
       }
 
       // ---------- OAUTH (KAKAO / NAVER / GOOGLE) ----------
@@ -2573,6 +2631,15 @@ export async function startServer({
           .replace(/(content=")\.\/sample-ai\.jpg(")/gi, `$1${esc(base)}/sample-ai.jpg$2`)
           .replace(/__SUPPORT_EMAIL__/g, esc(supportEmail))
           .replace(/__OPERATOR_NAME__/g, esc(operatorName))
+          .replace(/__BUSINESS_CEO__/g, esc(businessCeo || "대표자 정보 등록 예정 (이메일 문의)"))
+          .replace(/__BUSINESS_REG_NO__/g, esc(businessRegNo || "등록 예정 (이메일 문의)") + ftcLinkHtml)
+          .replace(/__ECOMMERCE_REG_NO__/g, esc(ecommerceRegNo || "신고·등록 예정 (이메일 문의)"))
+          .replace(/__BUSINESS_ADDRESS__/g, esc(businessAddress || "대한민국 (상세 주소 등록 예정 · 이메일 문의)"))
+          .replace(/__BUSINESS_PHONE__/g, esc(businessPhone || "이메일 고객센터 운영"))
+          .replace(/__CPO_NAME__/g, esc(cpoName || "운영 책임자 (이메일 문의)"))
+          .replace(/__CPO_TITLE__/g, esc(cpoTitle))
+          .replace(/__HOSTING_PROVIDER__/g, esc(hostingProvider))
+          .replace(/__FOOTER_BIZ_HTML__/g, footerBizHtml)
           .replace(/__BILLING_TERMS_KO__/g, esc(billingTermsKo))
           .replace(/__BILLING_TERMS_EN__/g, esc(billingTermsEn));
         res.writeHead(200, {

@@ -56,3 +56,15 @@ services:
         value: clickframe.help@gmail.com
       - key: OPERATOR_NAME
         value: ClickFrame AI Studio
+      - key: BUSINESS_CEO
+        sync: false
+      - key: BUSINESS_REG_NO
+        sync: false
+      - key: ECOMMERCE_REG_NO
+        sync: false
+      - key: BUSINESS_ADDRESS
+        sync: false
+      - key: BUSINESS_PHONE
+        sync: false
+      - key: CPO_NAME
+        sync: false
