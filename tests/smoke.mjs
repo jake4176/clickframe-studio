@@ -836,7 +836,10 @@ try {
       assert.ok(!rawIndexHtml.includes("onrender.com"), "Static index.html must not hardcode onrender.com");
       const rHome = await fetch(sProd.url + "/");
       const homeHtml = await rHome.text();
-      assert.ok(homeHtml.includes(`${prodUrl}/sample-ai.jpg`), "og:image must be dynamically rewritten to absolute URL");
+      assert.ok(homeHtml.includes(`${prodUrl}/og-cover.jpg`), "og:image must be dynamically rewritten to absolute URL");
+      assert.ok(homeHtml.includes(`rel="alternate" hreflang="ko" href="${prodUrl}/?lang=ko"`), "hreflang alternates must be injected per live host");
+      assert.ok(homeHtml.includes(`${prodUrl}/logo-1024.png`), "JSON-LD Organization logo must use the live host");
+      assert.ok(homeHtml.includes('src="./lang-init.js"'), "first-paint language bootstrap must be present");
       assert.ok(homeHtml.includes(`rel="canonical" href="${prodUrl}/"`), "canonical must be dynamically rewritten to absolute URL");
       assert.ok(rHome.headers.get("content-security-policy")?.includes("script-src 'self'"));
       assert.ok(rHome.headers.get("strict-transport-security")?.includes("max-age="));
@@ -1159,6 +1162,102 @@ try {
       });
       assert.equal(rLoginDeleted.status, 401, "Deleted account must no longer be able to log in");
       ok("PayPal live checkout, statutory /terms & /privacy, clean footer, consent UI & self-service account deletion work end-to-end");
+
+      // 19. Growth & SEO upgrade: Accept-Language, ?lang=xx canonical, JSON-LD, promo codes, referrals (+2/+5) & admin credit grant
+      const rEn = await fetch(sPp.url + "/", { headers: { "Accept-Language": "en-US,en;q=0.9" } });
+      assert.match(rEn.headers.get("vary") || "", /Accept-Language/i);
+      const enHtml = await rEn.text();
+      assert.match(enHtml, /<html lang="en"/);
+      assert.equal((enHtml.match(/rel="alternate" hreflang=/g) || []).length, 13);
+      assert.match(enHtml, /application\/ld\+json/);
+      const rJa = await fetch(sPp.url + "/?lang=ja", { headers: { "Accept-Language": "en-US" } });
+      const jaHtml = await rJa.text();
+      assert.match(jaHtml, /<html lang="ja"/);
+      assert.ok(jaHtml.includes('rel="canonical" href="https://clickframe-studio.onrender.com/?lang=ja"'));
+      const rRobots = await (await fetch(sPp.url + "/robots.txt")).text();
+      assert.ok(rRobots.includes("Disallow: /api/") && rRobots.includes("Disallow: /auth/"));
+
+      const grTmp = fs.mkdtempSync(path.join(os.tmpdir(), "cf-gr-"));
+      const sGr = await runServer({
+        dir: ROOT,
+        dataDir: grTmp,
+        env: { DB: "json", ADMIN_SECRET: "super-secret-admin-key-123456", TRUST_PROXY: "1" },
+        port: 0,
+        log: () => {},
+      });
+      try {
+        const RefA = makeClient(sGr.url);
+        const rA = await RefA.req("/api/auth/signup", {
+          method: "POST",
+          headers: { "x-forwarded-for": "203.0.113.10" },
+          json: { email: "referrer@example.com", password: "strongpassword123" },
+        });
+        assert.equal(rA.status, 201);
+        const refCode = rA.data.user.refCode;
+        assert.match(refCode, /^[A-Z0-9]{8}$/);
+
+        // Admin creates promo code LAUNCH10 (maxUses: 1, credits: 10)
+        const rMkPromo = await RefA.req("/api/admin/promo", {
+          method: "POST",
+          headers: { "x-admin-secret": "super-secret-admin-key-123456", "x-forwarded-for": "203.0.113.10" },
+          json: { code: "launch-10", credits: 10, maxUses: 1, note: "launch test" },
+        });
+        assert.equal(rMkPromo.status, 201);
+        assert.equal(rMkPromo.data.promo.code, "LAUNCH-10");
+
+        // Referred friend signs up from another IP with refCode -> gets 3 + 2 = 5 credits, referrer gets +5 (3 + 5 = 8)
+        const RefB = makeClient(sGr.url);
+        const rB = await RefB.req("/api/auth/signup", {
+          method: "POST",
+          headers: { "x-forwarded-for": "203.0.113.20" },
+          json: { email: "friend@example.com", password: "strongpassword123", ref: refCode.toLowerCase() },
+        });
+        assert.equal(rB.status, 201);
+        assert.equal(rB.data.user.credits, 5, "Referred user gets 3 free + 2 referral bonus credits");
+        assert.equal(rB.data.referralBonus, 2);
+
+        const rMeA = await RefA.req("/api/me", { headers: { "x-forwarded-for": "203.0.113.10" } });
+        assert.equal(rMeA.data.user.credits, 8, "Referrer gets +5 bonus credits");
+        assert.equal(rMeA.data.referral.invited, 1);
+        assert.equal(rMeA.data.referral.earnedCredits, 5);
+
+        // Friend redeems promo code LAUNCH-10 -> 5 + 10 = 15 credits; second attempt returns 409
+        const rRedeem1 = await RefB.req("/api/promo/redeem", {
+          method: "POST",
+          headers: { "x-csrf-token": rB.data.csrf, "x-forwarded-for": "203.0.113.20" },
+          json: { code: " launch-10 " },
+        });
+        assert.equal(rRedeem1.status, 200);
+        assert.equal(rRedeem1.data.credits, 15);
+        const rRedeem2 = await RefB.req("/api/promo/redeem", {
+          method: "POST",
+          headers: { "x-csrf-token": rB.data.csrf, "x-forwarded-for": "203.0.113.20" },
+          json: { code: "LAUNCH-10" },
+        });
+        assert.equal(rRedeem2.status, 409);
+
+        // Referrer trying to redeem exhausted maxUses=1 promo code gets 409 USED_UP
+        const rRedeemExhausted = await RefA.req("/api/promo/redeem", {
+          method: "POST",
+          headers: { "x-csrf-token": rMeA.data.csrf, "x-forwarded-for": "203.0.113.10" },
+          json: { code: "LAUNCH-10" },
+        });
+        assert.equal(rRedeemExhausted.status, 409);
+        assert.equal(rRedeemExhausted.data.code, "USED_UP");
+
+        // Manual admin credit grant works
+        const rGrant = await RefA.req("/api/admin/credits/grant", {
+          method: "POST",
+          headers: { "x-admin-secret": "super-secret-admin-key-123456", "x-forwarded-for": "203.0.113.10" },
+          json: { email: "friend@example.com", credits: 7, reason: "creator outreach" },
+        });
+        assert.equal(rGrant.status, 200);
+        assert.equal(rGrant.data.credits, 22);
+        ok("SEO (Accept-Language, hreflang, JSON-LD, robots) + promo redeem + referral (+2/+5) + admin credit grant work end-to-end");
+      } finally {
+        await sGr.close();
+        fs.rmSync(grTmp, { recursive: true, force: true });
+      }
     } finally {
       await sPp.close();
       fs.rmSync(ppTmp, { recursive: true, force: true });

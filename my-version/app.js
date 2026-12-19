@@ -38,6 +38,22 @@ const I18N = {
     btnDownload: "Download HD PNG",
     btnTestDraft: "↑ Test My Draft",
     btnCopyPrompt: "Copy Prompt",
+    btnShare: "Share",
+    shareText: "I just made a YouTube thumbnail with ClickFrame AI Studio — try it free:",
+    toastShareCopied: "Share link copied!",
+    toastPngSaved: "✅ HD PNG saved",
+    toastWatermarkNote: "Free plan export includes a small ClickFrame badge",
+    promoLabel: "Have a promo code?",
+    promoApply: "Apply Code",
+    promoNeedLogin: "Log in first to apply a promo code.",
+    toastPromoOk: "🎉 +{n} AI credits added!",
+    promoNotFound: "Invalid or expired promo code.",
+    promoUsedUp: "This promo code has reached its usage limit.",
+    promoAlready: "You have already redeemed this code.",
+    referralTitle: "Invite friends · Earn credits",
+    referralHint: "Share your link — a friend who signs up gets +2 credits, and you get +5 credits.",
+    btnCopyLink: "Copy Link",
+    referralStats: "Friends joined: {n} · Credits earned: {c}",
     btnSafeZone: "⏱ Safe-Zone",
     btnSquint168: "👁 168px Check",
     squintLabel: "True 168px Mobile Feed Scale",
@@ -436,6 +452,22 @@ const I18N = {
     btnDownload: "HD PNG 저장",
     btnTestDraft: "↑ 내 썸네일 테스트",
     btnCopyPrompt: "프롬프트 복사",
+    btnShare: "공유",
+    shareText: "ClickFrame AI Studio로 유튜브 썸네일 만들어봤는데 좋아요 — 무료로 써보세요:",
+    toastShareCopied: "공유 링크를 복사했습니다!",
+    toastPngSaved: "✅ HD PNG 저장을 시작했습니다!",
+    toastWatermarkNote: "무료 플랜 저장본에는 작은 ClickFrame 배지가 포함됩니다",
+    promoLabel: "프로모 코드가 있으신가요?",
+    promoApply: "코드 등록",
+    promoNeedLogin: "프로모 코드는 로그인 후 등록할 수 있어요.",
+    toastPromoOk: "🎉 AI 크레딧 +{n}개가 추가되었습니다!",
+    promoNotFound: "존재하지 않거나 종료된 프로모 코드입니다.",
+    promoUsedUp: "프로모 코드 사용 한도가 모두 소진되었습니다.",
+    promoAlready: "이미 사용한 프로모 코드입니다.",
+    referralTitle: "친구 초대 · 크레딧 적립",
+    referralHint: "내 링크를 공유하세요 — 친구가 가입하면 친구 +2크레딧, 나는 +5크레딧을 받습니다.",
+    btnCopyLink: "링크 복사",
+    referralStats: "초대한 친구 {n}명 · 적립 크레딧 {c} cr",
     btnSafeZone: "⏱ 안전구역",
     btnSquint168: "👁 168px 모바일 축소",
     squintLabel: "실제 스마트폰 피드 168px 축소 테스트",
@@ -1271,6 +1303,7 @@ const state = {
   linkedLogins: [],
   authMode: "login",
   pendingCheckoutTier: null,
+  referral: null,
   utm: { source: "direct", campaign: "" }
 };
 
@@ -1286,6 +1319,23 @@ function captureUtm() {
   try {
     const q = new URLSearchParams(location.search);
     state.utm = { source: q.get("utm_source") || "direct", campaign: q.get("utm_campaign") || "" };
+  } catch {}
+}
+
+/* Referral link capture: /?ref=XXXX (stored until sign-up, then sent to /api/auth/signup) */
+function readStoredRef() {
+  try {
+    const v = localStorage.getItem("cf_ref") || "";
+    return /^[A-Z0-9]{4,16}$/.test(v) ? v : "";
+  } catch {
+    return "";
+  }
+}
+function captureRef() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const ref = String(q.get("ref") || "").trim().toUpperCase();
+    if (/^[A-Z0-9]{4,16}$/.test(ref)) localStorage.setItem("cf_ref", ref);
   } catch {}
 }
 
@@ -1926,6 +1976,14 @@ function applyLanguage(lang) {
   state.lang = lang;
   document.documentElement.lang = lang;
   try { localStorage.setItem("cf_lang", lang); } catch {}
+  // Keep ?lang= in the address bar in sync when the page was opened with ?lang= (hreflang / shared links)
+  try {
+    if (window.__CF_LANG_FROM_URL__ || new URLSearchParams(location.search).has("lang")) {
+      const u = new URL(location.href);
+      u.searchParams.set("lang", lang);
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    }
+  } catch {}
   state.currency = LANG_CURRENCY[lang] || "USD";
   if ($("cf-currency")) $("cf-currency").value = state.currency;
   if ($("cf-lang-select")) $("cf-lang-select").value = lang;
@@ -2047,6 +2105,8 @@ function renderAuthUI() {
   }
 
   renderOAuthButtons();
+  const promoForm = $("cf-promo-form");
+  if (promoForm) promoForm.hidden = !state.user;
   renderAccountModal();
   syncSidebarStats();
   if (!$("cf-modal")?.hidden) syncCheckoutModal();
@@ -2079,6 +2139,9 @@ function renderOAuthButtons() {
     })
     .join("");
   box.innerHTML = `${btns}<div class="cf-oauth-divider"><span>${escapeHtml(dict.oauthDivider || "or continue with email")}</span></div>`;
+  // Carry a pending referral code through OAuth sign-up
+  const refVal = readStoredRef();
+  if (refVal) box.querySelectorAll('a[href^="/auth/"]').forEach((a) => { a.href = `${a.getAttribute("href")}?ref=${encodeURIComponent(refVal)}`; });
 }
 
 function renderProviderChips() {
@@ -2276,6 +2339,24 @@ function renderAccountModal() {
       : (state.lang === "ko" ? "🔒 PayPal 실결제" : "🔒 Live PayPal");
   }
 
+  // Referral box: personal invite link from /api/me -> referral.code
+  const refBox = $("cf-referral-box");
+  if (refBox) {
+    const ref = state.referral || {};
+    const code = ref.code || state.user.refCode || "";
+    refBox.hidden = !code;
+    if (code) {
+      const linkInput = $("cf-ref-link");
+      if (linkInput) linkInput.value = `${location.origin}/?ref=${encodeURIComponent(code)}`;
+      const stats = $("cf-ref-stats");
+      if (stats) {
+        stats.textContent = (dict.referralStats || "Friends joined: {n} · Credits earned: {c}")
+          .replace("{n}", String(ref.invited || 0))
+          .replace("{c}", String(ref.earnedCredits || 0));
+      }
+    }
+  }
+
   const loginsSec = $("cf-account-logins");
   const loginsList = $("cf-account-logins-list");
   if (loginsSec && loginsList) {
@@ -2335,6 +2416,7 @@ async function loadSession() {
       state.csrf = d.csrf || null;
       state.orders = Array.isArray(d.orders) ? d.orders : [];
       state.linkedLogins = Array.isArray(d.linkedLogins) ? d.linkedLogins : [];
+      state.referral = d.referral || null;
       state.billingEnabled = d.billingEnabled !== false;
       state.testMode = d.testMode !== false;
       state.providers = Array.isArray(d.providers) ? d.providers : [];
@@ -2380,7 +2462,7 @@ async function handleAuthSubmit(e) {
     const r = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, ref: state.authMode === "signup" ? readStoredRef() : undefined })
     });
     const d = await r.json();
     if (!r.ok || !d.ok) {
@@ -2391,10 +2473,12 @@ async function handleAuthSubmit(e) {
     state.user = d.user;
     state.csrf = d.csrf;
     state.orders = Array.isArray(d.orders) ? d.orders : [];
+    if (state.authMode === "signup") { try { localStorage.removeItem("cf_ref"); } catch {} }
     $("cf-auth-password").value = "";
     $("cf-auth-modal").hidden = true;
     renderAuthUI();
     loadLibrary();
+    loadSession();
     const dict = I18N[state.lang];
     showToast((state.authMode === "signup" ? dict.toastSignedUp : dict.toastLoggedIn).replace("{email}", d.user.email || ""));
 
@@ -2611,6 +2695,7 @@ function applyStarter(key) {
 /* ---------- INIT ---------- */
 function init() {
   captureUtm();
+  captureRef();
   if (new URLSearchParams(location.search).get("admin") === "1") $("cf-admin-drawer").hidden = false;
 
   $("cf-lang-select")?.addEventListener("change", (e) => applyLanguage(e.target.value));
@@ -2704,6 +2789,73 @@ function init() {
     } catch {
       showToast(I18N[state.lang].toastPromptCopied);
     }
+  });
+
+  // Share button (Web Share on mobile / copy link on desktop) — adds UTM + the user's referral code
+  $("cf-share-btn")?.addEventListener("click", async () => {
+    const dict = I18N[state.lang] || I18N.en;
+    const params = new URLSearchParams({ utm_source: "share", utm_medium: "social", utm_campaign: "creator_share" });
+    const refCode = state.referral?.code || state.user?.refCode;
+    if (refCode) params.set("ref", refCode);
+    const shareUrl = `${location.origin}/?${params.toString()}`;
+    const shareText = dict.shareText || "I just made a YouTube thumbnail with ClickFrame AI Studio — try it free:";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "ClickFrame AI Studio", text: shareText, url: shareUrl });
+        trackEvent("share_click", { via: "webshare" });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+    try { await navigator.clipboard.writeText(shareUrl); } catch {}
+    showToast(dict.toastShareCopied || "Share link copied!");
+    trackEvent("share_click", { via: "copy" });
+  });
+
+  // Promo code redeem (login required; server verifies CSRF + per-user single redemption)
+  $("cf-promo-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const dict = I18N[state.lang] || I18N.en;
+    const msg = $("cf-promo-msg");
+    const code = ($("cf-promo-code").value || "").trim().toUpperCase();
+    if (!code) return;
+    const setMsg = (t) => { if (msg) msg.textContent = t; };
+    if (!state.user) {
+      setMsg(dict.promoNeedLogin || "Log in first to apply a promo code.");
+      openAuthModal("login");
+      return;
+    }
+    try {
+      const r = await fetch("/api/promo/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": state.csrf || "" },
+        body: JSON.stringify({ code })
+      });
+      const d = await r.json();
+      if (r.ok && d.ok) {
+        state.user.credits = d.credits;
+        $("cf-promo-code").value = "";
+        setMsg((dict.toastPromoOk || "🎉 +{n} AI credits added!").replace("{n}", String(d.granted)));
+        renderAuthUI();
+        trackEvent("promo_redeem", { granted: d.granted });
+        return;
+      }
+      const map = { NOT_FOUND: dict.promoNotFound, USED_UP: dict.promoUsedUp, ALREADY_REDEEMED: dict.promoAlready, LOGIN_REQUIRED: dict.promoNeedLogin };
+      setMsg(map[d.code] || d.error || dict.promoNotFound || "Invalid promo code");
+    } catch {
+      setMsg(dict.promoNotFound || "Invalid promo code");
+    }
+  });
+
+  // Referral link copy
+  $("cf-ref-copy")?.addEventListener("click", async () => {
+    const dict = I18N[state.lang] || I18N.en;
+    const val = ($("cf-ref-link")?.value || "").trim();
+    if (!val) return;
+    try { await navigator.clipboard.writeText(val); } catch {}
+    showToast(dict.toastShareCopied || "Link copied!");
+    trackEvent("referral_copy");
   });
 
   // Safe-Zone & 168px Mobile Squint Inspection Toggles
@@ -2863,8 +3015,11 @@ function init() {
   });
 
   const savedLang = (() => { try { return localStorage.getItem("cf_lang"); } catch { return null; } })();
+  const bootLang = window.__CF_INITIAL_LANG__ && I18N[window.__CF_INITIAL_LANG__]
+    ? window.__CF_INITIAL_LANG__
+    : (savedLang && I18N[savedLang] ? savedLang : "ko");
   initStudioPro();
-  applyLanguage(savedLang && I18N[savedLang] ? savedLang : "ko");
+  applyLanguage(bootLang);
   state.history = [];
   state.activeImage = null;
   $("cf-empty-state").hidden = false;
@@ -2957,6 +3112,34 @@ function downloadImageAsPng(srcUrl, filename, ratio = "") {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      // Viral loop: free-plan exports carry a small "Made with ClickFrame AI" badge; paid plans export clean.
+      const isPaidPlan = Boolean(state.user && String(state.user.plan || "free").toLowerCase() !== "free");
+      if (!isPaidPlan) {
+        const pad = Math.round(targetW * 0.02);
+        const fs = Math.max(14, Math.round(targetW * 0.021));
+        ctx.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const label = "Made with ClickFrame AI";
+        const tw = Math.ceil(ctx.measureText(label).width);
+        const bh = Math.round(fs * 1.9);
+        const bw = tw + bh + Math.round(fs * 0.5);
+        const bx = targetW - bw - pad;
+        const by = targetH - bh - pad;
+        const rad = bh / 2;
+        ctx.save();
+        ctx.fillStyle = "rgba(8, 12, 24, 0.72)";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, rad);
+        else ctx.rect(bx, by, bw, bh);
+        ctx.fill();
+        ctx.fillStyle = "#F5A623";
+        ctx.beginPath();
+        ctx.arc(bx + bh / 2, by + bh / 2, bh * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, bx + bh + Math.round(fs * 0.1), by + bh / 2 + 1);
+        ctx.restore();
+      }
       c.toBlob((blob) => {
         if (!blob) { showToast("PNG 변환에 실패했습니다."); return; }
         const url = URL.createObjectURL(blob);
@@ -2967,7 +3150,8 @@ function downloadImageAsPng(srcUrl, filename, ratio = "") {
         a.click();
         preserveScroll();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
-        showToast(`${dict.toastPngSaved || "✅ HD PNG 저장을 시작했습니다!"} (${targetW}×${targetH} PNG)`);
+        const wmNote = isPaidPlan ? "" : ` · ${dict.toastWatermarkNote || "Free plan export includes a small ClickFrame badge"}`;
+        showToast(`${dict.toastPngSaved || "✅ HD PNG 저장을 시작했습니다!"} (${targetW}×${targetH} PNG)${wmNote}`);
       }, "image/png");
     } catch {
       showToast("이미지 저장에 실패했습니다.");

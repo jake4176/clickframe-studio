@@ -59,6 +59,35 @@ const EXPRESSION_DIRECTIONS = {
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Languages the Studio UI ships (must match my-version/app.js + i18n-extra.js and index.html <select id="cf-lang-select">)
+const SUPPORTED_LANGS = ["ko", "en", "ja", "zh", "zh-TW", "es", "pt", "fr", "de", "hi", "id", "vi"];
+function normalizeLang(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const low = s.toLowerCase();
+  if (["zh-tw", "zh-hk", "zh-mo", "zh-hant"].includes(low)) return "zh-TW";
+  if (["zh", "zh-cn", "zh-sg", "zh-hans"].includes(low)) return "zh";
+  const base = low.split("-")[0];
+  for (const code of SUPPORTED_LANGS) {
+    const c = code.toLowerCase();
+    if (c === low || c === base) return code;
+  }
+  return "";
+}
+// ?lang=xx wins; otherwise the browser's Accept-Language; English when neither matches.
+function pickRequestLang(req, urlObj) {
+  const q = normalizeLang(urlObj.searchParams.get("lang"));
+  if (q) return { lang: q, fromQuery: true };
+  const al = String(req.headers["accept-language"] || "");
+  for (const part of al.split(",")) {
+    const tag = part.split(";")[0].trim();
+    const n = normalizeLang(tag);
+    if (n) return { lang: n, fromQuery: false };
+  }
+  return { lang: "en", fromQuery: false };
+}
+const normalizePromoCode = (x) => String(x || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24);
+
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
 
 function formatMoney(amount, currency) {
@@ -682,6 +711,58 @@ export async function startServer({
     return true;
   };
 
+  /* ---------- GROWTH: referral codes, promo codes, admin credit grants ---------- */
+  const genRefCode = () => crypto.randomBytes(4).toString("hex").toUpperCase(); // 8 chars, easy to type/share
+  async function ensureRefCode(user) {
+    if (user && /^[A-Z0-9]{4,16}$/.test(String(user.refCode || ""))) return user;
+    const next = { ...user, refCode: genRefCode() };
+    await store.put("users", next.id, next);
+    return next;
+  }
+  // Called right after a new account is created. Gives the new user +2 and the referrer +5 credits (env-tunable).
+  // Gracefully degrades if app_referrals migration (002) has not been executed yet in Supabase so signup never 500s.
+  async function applyReferral(newUser, rawRef) {
+    try {
+      const code = normalizePromoCode(rawRef);
+      if (!code || code.length < 4) return { applied: false };
+      const rows = await store.find("users", "refCode", code);
+      const referrer = rows.find((u) => u && u.id !== newUser.id);
+      if (!referrer) return { applied: false };
+      if (await store.get("referrals", newUser.id)) return { applied: false };
+      const newUserBonus = Math.max(0, Math.round(Number(env.REFERRAL_NEW_USER_CREDITS || 2)));
+      const referrerBonus = Math.max(0, Math.round(Number(env.REFERRAL_REFERRER_CREDITS || 5)));
+      const cap = Math.max(0, Math.round(Number(env.REFERRAL_MAX_PER_USER || 50)));
+      const existingRefs = await store.find("referrals", "referrer", referrer.id);
+      const giveReferrer = existingRefs.length < cap ? referrerBonus : 0;
+      await store.put("referrals", newUser.id, {
+        id: newUser.id,
+        referrer: referrer.id,
+        referrerCode: code,
+        referred: newUser.id,
+        referredEmail: newUser.email || null,
+        newUserBonus,
+        referrerBonus: giveReferrer,
+        at: new Date().toISOString(),
+      });
+      if (giveReferrer > 0) {
+        const freshRef = (await store.get("users", referrer.id)) || referrer;
+        await store.put("users", freshRef.id, { ...freshRef, credits: Math.max(0, Number(freshRef.credits) || 0) + giveReferrer });
+      }
+      return { applied: true, newUserBonus, referrerBonus: giveReferrer };
+    } catch {
+      return { applied: false };
+    }
+  }
+  async function referralSummary(user) {
+    try {
+      const rows = await store.find("referrals", "referrer", user.id);
+      const earned = rows.reduce((sum, r) => sum + (Number(r.referrerBonus) || 0), 0);
+      return { code: user.refCode || null, invited: rows.length, earnedCredits: earned };
+    } catch {
+      return { code: user.refCode || null, invited: 0, earnedCredits: 0 };
+    }
+  }
+
   const envPath = path.join(dir, ".env");
   function saveGeminiKeyToEnv(newKey) {
     const clean = String(newKey || "").trim();
@@ -711,6 +792,11 @@ export async function startServer({
     String(env.PAYPAL_ENV || "").toLowerCase() === "live" &&
     String(env.PAYMENTS_LIVE || "") === "1";
   const isTestMode = !liveBillingActive;
+  if (liveBillingActive && (!businessCeo || !businessRegNo || !ecommerceRegNo || !businessAddress)) {
+    notes.push(
+      "LIVE billing is on, but BUSINESS_CEO / BUSINESS_REG_NO / ECOMMERCE_REG_NO / BUSINESS_ADDRESS are empty — /terms 제1조 and the footer will show '등록 예정'."
+    );
+  }
 
   const baseHeaders = {
     "X-Content-Type-Options": "nosniff",
@@ -756,6 +842,7 @@ export async function startServer({
       billing: u.billing || null,
       credits: typeof u.credits === "number" ? u.credits : 3,
       usedCredits: typeof u.usedCredits === "number" ? u.usedCredits : 0,
+      refCode: u.refCode || null,
       created: u.created,
       isAdmin: isAdmin(u),
     };
@@ -1062,6 +1149,123 @@ export async function startServer({
         return sendJson(res, 200, { ok: true, count: rows.length, items: rows });
       }
 
+      // ---------- GROWTH ENDPOINTS: PROMO CODES, REFERRALS & ADMIN CREDIT GRANTS ----------
+      // POST /api/promo/redeem  { code }  — logged-in user only, one redemption per user per code
+      if (pathname === "/api/promo/redeem" && method === "POST") {
+        if (!checkIpRateLimit(ipKey, "promo", 12)) {
+          return sendJson(res, 429, { ok: false, code: "RATE_LIMITED", error: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요." });
+        }
+        const cur = await auth.current(req);
+        if (!cur) return sendJson(res, 401, { ok: false, code: "LOGIN_REQUIRED", error: "로그인 후 프로모 코드를 사용할 수 있습니다." });
+        const body = parseBody(await readBody(req, 16_000), req.headers["content-type"]);
+        if (!verifyCsrf(req, cur.session, body)) {
+          return sendJson(res, 403, { ok: false, code: "CSRF", error: "Invalid CSRF token" });
+        }
+        const code = normalizePromoCode(body.code);
+        if (code.length < 3) return sendJson(res, 400, { ok: false, code: "INVALID_CODE", error: "프로모 코드를 확인해 주세요." });
+        let promo = null;
+        try {
+          promo = await store.get("promo_codes", code);
+        } catch (err) {
+          if (/PGRST205|app_promo_codes/i.test(String(err?.message || err))) {
+            return sendJson(res, 503, { ok: false, code: "PROMO_UNAVAILABLE", error: "프로모 코드 DB 테이블 준비 중입니다. 잠시 후 다시 시도해 주세요." });
+          }
+          throw err;
+        }
+        if (!promo || promo.active === false) {
+          return sendJson(res, 404, { ok: false, code: "NOT_FOUND", error: "존재하지 않거나 종료된 프로모 코드입니다." });
+        }
+        if (promo.expiresAt && Date.parse(promo.expiresAt) < Date.now()) {
+          return sendJson(res, 410, { ok: false, code: "EXPIRED", error: "기간이 만료된 프로모 코드입니다." });
+        }
+        if (typeof promo.maxUses === "number" && promo.maxUses > 0 && (promo.used || 0) >= promo.maxUses) {
+          return sendJson(res, 409, { ok: false, code: "USED_UP", error: "프로모 코드 사용 한도가 모두 소진되었습니다." });
+        }
+        const redemptionId = sha(`${code}:${cur.user.id}`);
+        if (await store.get("promo_redemptions", redemptionId)) {
+          return sendJson(res, 409, { ok: false, code: "ALREADY_REDEEMED", error: "이미 사용한 프로모 코드입니다." });
+        }
+        const granted = Math.max(0, Math.min(100000, Math.round(Number(promo.credits) || 0)));
+        if (!granted) return sendJson(res, 500, { ok: false, error: "프로모 코드 설정 오류입니다." });
+        const fresh = (await store.get("users", cur.user.id)) || cur.user;
+        const nextCredits = Math.max(0, Number(fresh.credits) || 0) + granted;
+        await store.put("users", fresh.id, { ...fresh, credits: nextCredits });
+        await store.put("promo_redemptions", redemptionId, { promo: code, user: fresh.id, email: fresh.email || null, credits: granted, at: new Date().toISOString() });
+        await store.put("promo_codes", code, { ...promo, used: (promo.used || 0) + 1, updatedAt: new Date().toISOString() });
+        return sendJson(res, 200, { ok: true, granted, credits: nextCredits });
+      }
+
+      // GET/POST /api/admin/promo — create (or list) influencer/launch promo codes (ADMIN_SECRET or admin account)
+      if (pathname === "/api/admin/promo" && (method === "GET" || method === "POST")) {
+        if (!hasAdminSecret(req)) {
+          const cur = await auth.current(req);
+          if (!cur) return sendJson(res, 401, { ok: false, error: "로그인이 필요합니다." });
+          if (!isAdmin(cur.user)) return sendJson(res, 403, { ok: false, error: "관리자 권한이 필요합니다." });
+        }
+        if (method === "GET") {
+          const rows = await store.list("promo_codes", 200);
+          return sendJson(res, 200, { ok: true, count: rows.length, items: rows });
+        }
+        const body = parseBody(await readBody(req, 16_000), req.headers["content-type"]);
+        let code = normalizePromoCode(body.code);
+        if (!code) {
+          const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+          code = "CF" + Array.from({ length: 6 }, () => alphabet[crypto.randomInt(0, alphabet.length)]).join("");
+        }
+        if (code.length < 3) return sendJson(res, 400, { ok: false, error: "invalid code" });
+        if (await store.get("promo_codes", code)) return sendJson(res, 409, { ok: false, error: "이미 존재하는 코드입니다." });
+        const credits = Math.round(Number(body.credits) || 0);
+        if (!Number.isFinite(credits) || credits < 1 || credits > 100000) {
+          return sendJson(res, 400, { ok: false, error: "credits must be 1..100000" });
+        }
+        const rec = {
+          id: code,
+          code,
+          credits,
+          maxUses: Math.max(0, Math.round(Number(body.maxUses) || 0)),
+          used: 0,
+          active: true,
+          note: String(body.note || "").slice(0, 120),
+          expiresAt: body.expiresAt ? String(body.expiresAt) : null,
+          created: new Date().toISOString(),
+        };
+        await store.put("promo_codes", code, rec);
+        return sendJson(res, 201, { ok: true, promo: rec });
+      }
+
+      // POST /api/admin/credits/grant  { email | userId, credits, reason } — manual credit grant for outreach
+      if (pathname === "/api/admin/credits/grant" && method === "POST") {
+        if (!hasAdminSecret(req)) {
+          const cur = await auth.current(req);
+          if (!cur) return sendJson(res, 401, { ok: false, error: "로그인이 필요합니다." });
+          if (!isAdmin(cur.user)) return sendJson(res, 403, { ok: false, error: "관리자 권한이 필요합니다." });
+        }
+        const body = parseBody(await readBody(req, 16_000), req.headers["content-type"]);
+        const credits = Math.round(Number(body.credits) || 0);
+        if (!Number.isFinite(credits) || credits < 1 || credits > 100000) {
+          return sendJson(res, 400, { ok: false, error: "credits must be 1..100000" });
+        }
+        let user = null;
+        if (body.userId) user = await store.get("users", String(body.userId));
+        else if (body.email) {
+          const found = await store.find("users", "email", String(body.email).trim().toLowerCase());
+          user = found[0] || null;
+        }
+        if (!user) return sendJson(res, 404, { ok: false, error: "user not found" });
+        const nextCredits = Math.max(0, Number(user.credits) || 0) + credits;
+        await store.put("users", user.id, { ...user, credits: nextCredits });
+        const grant = {
+          id: newId("cg_"),
+          userId: user.id,
+          email: user.email || null,
+          credits,
+          reason: String(body.reason || "admin grant").slice(0, 160),
+          at: new Date().toISOString(),
+        };
+        await store.put("credit_grants", grant.id, grant);
+        return sendJson(res, 200, { ok: true, userId: user.id, email: user.email || null, credits: nextCredits, granted: credits });
+      }
+
       // ---------- AUTH & SERVER-SIDE LIBRARY HELPERS ----------
       const libraryDir = path.join(resolvedDataDir, "data", "library");
 
@@ -1254,12 +1458,15 @@ export async function startServer({
         let linkedLogins = [];
         let guestCredits = 3;
         let extraHeaders = {};
+        let referral = null;
         if (cur) {
           orders = (await store.find("orders", "user", cur.user.id)).sort((a, b) =>
             String(b.created || "").localeCompare(String(a.created || ""))
           );
           const idents = await store.find("identities", "user", cur.user.id);
           linkedLogins = [...new Set(idents.map((x) => x.provider).filter(Boolean))];
+          cur.user = await ensureRefCode(cur.user);
+          referral = await referralSummary(cur.user);
         } else {
           const g = await getGuestCredits(req);
           guestCredits = g.effectiveCredits;
@@ -1276,6 +1483,7 @@ export async function startServer({
             csrf: cur ? cur.session.csrf : null,
             orders,
             linkedLogins,
+            referral,
             providers: providerMeta(),
             billingEnabled: billingEnabled(),
             logins: loginMeta(),
@@ -1312,7 +1520,10 @@ export async function startServer({
             billing: null,
             credits: remainingFreeCredits,
             usedCredits: 0,
+            refCode: genRefCode(),
           };
+          const refResult = await applyReferral(user, body.ref);
+          if (refResult.applied && refResult.newUserBonus > 0) user.credits += refResult.newUserBonus;
           await store.put("users", user.id, user);
           await store.put("guest_ip_usage", ipKey, {
             ...ipRec,
@@ -1325,7 +1536,7 @@ export async function startServer({
           return sendJson(
             res,
             201,
-            { ok: true, user: safeUser(user), csrf: storedSess.csrf },
+            { ok: true, user: safeUser(user), csrf: storedSess.csrf, referralBonus: refResult.applied ? refResult.newUserBonus : 0 },
             { "Set-Cookie": sess.cookie }
           );
         } catch (err) {
@@ -1416,6 +1627,7 @@ export async function startServer({
           provider: id,
           verifier: started.verifier,
           linkUserId,
+          ref: normalizePromoCode(urlObj.searchParams.get("ref")) || null,
           expires: Date.now() + 10 * 60 * 1000,
         });
         const stateCookie = `oa_state=${started.state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600${secureCookie ? "; Secure" : ""}`;
@@ -1492,6 +1704,7 @@ export async function startServer({
             billing: null,
             credits: remainingFreeCredits,
             usedCredits: 0,
+            refCode: genRefCode(),
             created: new Date().toISOString(),
           };
           await store.put("users", user.id, user);
@@ -1501,6 +1714,11 @@ export async function startServer({
             lastSignupAt: new Date().toISOString(),
           });
           await store.put("identities", identKey, { user: user.id, provider: id, subject: prof.subject });
+          const oaRef = await applyReferral(user, rec.ref || "");
+          if (oaRef.applied && oaRef.newUserBonus > 0) {
+            user.credits += oaRef.newUserBonus;
+            await store.put("users", user.id, user);
+          }
         }
         await migrateGuestLibrary(req, user.id);
         const sess = await auth.startSession(user);
@@ -2573,12 +2791,19 @@ export async function startServer({
       // ---------- DYNAMIC SEO ENDPOINTS (ALWAYS MATCH LIVE DOMAIN) ----------
       if (pathname === "/sitemap.xml" && method === "GET") {
         const base = getRequestBaseUrl(req);
+        const today = new Date().toISOString().slice(0, 10);
+        const langAlts = SUPPORTED_LANGS.map(
+          (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(base)}/?lang=${l}"/>`
+        ).join("\n");
         const xml = [
           '<?xml version="1.0" encoding="UTF-8"?>',
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          `  <url><loc>${esc(base)}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
-          `  <url><loc>${esc(base)}/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`,
-          `  <url><loc>${esc(base)}/terms</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>`,
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+          `  <url><loc>${esc(base)}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>`,
+          langAlts,
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(base)}/"/>`,
+          "  </url>",
+          `  <url><loc>${esc(base)}/privacy</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>`,
+          `  <url><loc>${esc(base)}/terms</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>`,
           "</urlset>",
           "",
         ].join("\n");
@@ -2598,7 +2823,9 @@ export async function startServer({
           "Content-Type": "text/plain; charset=utf-8",
           "Cache-Control": "public, max-age=3600",
         });
-        res.end(`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
+        res.end(
+          `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\nDisallow: /webhooks/\nSitemap: ${base}/sitemap.xml\n`
+        );
         return;
       }
 
@@ -2629,7 +2856,8 @@ export async function startServer({
           .readFileSync(full, "utf8")
           .replace(/(<link\s+rel="canonical"\s+href=")\.\/(")/i, `$1${esc(base)}/$2`)
           .replace(/(<meta\s+property="og:url"\s+content=")\.\/(")/i, `$1${esc(base)}/$2`)
-          .replace(/(content=")\.\/sample-ai\.jpg(")/gi, `$1${esc(base)}/sample-ai.jpg$2`)
+          .replace(/(content=")\.\/(sample-ai\.jpg|og-cover\.jpg)(")/gi, `$1${esc(base)}/$2$3`)
+          .replace(/__SITE_BASE__/g, esc(base))
           .replace(/__SUPPORT_EMAIL__/g, esc(supportEmail))
           .replace(/__OPERATOR_NAME__/g, esc(operatorName))
           .replace(/__BUSINESS_CEO__/g, esc(businessCeo || "대표자 정보 등록 예정 (이메일 문의)"))
@@ -2646,10 +2874,30 @@ export async function startServer({
           .replace(/__FOOTER_BIZ_HTML__/g, footerBizHtml)
           .replace(/__BILLING_TERMS_KO__/g, esc(billingTermsKo))
           .replace(/__BILLING_TERMS_EN__/g, esc(billingTermsEn));
+        // SEO: per-request <html lang>, hreflang alternates and self-canonical for ?lang=xx (12 languages)
+        if (rel === "index.html") {
+          const langInfo = pickRequestLang(req, urlObj);
+          const hreflangHtml = [
+            ...SUPPORTED_LANGS.map(
+              (l) => `  <link rel="alternate" hreflang="${l}" href="${esc(base)}/?lang=${l}" />`
+            ),
+            `  <link rel="alternate" hreflang="x-default" href="${esc(base)}/" />`,
+          ].join("\n");
+          html = html
+            .replace(/<html lang="[^"]*"/i, `<html lang="${langInfo.lang}"`)
+            .replace("<!--CF_HREFLANG-->", hreflangHtml);
+          if (langInfo.fromQuery) {
+            const selfUrl = `${esc(base)}/?lang=${encodeURIComponent(langInfo.lang)}`;
+            html = html
+              .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${selfUrl}$2`)
+              .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${selfUrl}$2`);
+          }
+        }
         res.writeHead(200, {
           ...baseHeaders,
           "Content-Type": MIME[ext],
           "Cache-Control": "no-cache",
+          ...(rel === "index.html" ? { Vary: "Accept-Language" } : {}),
         });
         res.end(html);
         return;

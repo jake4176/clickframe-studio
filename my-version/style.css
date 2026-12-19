@@ -1653,3 +1653,46 @@ html[data-theme="light"] .cf-btn-danger-ghost { color: #b91c1c; }
   .cf-sp-feed-battle { grid-template-columns: 1fr; }
   .cf-sp-168-view { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- Growth: promo code form + referral link box (2026-12-19) ---------- */
+.cf-promo-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 22px auto 0;
+  max-width: 720px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.cf-promo-form[hidden] { display: none; }
+.cf-promo-form label { font-weight: 600; color: var(--ink); }
+.cf-promo-form input[type="text"] {
+  flex: 0 1 190px;
+  min-width: 140px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-alt);
+  color: var(--ink);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cf-promo-msg { flex: 1 1 100%; min-height: 1.2em; font-size: 13.5px; color: var(--primary-text); }
+.cf-referral-row { display: flex; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.cf-referral-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-alt);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}

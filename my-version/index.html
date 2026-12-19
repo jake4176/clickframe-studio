@@ -3,19 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; Feed Battle</title>
-  <meta name="description" content="Create photorealistic 16:9 &amp; 9:16 YouTube covers inspired by your face — generate consistent A/B/C variants, paint localized brush edits, run Vision AI visual checks, and compare across 5 YouTube feed contexts." />
+  <title>ClickFrame AI Studio — AI YouTube Thumbnail Generator with Your Face</title>
+  <meta name="description" content="Turn a selfie or YouTube link into photorealistic 16:9 &amp; 9:16 YouTube thumbnails in 12 languages. 3 free AI credits, A/B/C variants &amp; Vision AI checks." />
+  <meta name="theme-color" content="#0B1020" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+  <script src="./lang-init.js"></script>
   <link rel="canonical" href="./" />
+  <!--CF_HREFLANG-->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ClickFrame AI Studio" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:url" content="./" />
-  <meta property="og:title" content="ClickFrame AI Studio — Photorealistic Thumbnail Workspace &amp; Feed Battle" />
-  <meta property="og:description" content="Upload a face photo or YouTube link, generate 3 photorealistic A/B/C covers, run AI visual readability checks, and test across 5 real YouTube contexts." />
-  <meta property="og:image" content="./sample-ai.jpg" />
+  <meta property="og:title" content="ClickFrame AI Studio — AI YouTube Thumbnail Generator with Your Face" />
+  <meta property="og:description" content="Turn a selfie or YouTube link into photorealistic 16:9 &amp; 9:16 thumbnails. 3 free AI credits, A/B/C variants, Vision AI readability check &amp; 5 live YouTube feed views." />
+  <meta property="og:image" content="./og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="ClickFrame AI Studio — photorealistic AI YouTube thumbnail generator with your face" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="./sample-ai.jpg" />
+  <meta name="twitter:title" content="ClickFrame AI Studio — AI YouTube Thumbnail Generator" />
+  <meta name="twitter:description" content="Photorealistic 16:9 &amp; 9:16 AI thumbnails with your face, tested against live YouTube feeds. 3 free credits, no card." />
+  <meta name="twitter:image" content="./og-cover.jpg" />
+  <meta name="twitter:image:alt" content="ClickFrame AI Studio preview" />
   <meta name="pinterest" content="nopin" />
   <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "__SITE_BASE__/#organization",
+        "name": "ClickFrame AI Studio",
+        "url": "__SITE_BASE__/",
+        "logo": { "@type": "ImageObject", "url": "__SITE_BASE__/logo-1024.png", "width": 1024, "height": 1024 },
+        "email": "clickframe.help@gmail.com"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "__SITE_BASE__/#website",
+        "url": "__SITE_BASE__/",
+        "name": "ClickFrame AI Studio",
+        "inLanguage": ["en", "ko", "ja", "zh", "zh-TW", "es", "pt", "fr", "de", "hi", "id", "vi"],
+        "publisher": { "@id": "__SITE_BASE__/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "__SITE_BASE__/#app",
+        "name": "ClickFrame AI Studio",
+        "alternateName": "ClickFrame AI YouTube Thumbnail Generator",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "YouTube thumbnail generator",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires JavaScript. Works in modern desktop and mobile browsers.",
+        "url": "__SITE_BASE__/",
+        "image": "__SITE_BASE__/og-cover.jpg",
+        "screenshot": "__SITE_BASE__/og-cover.jpg",
+        "description": "Photorealistic AI YouTube thumbnail generator: upload a face photo or YouTube link, generate 16:9 and 9:16 covers with your exact face in 12 languages, run a Vision AI readability check and test them in 5 live YouTube feed views.",
+        "featureList": [
+          "Face-identity preserving AI thumbnail generation (16:9 and 9:16)",
+          "A/B/C multi-variant generation",
+          "Brush-mask and conversational AI refine",
+          "Vision AI readability and CTR-risk check",
+          "5 YouTube feed previews (dark, light, search, sidebar 120px, mobile 375px)",
+          "12-language in-image typography",
+          "Free YouTube SEO title, description and tag generator"
+        ],
+        "offers": [
+          { "@type": "Offer", "name": "Free trial — 3 AI credits", "price": "0", "priceCurrency": "USD", "url": "__SITE_BASE__/#cf-pricing", "availability": "https://schema.org/InStock" },
+          { "@type": "Offer", "name": "Starter Pack — 60 credits (one-time)", "price": "19", "priceCurrency": "USD", "url": "__SITE_BASE__/#cf-pricing", "availability": "https://schema.org/InStock" },
+          { "@type": "Offer", "name": "Pro Pack — 150 credits (one-time)", "price": "39", "priceCurrency": "USD", "url": "__SITE_BASE__/#cf-pricing", "availability": "https://schema.org/InStock" },
+          { "@type": "Offer", "name": "Team Pack — 400 credits (one-time)", "price": "79", "priceCurrency": "USD", "url": "__SITE_BASE__/#cf-pricing", "availability": "https://schema.org/InStock" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "__SITE_BASE__/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does ClickFrame generate photorealistic covers?",
+            "acceptedAnswer": { "@type": "Answer", "text": "ClickFrame's proprietary Vision AI pipeline combines your optional face photo, expression direction, scene prompt, and headline into one cohesive studio photograph." }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my uploaded face photos kept private?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Your uploaded reference photos are processed strictly to generate your requested covers and are never shared publicly or sold." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I refine a generated thumbnail instead of starting over?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Toggle the Region Brush to paint over any area or use the AI Refine bar right below your generated image to adjust lighting, text, or expression while keeping the rest intact." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <!-- TOP GLASSMORPHIC NAV -->
@@ -158,6 +245,7 @@
               <label class="cf-mini-btn cf-upload-draft-btn" for="cf-draft-upload" data-i18n="btnTestDraft">↑ Test My Draft</label>
               <input type="file" id="cf-draft-upload" accept="image/*" hidden />
               <button type="button" id="cf-copy-prompt" class="cf-mini-btn" data-i18n="btnCopyPrompt">Copy Prompt</button>
+              <button type="button" id="cf-share-btn" class="cf-mini-btn" data-i18n="btnShare">Share</button>
               <button type="button" id="cf-download-active" class="cf-btn cf-btn-primary cf-btn-sm" disabled data-i18n="btnDownload">Download HD PNG</button>
             </div>
           </div>
@@ -1294,6 +1382,12 @@
             <button type="button" class="cf-btn cf-btn-secondary cf-btn-full cf-open-checkout" data-tier="team" data-i18n="ctaTeam">Buy Team Pack</button>
           </article>
         </div>
+        <form id="cf-promo-form" class="cf-promo-form" hidden>
+          <label for="cf-promo-code" data-i18n="promoLabel">Have a promo code?</label>
+          <input type="text" id="cf-promo-code" maxlength="24" autocomplete="off" placeholder="CREATOR10" />
+          <button type="submit" class="cf-mini-btn cf-mini-gold" data-i18n="promoApply">Apply Code</button>
+          <span id="cf-promo-msg" class="cf-promo-msg" role="status" aria-live="polite"></span>
+        </form>
       </div>
     </section>
 
@@ -1465,6 +1559,18 @@
           <h4 data-i18n="accountLoginsTitle">Connected Social Logins</h4>
         </div>
         <div id="cf-account-logins-list" class="cf-social-link-row"></div>
+      </div>
+
+      <div id="cf-referral-box" class="cf-orders-section" hidden>
+        <div class="cf-orders-head">
+          <h4 data-i18n="referralTitle">Invite friends · Earn credits</h4>
+        </div>
+        <p class="cf-field-hint" data-i18n="referralHint">Share your link — a friend who signs up gets +2 credits, and you get +5 credits.</p>
+        <div class="cf-referral-row">
+          <input type="text" id="cf-ref-link" readonly aria-label="Referral link" />
+          <button type="button" id="cf-ref-copy" class="cf-mini-btn" data-i18n="btnCopyLink">Copy Link</button>
+        </div>
+        <p class="cf-field-hint" id="cf-ref-stats"></p>
       </div>
 
       <div class="cf-orders-section">
