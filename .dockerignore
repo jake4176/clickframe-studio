@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+data/
+node_modules/
+rebiz-out/
+tests/
+*.log
+*.md

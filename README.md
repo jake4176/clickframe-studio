@@ -1,11 +1,22 @@
-# ClickFrame Studio
+# ClickFrame AI Studio 3.0
 
-Photorealistic AI YouTube & Shorts cover studio with live competitor feed battles, 168px mobile squint checks, timestamp safe-zone guides, and 4-language global UI (`EN / KO / JA / ES`).
+Photorealistic AI YouTube (16:9) & Shorts (9:16) thumbnail generator with face reference consistency, localized brush refinement, Vision AI visual readability checks, live YouTube feed simulation, and 12-language global UI (`KO`, `EN`, `JA`, `ZH`, `ZH-TW`, `ES`, `PT`, `FR`, `DE`, `HI`, `ID`, `VI`).
 
-## Live Preview
-- **GitHub Pages (Static + Live Feed Lab + Safe-Zone + Draft Testing):** `https://jake4176.github.io/clickframe-studio/`
+## Live Production
+- **Web App:** https://clickframe-studio.onrender.com
+- **Terms of Service:** https://clickframe-studio.onrender.com/terms
+- **Privacy Policy:** https://clickframe-studio.onrender.com/privacy
 
-## 1-Click Full-Stack Deployment (Vercel + Serverless Vision AI)
-1. Import this repository on Vercel: `https://vercel.com/new/import?s=https://github.com/jake4176/clickframe-studio`
-2. Add environment variable `GEMINI_API_KEY` in Vercel Project Settings -> Environment Variables.
-3. Redeploy — `/api/health`, `/api/youtube`, `/api/yt-frame`, and `/api/ai-thumbnail` activate automatically.
+## Local Development & Verification
+Requires **Node.js 22.13+**.
+
+```bash
+# Start local server (defaults to DB=json, mock test mode)
+node server.mjs
+
+# Run full hermetic smoke test suite (36 scenarios)
+node tests/smoke.mjs
+
+# Run post-deploy SEO & health launch checker
+node scripts/verify-launch.mjs https://clickframe-studio.onrender.com
+```

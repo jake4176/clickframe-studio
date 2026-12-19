@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://clickframe-studio.onrender.com/sitemap.xml

@@ -1,0 +1,72 @@
+services:
+  - type: web
+    name: clickframe-studio
+    runtime: node
+    branch: fullstack-backend
+    plan: free
+    buildCommand: ""
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: NODE_ENV
+        value: production
+      - key: DB
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: PAYMENTS
+        sync: false
+      - key: PAYPAL_ENV
+        sync: false
+      - key: PAYMENTS_LIVE
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_WEBHOOK_ID
+        sync: false
+      - key: CURRENCY
+        value: KRW
+      - key: GUEST_IP_FREE_CAP
+        value: "3"
+      - key: MAX_SIGNUPS_PER_IP
+        value: "3"
+      - key: DAILY_FREE_AI_CAP
+        value: "50"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: KAKAO_CLIENT_ID
+        sync: false
+      - key: KAKAO_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false
+      - key: SUPPORT_EMAIL
+        value: clickframe.help@gmail.com
+      - key: OPERATOR_NAME
+        value: ClickFrame AI Studio
+      - key: BUSINESS_CEO
+        sync: false
+      - key: BUSINESS_REG_NO
+        sync: false
+      - key: ECOMMERCE_REG_NO
+        sync: false
+      - key: BUSINESS_ADDRESS
+        sync: false
+      - key: BUSINESS_PHONE
+        sync: false
+      - key: CPO_NAME
+        sync: false
+      - key: SUPABASE_REGION
+        sync: false
