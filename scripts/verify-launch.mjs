@@ -76,7 +76,7 @@ const robots = await get("/robots.txt");
 ok("robots.txt disallows /api/", robots.status === 200 && robots.body.includes("Disallow: /api/") && robots.body.includes("Sitemap:"));
 const sitemap = await get("/sitemap.xml");
 ok("sitemap.xml has lastmod + hreflang alternates", sitemap.status === 200 && sitemap.body.includes("<lastmod>") && sitemap.body.includes("xhtml:link"));
-for (const asset of ["/og-cover.jpg", "/logo-1024.png", "/apple-touch-icon.png", "/favicon-32.png", "/icon-192.png", "/icon-512.png", "/favicon.svg", "/site.webmanifest", "/lang-init.js"]) {
+for (const asset of ["/og-cover.jpg", "/logo-1024.png", "/apple-touch-icon.png", "/favicon-32.png", "/icon-192.png", "/icon-512.png", "/favicon.svg", "/site.webmanifest", "/lang-init.js", "/showcase-before.jpg", "/showcase-a.jpg", "/showcase-b.jpg", "/showcase-c.jpg"]) {
   const r = await get(asset);
   ok(`asset ${asset} 200`, r.status === 200 && r.body.length > 30, `${r.status}`);
 }
