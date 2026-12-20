@@ -1696,3 +1696,153 @@ html[data-theme="light"] .cf-btn-danger-ghost { color: #b91c1c; }
   font: inherit;
   font-size: 13px;
 }
+
+/* ---------- Simple / Pro Progressive Workspace + 1 Selfie -> 3 Covers Proof Showcase ---------- */
+.cf-composer-head-actions { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
+.cf-quick-selfie-btn {
+  display: inline-flex; align-items: center; min-height: 36px; cursor: pointer;
+  border-color: rgba(59, 130, 246, 0.45); color: var(--primary-text); background: rgba(59, 130, 246, 0.1);
+}
+.cf-quick-selfie-btn.has-selfie {
+  border-color: rgba(16, 185, 129, 0.5); color: var(--emerald); background: rgba(16, 185, 129, 0.14);
+}
+.cf-density-btn {
+  min-height: 36px; display: inline-flex; align-items: center; gap: 5px; font-weight: 700;
+  border-color: rgba(99, 102, 241, 0.48); background: rgba(99, 102, 241, 0.14); color: var(--ink);
+}
+.cf-density-btn[aria-pressed="true"] {
+  border-color: var(--primary); background: var(--primary); color: #ffffff;
+}
+.cf-simple-pro-hint {
+  display: none; width: 100%; min-height: 36px; margin-top: 2px; padding: 7px 10px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--ink-muted); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; text-align: center; transition: 0.15s ease;
+}
+.cf-simple-pro-hint:hover { border-color: var(--primary); color: var(--primary-text); background: rgba(59, 130, 246, 0.06); }
+
+/* Simple Mode decluttering: hide overwhelming 14-tool rail & secondary controls until user asks or generates */
+body.is-simple-mode .cf-hero { padding: 24px 0 18px; }
+body.is-simple-mode .cf-hero-title { font-size: clamp(1.75rem, 3.2vw, 38px); margin-bottom: 10px; }
+body.is-simple-mode .cf-hero-sub { font-size: 15.5px; margin-bottom: 0; }
+body.is-simple-mode .cf-hero-ctas,
+body.is-simple-mode .cf-kpi-strip { display: none; }
+
+.cf-app-shell[data-density="simple"] .cf-sidebar { display: none; }
+.cf-app-shell[data-density="simple"] .cf-app-body { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.cf-app-shell[data-density="simple"] .cf-workspace-main { min-height: 0; padding: 16px; }
+.cf-app-shell[data-density="simple"] .cf-window-dots,
+.cf-app-shell[data-density="simple"] .cf-topbar-divider,
+.cf-app-shell[data-density="simple"] #cf-mode-crumb,
+.cf-app-shell[data-density="simple"] .cf-upload-draft-btn,
+.cf-app-shell[data-density="simple"] #cf-copy-prompt { display: none; }
+.cf-app-shell[data-density="simple"][data-has-output="0"] #cf-download-active,
+.cf-app-shell[data-density="simple"][data-has-output="0"] .cf-stage-bar,
+.cf-app-shell[data-density="simple"][data-has-output="0"] #cf-refine-bar { display: none; }
+.cf-app-shell[data-density="simple"] .cf-variant-picker,
+.cf-app-shell[data-density="simple"] #cf-gen-3 { display: none; }
+.cf-app-shell[data-density="simple"] .cf-simple-pro-hint { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Before -> After 1 Selfie -> 3 Covers Photorealistic Showcase */
+.cf-empty-state.cf-proof-showcase {
+  max-width: 100%; padding: 10px 6px 6px; text-align: left; display: flex; flex-direction: column; gap: 14px;
+}
+.cf-proof-head h3 { margin: 6px 0 5px; font-size: clamp(18px, 2vw, 22px); line-height: 1.24; color: #ffffff; }
+.cf-proof-head p { margin: 0; font-size: 13.5px; color: #b4b8c5; line-height: 1.48; }
+.cf-proof-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: var(--radius-pill);
+  background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.38);
+  color: #6ee7b7; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+}
+.cf-proof-row {
+  display: grid; grid-template-columns: 118px 28px minmax(0, 1fr); align-items: center; gap: 10px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px; padding: 12px;
+}
+.cf-proof-before { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.cf-proof-before-img {
+  position: relative; width: 108px; height: 108px; border-radius: 12px; overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.24); background: #18181b;
+}
+.cf-proof-before-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cf-proof-tag {
+  position: absolute; left: 4px; right: 4px; bottom: 4px; padding: 2px 5px; border-radius: 6px;
+  background: rgba(9, 9, 11, 0.84); color: #f4f4f6; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em;
+}
+.cf-proof-before small { font-size: 11px; color: #a1a1aa; line-height: 1.25; }
+.cf-proof-arrow {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: #38bdf8; font-weight: 800; font-size: 18px;
+}
+.cf-proof-arrow em { font-style: normal; font-size: 10px; color: #6ee7b7; background: rgba(16, 185, 129, 0.16); padding: 1px 6px; border-radius: 99px; }
+
+.cf-proof-after-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; justify-content: stretch;
+}
+.cf-starter-btn.cf-proof-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px;
+  border-radius: 11px; border: 1.5px solid rgba(255, 255, 255, 0.14); background: rgba(15, 17, 26, 0.9);
+  text-align: left; min-height: 44px; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cf-starter-btn.cf-proof-card:hover,
+.cf-starter-btn.cf-proof-card.active {
+  background: rgba(30, 41, 59, 0.95); border-color: #38bdf8;
+  box-shadow: 0 8px 22px rgba(56, 189, 248, 0.22); transform: translateY(-1px);
+}
+.cf-proof-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden; background: #09090b; }
+.cf-proof-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cf-proof-letter-badge {
+  position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(9, 9, 11, 0.85); border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff; font-size: 10.5px; font-weight: 800; display: grid; place-items: center;
+}
+.cf-proof-meta { display: flex; flex-direction: column; gap: 1px; padding: 0 2px 2px; }
+.cf-proof-meta strong { font-size: 12px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-proof-meta span { font-size: 10.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cf-sp-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* Compact Mobile Before -> After Strip (<980px) */
+.cf-mobile-proof { display: none; }
+@media (max-width: 980px) {
+  .cf-studio-grid { grid-template-columns: minmax(0, 1fr); }
+  .cf-proof-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cf-proof-before { flex-direction: row; justify-content: flex-start; gap: 10px; text-align: left; }
+  .cf-proof-before-img { width: 64px; height: 64px; flex-shrink: 0; }
+  .cf-proof-arrow { display: none; }
+  .cf-mobile-proof {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    margin: 8px auto 2px; padding: 7px 9px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border); max-width: 520px;
+  }
+  .cf-mp-before { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; }
+  .cf-mp-before img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-strong); }
+  .cf-mp-before span { font-size: 9.5px; font-weight: 700; color: var(--ink-muted); }
+  .cf-mp-arrow { font-size: 13px; font-weight: 800; color: var(--primary-text); flex-shrink: 0; }
+  .cf-mp-afters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; flex: 1; min-width: 0; }
+  .cf-mp-card {
+    padding: 0; border: 1.5px solid var(--border); border-radius: 7px; overflow: hidden;
+    background: #09090b; cursor: pointer; min-height: 42px; aspect-ratio: 16 / 9;
+  }
+  .cf-mp-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+@media (max-width: 720px) {
+  body.is-simple-mode .cf-hero { padding: 8px 0 4px; }
+  .cf-proof-after-grid { grid-template-columns: 1fr; }
+  .cf-starter-btn.cf-proof-card { flex-direction: row; align-items: center; }
+  .cf-proof-thumb { width: 124px; flex-shrink: 0; }
+}
+
+/* Pricing Payment Methods Trust Bar (PayPal + Guest Debit/Credit Card) */
+.cf-pay-trust-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 18px; padding: 11px 16px; border-radius: var(--radius-card);
+  background: var(--surface); border: 1px solid var(--border);
+}
+.cf-pay-trust-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cf-pay-trust-pill {
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  color: var(--ink); font-size: 12px; font-weight: 700;
+}
+.cf-pay-trust-text { font-size: 13px; color: var(--ink-muted); }

@@ -68,11 +68,25 @@ const I18N = {
     loadingMsg3: "Generating 3 distinct photorealistic A/B/C covers in parallel...",
     loadingRefine: "Refining your AI cover...",
     loadingSub: "Generation time varies depending on AI model load",
-    emptyTitle: "Real Photorealistic AI Generation",
-    emptySub: "Pick one of the 3 starters below for an instant preview, or enter your own headline and scene on the left.",
-    starter1: "🎬 Founder Documentary Cover",
-    starter2: "📱 Flagship Tech Review",
-    starter3: "⚡ Viral High-Contrast Shock",
+    emptyTitle: "1 Casual Phone Selfie → 3 Consistent Covers in 15s",
+    emptySub: "Same face preserved, crisp native Korean/global text, and instant 5-view YouTube feed testing. Click any cover below to test it live (0 credits):",
+    starter1: "🎬 A · Cinema Doc",
+    starter2: "📱 C · Clean Tech",
+    starter3: "⚡ B · Shock Morph",
+    btnOpenProTools: "🎛 Pro Tools (14)",
+    btnSimpleView: "✨ Simple View",
+    btnQuickSelfie: "📷 + Selfie",
+    simpleProHint: "⚡ Want A/B/C 3-way generation or 14 growth tools? Open Pro Tools →",
+    proofBadge: "✨ REAL CLICKFRAME OUTPUT · WHY NOT CHATGPT?",
+    proofBeforeTag: "BEFORE · Selfie",
+    proofBeforeSub: "1 everyday phone photo",
+    mpBefore: "1 Selfie",
+    proofSubA: "Same face · Crisp Hangul",
+    proofSubB: "Expression & rim light shift",
+    proofSubC: "168px mobile legibility",
+    btnTry5Feeds: "▶ Test in 5 YouTube Feeds (Free)",
+    btnGenStarterNow: "✦ Generate With My Topic (1 cr)",
+    payCardGuestNote: "Pay with your PayPal account or directly by credit/debit card (Visa, Mastercard, Amex) via PayPal Guest Checkout.",
     feedSimNote: "See if your AI cover beats real rival videos",
     btnAddRival: "⚔ Add Rival",
     btnResetRivals: "Reset",
@@ -436,8 +450,8 @@ const I18N = {
     dropTitle: "+ 얼굴 / 참고 사진 올리기 (드래그 가능)",
     dropSub: "최대 2장 · 얼굴의 핵심 특징을 자연스럽게 반영합니다",
     btnExtract: "추출",
-    step2Title: "장면 · 표정 · 썸네일 문구",
-    btnSampleIdea: "✦ 예시 채우기",
+    step2Title: "썸네일 문구 · 스타일",
+    btnSampleIdea: "✦ 예시",
     labelHeadline: "썸네일 안에 들어갈 문구 (12개국어 지원)",
     labelScene: "원하는 장면·조명 한 줄 설명",
     labelArtStyle: "실사 아트 디렉션 (구도·조명)",
@@ -482,11 +496,25 @@ const I18N = {
     loadingMsg3: "서로 다른 실사 스타일 A/B/C 3안을 동시에 생성 중입니다...",
     loadingRefine: "요청하신 내용으로 AI 썸네일을 다듬는 중입니다...",
     loadingSub: "생성 시간은 AI 모델 응답 상태에 따라 달라질 수 있습니다",
-    emptyTitle: "실사 생성형 AI 썸네일 스튜디오",
-    emptySub: "아래 예시 3종 중 하나를 누르면 즉시 구도 미리보기가 열리고, 왼쪽에서 내 문구로 바로 생성할 수 있습니다.",
-    starter1: "🎬 8년 창업 다큐 스타일",
-    starter2: "📱 플래그십 테크 리뷰",
-    starter3: "⚡ 초고대비 바이럴 리액션",
+    emptyTitle: "평범한 폰 셀카 1장 → 동일 인물 실사 썸네일 3장 (15초)",
+    emptySub: "같은 얼굴 그대로 표정·조명만 바꾸고 한글도 깨지지 않습니다. 아래 예시 카드를 눌러 유튜브 피드에서 바로 비교해 보세요 (0크레딧):",
+    starter1: "🎬 A · 다큐 시네마",
+    starter2: "📱 C · 클린 테크 리뷰",
+    starter3: "⚡ B · 충격 표정 변환",
+    btnOpenProTools: "🎛 프로 도구 열기 (14)",
+    btnSimpleView: "✨ 간편 모드",
+    btnQuickSelfie: "📷 + 내 셀카",
+    simpleProHint: "⚡ 동일 인물 A/B/C 3장 동시 생성 · 14개 프로 도구 열기 →",
+    proofBadge: "✨ 실제 ClickFrame 생성 증거 · 왜 ChatGPT 대신 쓰나요?",
+    proofBeforeTag: "원본 · 폰 셀카",
+    proofBeforeSub: "무보정 실내 셀카 1장",
+    mpBefore: "셀카 1장",
+    proofSubA: "동일 얼굴 · 무깨짐 한글",
+    proofSubB: "같은 사람 · 표정만 변환",
+    proofSubC: "모바일 168px 초고선명",
+    btnTry5Feeds: "▶ 5종 유튜브 피드 비교 체험 (무료)",
+    btnGenStarterNow: "✦ 내 문구로 실사 생성하기 (1 cr)",
+    payCardGuestNote: "PayPal 계정 로그인 또는 비회원 해외 신용·체크카드(Visa·Mastercard·Amex)로 바로 결제할 수 있습니다.",
     feedSimNote: "방금 만든 AI 썸네일이 실제 경쟁 영상들 사이에서 튀는지 확인",
     btnAddRival: "⚔ 경쟁 영상 추가",
     btnResetRivals: "초기화",
@@ -1234,16 +1262,19 @@ if (window.CLICKFRAME_EXPRS_EXTRA) {
 
 const STARTERS = {
   founder: {
+    img: "./showcase-a.jpg",
     ko: { headline: "8년 만에 완성한 AI", scene: "어두운 밤 하이테크 개발실, 모니터 불빛과 따뜻한 골드 림라이트가 비추는 창업자 클로즈업, 영화 포스터 느낌", style: "cinema", expr: "intense" },
     en: { headline: "BUILT IN 8 YEARS", scene: "Midnight founder studio lit by glowing code monitors and warm amber rim light, shallow 35mm cinema depth", style: "cinema", expr: "intense" }
   },
   tech: {
-    ko: { headline: "제조사가 숨긴 진짜 기능", scene: "매트 블랙 미니멀 테크 스튜디오, 은은한 시안색 림라이트, 하이엔드 스마트폰을 들고 있는 크리에이터", style: "tech", expr: "confident" },
-    en: { headline: "THE HIDDEN UPGRADE", scene: "Sleek matte black flagship tech studio with crisp cyan rim glow, holding next-gen hardware", style: "tech", expr: "confident" }
+    img: "./showcase-c.jpg",
+    ko: { headline: "조회수 3배 공식", scene: "다크 슬레이트 미니멀 테크 스튜디오, 은은한 시안 림라이트, 노트북 앞 자신감 있는 미소의 크리에이터", style: "tech", expr: "confident" },
+    en: { headline: "3X VIEWS FORMULA", scene: "Sleek dark-slate flagship tech studio with crisp cyan rim glow and laptop foreground", style: "tech", expr: "confident" }
   },
   shock: {
-    ko: { headline: "조회수 10배 터진 비결", scene: "강렬한 시안과 골드 대비 스튜디오 조명, 뒤에 상승하는 그래프 빛망울, 극적인 리액션 클로즈업", style: "viral", expr: "shock" },
-    en: { headline: "10X VIEWS OVERNIGHT", scene: "Explosive cyan and gold studio rim lighting, dramatic depth bokeh, ultra-vivid reaction close-up", style: "viral", expr: "shock" }
+    img: "./showcase-b.jpg",
+    ko: { headline: "챗GPT 버렸습니다", scene: "강렬한 일렉트릭 시안과 앰버 스튜디오 조명, AI 코드 모니터 보케 배경, 놀란 리액션 클로즈업", style: "viral", expr: "shock" },
+    en: { headline: "I DITCHED CHATGPT", scene: "Explosive cyan and amber studio rim lighting, glowing AI monitors bokeh, wide-eyed shocked reaction close-up", style: "viral", expr: "shock" }
   }
 };
 
@@ -1397,13 +1428,27 @@ function renderExprChips() {
   });
 }
 
+function syncQuickSelfiePill() {
+  const lbl = $("cf-quick-selfie-label");
+  if (!lbl) return;
+  const dict = I18N[state.lang] || I18N.en;
+  const n = state.refImages.length;
+  lbl.classList.toggle("has-selfie", n > 0);
+  lbl.textContent = n > 0
+    ? (state.lang === "ko" ? `✓ 셀카 ${n}장` : `✓ Selfie (${n})`)
+    : (dict.btnQuickSelfie || "📷 + Selfie");
+}
+
 function renderRefThumbs() {
   const box = $("cf-ref-thumbs");
+  syncQuickSelfiePill();
   if (!state.refImages.length) {
     box.hidden = true;
     box.innerHTML = "";
     return;
   }
+  const optDrawer = $("cf-opt-refs-drawer");
+  if (optDrawer) optDrawer.open = true;
   box.hidden = false;
   box.innerHTML = state.refImages.map((src, i) => `
     <div class="cf-ref-chip">
@@ -1545,8 +1590,38 @@ function setLoading(isLoading, msgKey = "loadingMsg") {
   syncActionButtons(isLoading);
 }
 
+function syncOutputPresence(hasOut) {
+  const shell = $("cf-app-shell");
+  if (shell) shell.dataset.hasOutput = hasOut ? "1" : "0";
+}
+
+function syncDensityToggleLabel() {
+  const btn = $("cf-density-toggle");
+  const shell = $("cf-app-shell");
+  if (!btn || !shell) return;
+  const isPro = shell.dataset.density === "pro";
+  const dict = I18N[state.lang] || I18N.en;
+  btn.setAttribute("aria-pressed", String(isPro));
+  btn.textContent = isPro
+    ? (dict.btnSimpleView || "✨ Simple View")
+    : (dict.btnOpenProTools || "🎛 Pro Tools (14)");
+}
+
+function setWorkspaceDensity(mode, { persist = true } = {}) {
+  const next = mode === "pro" ? "pro" : "simple";
+  state.density = next;
+  const shell = $("cf-app-shell");
+  if (shell) shell.dataset.density = next;
+  document.body.classList.toggle("is-simple-mode", next === "simple");
+  syncDensityToggleLabel();
+  if (persist) {
+    try { localStorage.setItem("cf_density", next); } catch {}
+  }
+}
+
 function setActiveOutput(item, { skipCtr = false } = {}) {
   state.activeImage = item;
+  syncOutputPresence(true);
   $("cf-empty-state").hidden = true;
   $("cf-active-frame").hidden = false;
   $("cf-active-img").src = item.imageDataUrl;
@@ -2003,6 +2078,8 @@ function applyLanguage(lang) {
   renderExprChips();
   updatePricing();
   renderAuthUI();
+  syncDensityToggleLabel();
+  syncQuickSelfiePill();
   syncHeadlineWordTip();
   syncFeedVideoTitle(state.activeImage?.videoTitle || state.activeImage?.headline);
   window.CF3?.applyStudio3Language?.();
@@ -2163,7 +2240,7 @@ function renderProviderChips() {
   if (submitBtn) {
     submitBtn.disabled = false;
     if (!state.testMode && state.payMethod === "paypal") {
-      submitBtn.textContent = state.lang === "ko" ? "💳 PayPal로 결제하기 (USD)" : "💳 Pay with PayPal (USD)";
+      submitBtn.textContent = state.lang === "ko" ? "💳 PayPal 또는 카드로 결제하기 (USD)" : "💳 Pay with PayPal or Card (USD)";
     } else {
       submitBtn.textContent = I18N[state.lang]?.modalConfirm || "Proceed to Checkout";
     }
@@ -2176,7 +2253,9 @@ function renderProviderChips() {
         p.id === "mock"
           ? "🧪 Mock (테스트)"
           : p.id === "paypal"
-            ? (state.testMode ? "💳 PayPal (Sandbox)" : "💳 PayPal (USD)")
+            ? (state.testMode
+                ? "💳 PayPal · Card (Sandbox)"
+                : (state.lang === "ko" ? "💳 PayPal · 해외 신용/체크카드 (USD)" : "💳 PayPal or Debit/Credit Card (USD)"))
             : p.short;
       return `<button type="button" class="cf-pay-chip ${p.id === state.payMethod ? "active" : ""}" data-provider="${escapeHtml(p.id)}">${escapeHtml(chipText)}</button>`;
     })
@@ -2258,8 +2337,8 @@ function syncCheckoutModal() {
   const noteEl = $("cf-modal-note");
   if (noteEl && !state.testMode) {
     noteEl.textContent = state.lang === "ko"
-      ? "서버 검증 정가 · PayPal 공식 결제창으로 안전하게 이동합니다 (14일 이내 미사용 크레딧 환불 기준 적용)."
-      : "Server-verified price · Redirects securely to PayPal Checkout (14-day refund on unused credits).";
+      ? "PayPal 계정 또는 비회원 해외 신용·체크카드(Visa·Mastercard·Amex) 결제 지원 · 14일 미사용 크레딧 환불 보장."
+      : "Pay with PayPal or guest debit/credit card (Visa, Mastercard, Amex) · 14-day refund on unused credits.";
   }
   const chkConsent = $("cf-checkout-consent");
   if (chkConsent) chkConsent.checked = false;
@@ -2710,7 +2789,23 @@ function init() {
 
   $("cf-yt-fetch").addEventListener("click", handleYouTubeExtract);
   $("cf-sample-prompt").addEventListener("click", () => applyStarter(["founder", "tech", "shock"][Math.floor(Math.random() * 3)]));
-  document.querySelectorAll(".cf-starter-btn").forEach((b) => b.addEventListener("click", () => applyStarter(b.dataset.starter)));
+  document.querySelectorAll(".cf-starter-btn, .cf-mp-card").forEach((b) =>
+    b.addEventListener("click", () => {
+      applyStarter(b.dataset.starter);
+      if (b.classList.contains("cf-mp-card")) {
+        $("cf-studio")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    })
+  );
+  const savedDensity = (() => { try { return localStorage.getItem("cf_density"); } catch { return null; } })();
+  setWorkspaceDensity(savedDensity === "pro" ? "pro" : "simple", { persist: false });
+  $("cf-density-toggle")?.addEventListener("click", () => {
+    setWorkspaceDensity(state.density === "pro" ? "simple" : "pro");
+  });
+  $("cf-simple-pro-hint")?.addEventListener("click", () => {
+    setWorkspaceDensity("pro");
+    showToast(state.lang === "ko" ? "전체 프로 워크스페이스(14개 도구 + A/B/C 생성)가 열렸습니다!" : "Pro Workspace (14 tools + A/B/C variants) unlocked!");
+  });
 
   document.querySelectorAll(".cf-seg-btn").forEach((b) => {
     b.addEventListener("click", () => {
@@ -3855,6 +3950,7 @@ function initStudioPro() {
     $("cf-empty-state").hidden = false;
     $("cf-active-frame").hidden = true;
     $("cf-download-active").disabled = true;
+    syncOutputPresence(false);
     renderHistory();
     renderLibrary();
     syncActionButtons(false);
@@ -3928,6 +4024,8 @@ window.CF_CORE = {
   escapeHtml,
   showToast,
   setWorkspaceMode,
+  setWorkspaceDensity,
+  syncOutputPresence,
   setActiveOutput,
   renderStyleChips,
   renderExprChips,

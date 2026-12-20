@@ -1032,6 +1032,7 @@ try {
       if (u.endsWith("/v2/checkout/orders") && init.method === "POST") {
         const reqBody = JSON.parse(init.body);
         assert.ok(reqBody.payment_source.paypal.experience_context.cancel_url.includes("/?checkout=canceled#cf-pricing"));
+        assert.equal(reqBody.payment_source.paypal.experience_context.landing_page, "NO_PREFERENCE");
         return new Response(
           JSON.stringify({
             id: "PP_ORD_999",
@@ -1135,6 +1136,12 @@ try {
       assert.ok(!homeHtml.includes("Clean-Room AI App"), "Internal 'Clean-Room AI App' text must be removed");
       assert.ok(!homeHtml.includes("$15 / mo"), "Legacy subscription fallback text must be removed");
       assert.ok(homeHtml.includes("cf-auth-consent") && homeHtml.includes("cf-checkout-consent") && homeHtml.includes("cf-delete-account-btn"));
+      assert.ok(homeHtml.includes('data-density="simple"') && homeHtml.includes("cf-density-toggle") && homeHtml.includes("cf-pay-trust-bar"));
+      assert.ok(homeHtml.includes("./showcase-before.jpg") && homeHtml.includes("./showcase-a.jpg") && homeHtml.includes("./showcase-b.jpg") && homeHtml.includes("./showcase-c.jpg"));
+      for (const scImg of ["/showcase-before.jpg", "/showcase-a.jpg", "/showcase-b.jpg", "/showcase-c.jpg"]) {
+        const rSc = await fetch(sPp.url + scImg);
+        assert.equal(rSc.status, 200);
+      }
 
       // Self-service account deletion (POST /api/auth/delete-account): requires auth (401), CSRF (403), then deletes user & clears session
       const AnonDel = makeClient(sPp.url);

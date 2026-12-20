@@ -191,6 +191,26 @@
           <a href="#cf-pricing" class="cf-btn cf-btn-secondary cf-btn-lg" data-i18n="heroSecondaryCta">Global Pricing</a>
         </div>
 
+        <!-- COMPACT MOBILE BEFORE -> AFTER VISUAL PROOF STRIP (Shown on <980px screens above composer) -->
+        <div class="cf-mobile-proof" aria-label="1 Selfie to 3 AI Thumbnails example">
+          <div class="cf-mp-item cf-mp-before">
+            <img src="./showcase-before.jpg" alt="Original raw phone selfie" width="120" height="120" />
+            <span data-i18n="mpBefore">1 Selfie</span>
+          </div>
+          <span class="cf-mp-arrow" aria-hidden="true">→</span>
+          <div class="cf-mp-afters">
+            <button type="button" class="cf-mp-card" data-starter="founder" aria-label="Preview Cinema Doc example">
+              <img src="./showcase-a.jpg" alt="AI Cinema thumbnail example" width="240" height="135" />
+            </button>
+            <button type="button" class="cf-mp-card" data-starter="shock" aria-label="Preview Viral Shock example">
+              <img src="./showcase-b.jpg" alt="AI Viral Shock thumbnail example" width="240" height="135" />
+            </button>
+            <button type="button" class="cf-mp-card" data-starter="tech" aria-label="Preview Clean Tech example">
+              <img src="./showcase-c.jpg" alt="AI Tech Review thumbnail example" width="240" height="135" />
+            </button>
+          </div>
+        </div>
+
         <!-- PRO METRICS STRIP -->
         <div class="cf-kpi-strip" aria-label="Platform capabilities">
           <div class="cf-kpi-tile">
@@ -229,7 +249,7 @@
         </div>
 
         <!-- APP SHELL FRAME -->
-        <div class="cf-app-shell">
+        <div id="cf-app-shell" class="cf-app-shell" data-density="simple" data-has-output="0">
           <!-- TOP WORKSPACE CHROME -->
           <div class="cf-app-topbar">
             <div class="cf-app-topbar-left">
@@ -242,6 +262,7 @@
               <span id="cf-mode-crumb" class="cf-mode-crumb" data-i18n="modeCreate">AI Create &amp; Refine</span>
             </div>
             <div class="cf-app-topbar-right">
+              <button type="button" id="cf-density-toggle" class="cf-mini-btn cf-density-btn" aria-pressed="false" data-i18n="btnOpenProTools">🎛 Pro Tools (14)</button>
               <label class="cf-mini-btn cf-upload-draft-btn" for="cf-draft-upload" data-i18n="btnTestDraft">↑ Test My Draft</label>
               <input type="file" id="cf-draft-upload" accept="image/*" hidden />
               <button type="button" id="cf-copy-prompt" class="cf-mini-btn" data-i18n="btnCopyPrompt">Copy Prompt</button>
@@ -360,7 +381,10 @@
                           <span class="cf-step-badge">1</span>
                           <span data-i18n="step2Title">Scene, Style &amp; Headline</span>
                         </div>
-                        <button type="button" id="cf-sample-prompt" class="cf-mini-btn" data-i18n="btnSampleIdea">✦ Idea</button>
+                        <div class="cf-composer-head-actions">
+                          <label for="cf-face-input" class="cf-mini-btn cf-quick-selfie-btn" id="cf-quick-selfie-label" data-i18n="btnQuickSelfie">📷 + Selfie</label>
+                          <button type="button" id="cf-sample-prompt" class="cf-mini-btn" data-i18n="btnSampleIdea">✦ Idea</button>
+                        </div>
                       </div>
 
                       <label class="cf-field">
@@ -393,6 +417,7 @@
                         </div>
                         <button type="button" id="cf-gen-1" class="cf-btn cf-btn-glow cf-btn-full cf-btn-lg" data-i18n="btnGen1">✦ Generate Real AI Cover (1 cr)</button>
                         <button type="button" id="cf-gen-3" class="cf-btn cf-btn-secondary cf-btn-full" data-i18n="btnGen3">⚡ Generate Consistent A/B/C (3 cr)</button>
+                        <button type="button" id="cf-simple-pro-hint" class="cf-simple-pro-hint" data-i18n="simpleProHint">⚡ Want A/B/C 3-way generation or 14 growth tools? Open Pro Tools →</button>
                         <button type="button" id="cf-credit-topup-cta" class="cf-credit-topup-cta" hidden data-i18n="ctaTopup">⚡ Out of credits · Upgrade plan</button>
                       </div>
                     </div>
@@ -491,22 +516,62 @@
                           <span data-i18n="loadingSub">Usually takes 5–12 seconds</span>
                         </div>
 
-                        <!-- Clean Guided Empty State + Instant Starter Preview -->
-                        <div id="cf-empty-state" class="cf-empty-state">
-                          <div class="cf-onboard-steps" aria-label="Quick start steps">
-                            <span data-i18n="onboardS1">1. Pick a starter or type headline</span>
-                            <span aria-hidden="true">→</span>
-                            <span data-i18n="onboardS2">2. Preview or generate with AI</span>
-                            <span aria-hidden="true">→</span>
-                            <span data-i18n="onboardS3">3. Compare in YouTube feed</span>
+                        <!-- BEFORE -> AFTER PHOTOREALISTIC PROOF SHOWCASE + LIVE FEED PREVIEW -->
+                        <div id="cf-empty-state" class="cf-empty-state cf-proof-showcase">
+                          <div class="cf-proof-head">
+                            <span class="cf-proof-pill" data-i18n="proofBadge">✨ REAL CLICKFRAME OUTPUT · WHY NOT CHATGPT?</span>
+                            <h3 data-i18n="emptyTitle">1 Casual Phone Selfie → 3 Consistent Covers in 15s</h3>
+                            <p data-i18n="emptySub">Same face preserved, crisp native Korean/global text, and instant 5-view YouTube feed testing. Click any cover below to test it live (0 credits):</p>
                           </div>
-                          <div class="cf-empty-icon-ring">✦</div>
-                          <h3 data-i18n="emptyTitle">Real Photorealistic AI Generation</h3>
-                          <p data-i18n="emptySub">Pick one of the 3 starters below for an instant preview, or enter your own headline and scene on the left.</p>
-                          <div class="cf-starter-chips">
-                            <button type="button" class="cf-starter-btn" data-starter="founder" data-i18n="starter1">🎬 Founder Documentary Cover</button>
-                            <button type="button" class="cf-starter-btn" data-starter="tech" data-i18n="starter2">📱 Flagship Tech Review</button>
-                            <button type="button" class="cf-starter-btn" data-starter="shock" data-i18n="starter3">⚡ Viral High-Contrast Shock</button>
+
+                          <div class="cf-proof-row" aria-label="Before and After AI thumbnail examples">
+                            <div class="cf-proof-before">
+                              <div class="cf-proof-before-img">
+                                <img src="./showcase-before.jpg" alt="Original unedited smartphone selfie" width="360" height="360" />
+                                <span class="cf-proof-tag" data-i18n="proofBeforeTag">BEFORE · Raw Selfie</span>
+                              </div>
+                              <small data-i18n="proofBeforeSub">1 everyday phone photo</small>
+                            </div>
+
+                            <div class="cf-proof-arrow" aria-hidden="true">
+                              <span>→</span>
+                              <em>15s</em>
+                            </div>
+
+                            <div class="cf-proof-after-grid cf-starter-chips">
+                              <button type="button" class="cf-starter-btn cf-proof-card active" data-starter="founder">
+                                <div class="cf-proof-thumb">
+                                  <img src="./showcase-a.jpg" alt="Variant A Cinema Documentary AI Thumbnail" width="640" height="360" />
+                                  <span class="cf-proof-letter-badge">A</span>
+                                </div>
+                                <div class="cf-proof-meta">
+                                  <strong data-i18n="starter1">🎬 A · Cinema Doc</strong>
+                                  <span data-i18n="proofSubA">Same face · Crisp Hangul</span>
+                                </div>
+                              </button>
+
+                              <button type="button" class="cf-starter-btn cf-proof-card" data-starter="shock">
+                                <div class="cf-proof-thumb">
+                                  <img src="./showcase-b.jpg" alt="Variant B Shock Expression Morph AI Thumbnail" width="640" height="360" />
+                                  <span class="cf-proof-letter-badge">B</span>
+                                </div>
+                                <div class="cf-proof-meta">
+                                  <strong data-i18n="starter3">⚡ B · Shock Morph</strong>
+                                  <span data-i18n="proofSubB">Expression &amp; rim light shift</span>
+                                </div>
+                              </button>
+
+                              <button type="button" class="cf-starter-btn cf-proof-card" data-starter="tech">
+                                <div class="cf-proof-thumb">
+                                  <img src="./showcase-c.jpg" alt="Variant C Clean Tech Keynote AI Thumbnail" width="640" height="360" />
+                                  <span class="cf-proof-letter-badge">C</span>
+                                </div>
+                                <div class="cf-proof-meta">
+                                  <strong data-i18n="starter2">📱 C · Clean Tech</strong>
+                                  <span data-i18n="proofSubC">168px mobile legibility</span>
+                                </div>
+                              </button>
+                            </div>
                           </div>
 
                           <!-- Live Pre-Generation YouTube Feed Battle & 168px Legibility Simulator (0 credits used — ClickFrame differentiator) -->
@@ -523,7 +588,7 @@
                             <div id="cf-sp-feed-view" class="cf-sp-feed-battle">
                               <div class="cf-sp-yt-card cf-sp-yt-yours">
                                 <div class="cf-sp-media">
-                                  <img id="cf-sp-img" alt="Live thumbnail composition preview" />
+                                  <img id="cf-sp-img" src="./showcase-a.jpg" alt="Live thumbnail composition preview" />
                                   <span class="cf-sp-time">12:48</span>
                                   <span class="cf-sp-yours-tag" data-i18n="yourCoverTag">YOUR COVER</span>
                                 </div>
@@ -547,7 +612,7 @@
                             <!-- Mode 2: Actual 168px Smartphone Feed Legibility Check -->
                             <div id="cf-sp-168-view" class="cf-sp-168-view" hidden>
                               <div class="cf-sp-168-thumb">
-                                <img id="cf-sp-img-168" alt="168px smartphone preview" />
+                                <img id="cf-sp-img-168" src="./showcase-a.jpg" alt="168px smartphone preview" />
                                 <span class="cf-sp-time">12:48</span>
                               </div>
                               <div class="cf-sp-168-info">
@@ -557,7 +622,8 @@
                             </div>
 
                             <div class="cf-sp-actions">
-                              <button type="button" id="cf-sp-gen-now" class="cf-btn cf-btn-glow cf-btn-sm" data-i18n="btnGenStarterNow">✦ Generate Real Photoreal AI Cover (1 cr)</button>
+                              <button type="button" id="cf-sp-try-5feeds" class="cf-btn cf-btn-secondary cf-btn-sm" data-i18n="btnTry5Feeds">▶ Test in 5 YouTube Feeds (Free)</button>
+                              <button type="button" id="cf-sp-gen-now" class="cf-btn cf-btn-glow cf-btn-sm" data-i18n="btnGenStarterNow">✦ Generate With My Topic (1 cr)</button>
                             </div>
                           </div>
 
@@ -1297,6 +1363,16 @@
               <option value="VND">🇻🇳 VND (₫)</option>
             </select>
           </div>
+        </div>
+
+        <div class="cf-pay-trust-bar" aria-label="Accepted payment methods">
+          <div class="cf-pay-trust-badges">
+            <span class="cf-pay-trust-pill">💳 PayPal</span>
+            <span class="cf-pay-trust-pill">Visa</span>
+            <span class="cf-pay-trust-pill">Mastercard</span>
+            <span class="cf-pay-trust-pill">Amex</span>
+          </div>
+          <span class="cf-pay-trust-text" data-i18n="payCardGuestNote">Pay with your PayPal account or directly by overseas credit/debit card via PayPal Guest Checkout.</span>
         </div>
 
         <div id="cf-pricing-coming-soon" class="cf-pricing-notice" hidden>

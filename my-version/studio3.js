@@ -157,6 +157,20 @@
     vlog: { bg1: "#1a1423", bg2: "#3b234a", acc: "#fb7185", tagKo: "감성 필름 · 실시간 미리보기", tagEn: "Film Vlog · Live Preview" },
   };
 
+  const STARTER_IMAGES = {
+    founder: "./showcase-a.jpg",
+    shock: "./showcase-b.jpg",
+    tech: "./showcase-c.jpg",
+  };
+  const STARTER_DEFAULT_HEADLINES = new Set([
+    "8년 만에 완성한 AI",
+    "BUILT IN 8 YEARS",
+    "챗GPT 버렸습니다",
+    "I DITCHED CHATGPT",
+    "조회수 3배 공식",
+    "3X VIEWS FORMULA",
+  ]);
+
   let lastStarterKey = "founder";
   let starterPreviewMode = "feed";
 
@@ -166,7 +180,7 @@
       <rect width="640" height="360" fill="url(#rvbg)"/>
       <rect x="44" y="64" width="240" height="160" rx="14" fill="#475569" opacity="0.65"/>
       <circle cx="480" cy="150" r="68" fill="#64748b" opacity="0.5"/>
-      <rect x="380" y="246" width="210" height="62" rx="10" fill="#0f172a" opacity="0.65"/>
+      <rect x="380" y="246" width="210" height="62" rx="10" fill="#0f177a" opacity="0.45"/>
       <text x="58" y="286" fill="#cbd5e1" font-family="sans-serif" font-size="28" font-weight="700">${isKo ? "경쟁 채널 영상" : "COMPETING VIDEO"}</text>
     </svg>`;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -182,34 +196,42 @@
     const st168 = $("cf-sp-168-status");
     if (!box || !img) return;
     if (key) lastStarterKey = key;
+    document.querySelectorAll(".cf-proof-card[data-starter]").forEach((card) => {
+      card.classList.toggle("active", card.dataset.starter === lastStarterKey);
+    });
     const isKo = state.lang === "ko";
     const vis = STYLE_TO_VIS[state.style] || STARTER_VISUALS[lastStarterKey] || STARTER_VISUALS.founder;
-    const rawHl = (pick && pick.headline !== undefined ? pick.headline : ($("cf-headline")?.value || "")).trim()
+    const typedVal = ($("cf-headline")?.value || "").trim();
+    const rawHl = (pick && pick.headline !== undefined ? pick.headline : typedVal)
       || (isKo ? "8년 만에 완성한 AI" : "BUILT IN 8 YEARS");
-    const safeHl = rawHl.replace(/[<>&"']/g, "");
+    const useRealShowcasePhoto = Boolean(pick) || !typedVal || STARTER_DEFAULT_HEADLINES.has(typedVal);
     const words = rawHl.split(/\s+/).filter(Boolean).length;
     const chars = rawHl.length;
-    const fontSize = chars > 18 ? 34 : chars > 13 ? 40 : 48;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
-      <defs>
-        <linearGradient id="spg_live" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${vis.bg1}"/>
-          <stop offset="100%" stop-color="${vis.bg2}"/>
-        </linearGradient>
-      </defs>
-      <rect width="640" height="360" fill="url(#spg_live)"/>
-      <circle cx="496" cy="182" r="142" fill="${vis.acc}" opacity="0.24"/>
-      <circle cx="496" cy="148" r="56" fill="#e2e8f0" opacity="0.28"/>
-      <path d="M402 346 C402 256 590 256 590 346 Z" fill="#e2e8f0" opacity="0.2"/>
-      <rect x="34" y="34" width="160" height="28" rx="14" fill="${vis.acc}" opacity="0.25"/>
-      <text x="114" y="53" fill="${vis.acc}" font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle">${isKo ? "실시간 피드 프리뷰" : "LIVE FEED PREVIEW"}</text>
-      <text x="34" y="186" fill="#ffffff" font-family="sans-serif" font-size="${fontSize}" font-weight="900">${safeHl}</text>
-      <rect x="34" y="214" width="168" height="6" rx="3" fill="${vis.acc}"/>
-      <text x="34" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14" font-weight="600">${isKo ? "생성 전 구도·12:48 안전구역·168px 가독성 사전 점검" : "Pre-gen layout, 12:48 safe-zone & 168px legibility check"}</text>
-    </svg>`;
-    const dataUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    img.src = dataUri;
-    if (img168) img168.src = dataUri;
+    let previewSrc = STARTER_IMAGES[lastStarterKey] || "./showcase-a.jpg";
+    if (!useRealShowcasePhoto) {
+      const safeHl = rawHl.replace(/[<>&"']/g, "");
+      const fontSize = chars > 18 ? 34 : chars > 13 ? 40 : 48;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+        <defs>
+          <linearGradient id="spg_live" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${vis.bg1}"/>
+            <stop offset="100%" stop-color="${vis.bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#spg_live)"/>
+        <circle cx="496" cy="182" r="142" fill="${vis.acc}" opacity="0.24"/>
+        <circle cx="496" cy="148" r="56" fill="#e2e8f0" opacity="0.28"/>
+        <path d="M402 346 C402 256 590 256 590 346 Z" fill="#e2e8f0" opacity="0.2"/>
+        <rect x="34" y="34" width="160" height="28" rx="14" fill="${vis.acc}" opacity="0.25"/>
+        <text x="114" y="53" fill="${vis.acc}" font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle">${isKo ? "실시간 피드 프리뷰" : "LIVE FEED PREVIEW"}</text>
+        <text x="34" y="186" fill="#ffffff" font-family="sans-serif" font-size="${fontSize}" font-weight="900">${safeHl}</text>
+        <rect x="34" y="214" width="168" height="6" rx="3" fill="${vis.acc}"/>
+        <text x="34" y="318" fill="#cbd5e1" font-family="sans-serif" font-size="14" font-weight="600">${isKo ? "생성 전 구도·12:48 안전구역·168px 가독성 사전 점검" : "Pre-gen layout, 12:48 safe-zone & 168px legibility check"}</text>
+      </svg>`;
+      previewSrc = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+    img.src = previewSrc;
+    if (img168) img168.src = previewSrc;
     if (rivalImg) rivalImg.src = buildRivalCardSvg(isKo);
     if (ytTitle) ytTitle.textContent = rawHl;
     if (meta) meta.textContent = isKo ? vis.tagKo : vis.tagEn;
@@ -242,6 +264,29 @@
         if (feedV) feedV.hidden = starterPreviewMode !== "feed";
         if (mobV) mobV.hidden = starterPreviewMode !== "mobile168";
       });
+    });
+
+    $("cf-sp-try-5feeds")?.addEventListener("click", () => {
+      const src = STARTER_IMAGES[lastStarterKey] || "./showcase-a.jpg";
+      const liveImg = $("cf-feed-live-img");
+      const emptyHint = $("cf-feed-empty-hint");
+      if (liveImg) {
+        liveImg.src = src;
+        liveImg.hidden = false;
+      }
+      if (emptyHint) emptyHint.hidden = true;
+      const vt = $("cf-video-title-input");
+      if (vt && !vt.value.trim()) {
+        vt.value = state.lang === "ko"
+          ? "1인 개발자가 8년 동안 만든 AI 서비스 출시 브이로그"
+          : "How I Built and Launched My Solo AI Product";
+      }
+      C.syncFeedVideoTitle();
+      C.syncOutputPresence?.(true);
+      document.querySelector('.cf-tab[data-view="feed-dark"]')?.click();
+      showToast(state.lang === "ko"
+        ? "5종 유튜브 피드(다크·라이트·검색·사이드바·모바일)에서 상단 탭을 눌러 비교해 보세요! (0크레딧)"
+        : "Switch across all 5 YouTube feed tabs above to test visibility (0 credits)!");
     });
   }
 
